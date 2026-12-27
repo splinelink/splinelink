@@ -1,0 +1,70 @@
+name: Publish
+
+# Puts the files of main on the public repository, splinelink/splinelink, as one commit there, and
+# starts Deploy there (.github/scripts/publish.sh). Run by hand in the private repository, where the
+# work is done; it does nothing anywhere else. What needs setting up once: web/README.md, Publishing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: What changed, for the public commit
+        default: splinelink
+      deploy:
+        description: Deploy it too
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read    # web-passed reads the Web workflow's runs
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  # The quick checks that Web makes here (web.yml); the public repository runs all of them, and Deploy
+  # waits for those.
+  web-passed:
+    if: github.repository == 'splinelink/splinelink-dev' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Web passed on this commit
+        run: .github/scripts/web-passed.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: web-passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Without its credentials left behind: git would send them along with the app's.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: The publisher app's token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.PUBLISHER_PRIVATE_KEY }}
+          owner: splinelink
+
+      - name: Publish
+        run: .github/scripts/publish.sh
+        env:
+          PUBLIC: splinelink/splinelink
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_ID: ${{ vars.PUBLISHER_APP_ID }}
+          PRIVATE_NAMES: ${{ vars.PRIVATE_NAMES }}
+          MESSAGE: ${{ inputs.message }}
+          DEPLOY: ${{ inputs.deploy }}

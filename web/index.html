@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<!-- Added to the Dock (Safari on a Mac) or installed (Chrome) it opens as an app at / (docs/storage.md,
+     section 3, mitigation 4); the phone page has its own (phone/manifest.webmanifest). -->
+<link rel="manifest" href="manifest.webmanifest">
+<title>splinelink</title>
+<meta name="description" content="Measure an irregular curve with a chain and your phone. Wrap the chain around the object, take a photo, and bring the curve into Fusion or export it as DXF or SVG.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="splinelink">
+<meta property="og:title" content="splinelink">
+<meta property="og:description" content="Measure an irregular curve with a chain and your phone. Wrap the chain around the object, take a photo, and bring the curve into Fusion or export it as DXF or SVG.">
+<meta property="og:url" content="https://splinelink.com/">
+<!-- The desktop page of the hosted site, at its root (docs/web-build.md, D38):
+     curves arrive here from a paired phone, and a photo dropped here is
+     measured on this computer (D9). With ?fusion it is the page inside the
+     splinelink add-in's palette in Fusion (src/desktop/fusion.ts): curves go
+     into the sketch being edited. -->
+<!-- On a phone, on to the phone page (public/to-phone.js, D39). -->
+<script src="./to-phone.js"></script>
+<link rel="stylesheet" href="./src/desktop/style.css">
+<script type="module" src="./src/desktop/main.ts"></script>
+</head>
+<body>
+<!-- The tool: the first screen, down to the strip along its bottom edge. -->
+<div class="first">
+<header class="top">
+  <h1 class="mark" aria-label="splinelink">spline<span>·</span>link</h1>
+  <!-- the newest curve's chain, one pin per pin (drawing/chain-art.ts), running on to the link's pill and
+       wrapping back there, as the phone's strip does; drawn once the presets are in -->
+  <div id="chain-mark"></div>
+  <div class="link-state" id="link-state"><span class="lamp" id="lamp"></span><span id="link-text" role="status">Starting…</span><span id="link-wait" class="mono"></span></div>
+  <button class="btn small" id="retry" type="button" hidden>Retry now</button>
+  <label class="btn cap" id="pick-label" title="Or drop a photo anywhere on this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Measure a photo…<input type="file" id="pick" accept="image/*,.heic,.heif" class="file"></label>
+</header>
+<p class="banner chk" id="storage-note" hidden>This browser isn't saving anything for this site, possibly because this is a private
+  window. The pairing and the curves are lost when this tab closes. To keep them, open the page in a normal window.</p>
+<div class="fusion-bar" id="fusion-bar" hidden>
+  <span id="fusion-sketch" role="status"></span>
+  <label><input type="checkbox" id="auto-insert"> Put new curves into the open sketch</label>
+</div>
+<p class="banner bad" id="fusion-note" hidden></p>
+<p class="banner bad" id="relay-note" hidden>This build of the website has no relay address, so phones can't send curves to it.</p>
+
+<!-- in the tool's place until there is a phone, a curve or a photo (src/desktop/setup-view.ts) -->
+<section id="hello" class="hello" aria-label="What splinelink is"></section>
+<div class="layout">
+  <aside class="log" aria-labelledby="list-title">
+    <div class="sec"><h2 id="list-title">Curves</h2><span class="mono" id="count"></span></div>
+    <ul class="list" id="list" aria-labelledby="list-title"></ul>
+    <p class="none" id="none">No curves yet.</p>
+    <div id="pair-side"></div>
+    <div id="card-side" hidden></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+</div>
+<!-- Under the tool, never in Fusion's palette (src/desktop/setup-view.ts, D38): the strip that says what is set, and
+     the settings it leads to, each only here. -->
+<nav id="strip" class="strip-bar" aria-label="Setup and settings"></nav>
+<div id="columns" class="cols"></div>
+<footer class="foot"><span id="build"></span><span id="addin-name"></span><span class="spacer"></span><span id="relay-name"></span>
+  <span id="foot-links"><a href="support/">Support</a><a href="https://github.com/splinelink/splinelink">Source</a><a
+    href="privacy/">Privacy</a></span></footer>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog" class="dbody">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-body"></p>
+    <div class="dialog-actions">
+      <button class="btn" value="no" autofocus>Cancel</button>
+      <button class="btn danger" value="yes" id="confirm-yes"></button>
+    </div>
+  </form>
+</dialog>
+<div id="drop-hint" hidden><span>Drop the photo to measure it on this computer</span></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { newSecret } from "../relay/crypto";
+import { MemoryStore } from "../relay/store";
+import { addPairing, forget, kindOf, learnComputer, loadPairings, savePairings, type PairingEntry } from "./pairings";
+
+const [S1, S2, S3, S4] = [newSecret(), newSecret(), newSecret(), newSecret()];
+
+describe("pairings", () => {
+  it("are kept in the store", () => {
+    const store = new MemoryStore();
+    expect(loadPairings(store)).toEqual([]);
+    const list: PairingEntry[] = [{ secret: S1, outbox: "outbox", name: "Chrome on Mac", kind: "site" }, { secret: S2, outbox: "outbox-1" }];
+    savePairings(store, list);
+    expect(loadPairings(store)).toEqual(list);
+    savePairings(store, []);
+    expect(loadPairings(store)).toEqual([]);
+  });
+
+  it("the same code again changes nothing", () => {
+    const one: PairingEntry[] = [{ secret: S1, outbox: "outbox", name: "Chrome on Mac", kind: "site" }];
+    expect(addPairing(one, S1)).toEqual({ list: one, dropped: [] });
+  });
+
+  it("a second code joins with its own outbox; a third drops the oldest", () => {
+    const one: PairingEntry[] = [{ secret: S1, outbox: "outbox" }];
+    const two = addPairing(one, S2);
+    expect(two).toEqual({ list: [{ secret: S1, outbox: "outbox" }, { secret: S2, outbox: "outbox-1" }], dropped: [] });
+    const three = addPairing(two.list, S3);
+    expect(three.list.map((p) => p.secret)).toEqual([S2, S3]);
+    expect(three.list[1]!.outbox).toBe("outbox-2");     // not the dropped one's: its queued curves were for another computer
+    expect(three.dropped.map((p) => p.secret)).toEqual([S1]);
+  });
+
+  it("learns the computer's kind from its hello, one pairing of each kind", () => {
+    const site: PairingEntry = { secret: S1, outbox: "outbox", name: "Chrome on Mac", kind: "site" };
+    const palette: PairingEntry = { secret: S2, outbox: "outbox-1" };
+    expect(learnComputer([site, palette], S2, "Fusion")).toEqual({
+      list: [site, { ...palette, name: "Fusion", kind: "fusion" }], dropped: [] });
+    // The website paired again (a new code after Unpair): the new one replaces the old website's.
+    const again: PairingEntry = { secret: S4, outbox: "outbox-1" };
+    const r = learnComputer([site, again], S4, "Safari on Mac");
+    expect(r.list).toEqual([{ ...again, name: "Safari on Mac", kind: "site" }]);
+    expect(r.dropped).toEqual([site]);
+    expect(kindOf("")).toBe("site");
+  });
+
+  it("forgets one computer", () => {
+    const a: PairingEntry = { secret: S1, outbox: "outbox" }, b: PairingEntry = { secret: S2, outbox: "outbox-1" };
+    expect(forget([a, b], S1)).toEqual({ list: [b], dropped: [a] });
+  });
+});

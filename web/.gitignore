@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+public/chains.json
+test-results/
+playwright-report/
+public/splinelink-fusion-addin.zip
+public/splinelink-freecad-addon.zip
+public/splinelink-blender-extension.zip
+public/splinelink-onshape.fs
+public/models/

@@ -1,0 +1,133 @@
+name: Web
+
+# The hosted build (web/) and its relay (web/relay/): lint, unused code, typechecks, unit tests,
+# the relay's tests over real sockets (the Node dev relay and the Worker under
+# `wrangler dev`), the site's assets (the chain presets and the Fusion
+# add-in's zip), the build, and every end-to-end check in Chromium (npm run e2e, on
+# that build): the core worker, the desktop page measuring a dropped photo and the
+# phone page, all against native Python on synthetic photos; the relay's demo pages;
+# the desktop page paired with a test phone; the phone-capabilities spike page.
+# Nothing is deployed here: deploy.yml does that.
+#
+# In the private repository, whose minutes are limited, a push runs the quick part only (about 3 minutes:
+# no Worker, no Chromium); started by hand there, or in the public repository, it runs everything.
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "web/**"
+      - "splinelink/**"
+      - "data/**"
+      # Packaged by npm run assets for the desktop page's downloads.
+      - "fusion/**"
+      - "freecad/**"
+      - "blender/**"
+      - "onshape/**"
+      - "models/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/web.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "splinelink/**"
+      - "data/**"
+      # Packaged by npm run assets for the desktop page's downloads.
+      - "fusion/**"
+      - "freecad/**"
+      - "blender/**"
+      - "onshape/**"
+      - "models/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FULL: ${{ github.repository == 'splinelink/splinelink' || github.event_name == 'workflow_dispatch' }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            web/relay/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+
+      # The pages show it in their footers (vite.config.ts): this run's number
+      # and commit.
+      - name: Build id
+        run: echo "BUILD_ID=${{ github.run_number }}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix relay
+          uv sync
+
+      # Biome's lint rules (biome.jsonc) and knip's unused files, exports and dependencies
+      # (knip.jsonc, relay/knip.jsonc).
+      - name: Lint
+        run: npm run lint
+
+      - name: Unused code and dependencies
+        run: npm run knip
+
+      - name: Typecheck
+        run: |
+          npm run typecheck
+          npm run typecheck --prefix relay
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Relay tests (dev relay)
+        run: npm test --prefix relay
+
+      - name: Relay tests (the Worker under wrangler dev)
+        if: env.FULL == 'true'
+        run: npm run test:worker --prefix relay
+
+      # Also checks that web/package.json's version is splinelink's.
+      - name: Site assets
+        run: npm run assets
+
+      # The one build of the run: the end-to-end tests serve this dist/ (E2E_PREBUILT below).
+      # build:site is vite build alone: the Typecheck step above has run tsc already.
+      - name: Build
+        run: npm run build:site
+
+      - name: Install Chromium for Playwright
+        if: env.FULL == 'true'
+        run: npx playwright install --with-deps chromium
+
+      # The core worker, the desktop and phone pages, the relay's demo pages, the desktop page
+      # paired with a test phone, the spike pages; on the Build step's dist/, not built again.
+      - name: End-to-end tests
+        if: env.FULL == 'true'
+        run: npm run e2e
+        env:
+          E2E_PREBUILT: "1"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: web/test-results/
+          if-no-files-found: ignore

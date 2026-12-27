@@ -1,0 +1,64 @@
+[project]
+name = "splinelink"
+dynamic = ["version"]
+description = "Measure real-world curves with a fiducial chain and a phone photo"
+authors = [
+    { name = "splinelink" }
+]
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = [
+    "numpy>=2.0",
+    "opencv-python-headless>=4.10",
+    "pillow>=11.0",
+    "pillow-heif>=0.18",
+    "pyyaml>=6.0",
+    "scipy>=1.14",
+    "segno>=1.6",
+]
+
+[project.urls]
+Repository = "https://github.com/splinelink/splinelink"
+
+[project.scripts]
+splinelink = "splinelink.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "splinelink/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["splinelink"]
+
+[dependency-groups]
+dev = [
+    "ezdxf>=1.3",                 # reads our DXF back in the tests
+    "manifold3d>=3.0",                     # fuses the fixed-chain plaque
+    "mapbox-earcut>=2.1.0",
+    "pytest>=8.0",
+    "ruff>=0.17.7",
+    "shapely>=2.1.2",
+    "trimesh>=5.1.0",
+]
+
+# Lint only (`uv run ruff check .`, in python.yml): the formatter is not used, so
+# `ruff format` would rewrite most files. Covers every Python file in the
+# repository not in .gitignore: the package, tests, experiments, web/scripts and
+# the add-ons.
+[tool.ruff]
+target-version = "py312"
+line-length = 120               # for isort's wrapping; long lines are allowed (E501 below)
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",     # the code wraps by sense, not at a column: hundreds of lines run past 120
+    "E731",     # one-line local lambdas in tests and scripts are deliberate
+    "B905",     # zip() without strict=: two dozen calls over sequences of one length;
+                # marking each strict=False would be churn, strict=True a behaviour change
+]

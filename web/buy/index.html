@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Buy a calibrated chain · splinelink</title>
+<meta name="description" content="A 3D-printed splinelink chain, assembled and calibrated, with a card that loads the chain's measurements onto your phone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="splinelink">
+<meta property="og:title" content="Buy a calibrated chain · splinelink">
+<meta property="og:description" content="A 3D-printed splinelink chain, assembled and calibrated, with a card that loads the chain's measurements onto your phone.">
+<meta property="og:url" content="https://splinelink.com/buy/">
+<!-- Buy a calibrated chain (/buy/, D39, D42): the checkout's button, what is in the box, buying against printing, and
+     how accurate splinelink is. The checkout is a Stripe payment link from the build (src/buy/buy.ts, VITE_BUY_URL from
+     the organization's variable BUY_URL on GitHub); the price, the ship date and the returns are on it, not here. The header and
+     footer: src/pages/shell.ts.
+     PLACEHOLDER: the two pictures of the chain are renders of models/. Replace them with photographs of a real chain and
+     card (docs/open-items.md, Before launch). -->
+<link rel="stylesheet" href="../src/pages/pages.css">
+<link rel="stylesheet" href="../src/buy/buy.css">
+<script type="module" src="../src/buy/main.ts"></script>
+</head>
+<body>
+<!--header-->
+<main class="doc">
+  <div class="hero">
+    <div>
+      <h1>Buy a calibrated chain</h1>
+      <p class="lede">Each chain arrives assembled and calibrated. Scan the included card with your phone to load the measurements for your chain.</p>
+      <!-- PLACEHOLDER: the Stripe payment link. The button is off until the build has one (src/buy/buy.ts). Beside it, how
+           many are left (src/buy/stock.ts, web/stock/), or nothing when that can't be told. -->
+      <div class="run">
+        <div class="now"><a class="btn heavy" id="buy-button" role="link" aria-disabled="true" aria-describedby="stock">Buy a chain</a><p
+          id="stock" role="status"></p></div>
+        <p class="small">The checkout page shows the price and the ship date.</p>
+      </div>
+    </div>
+    <div class="pic"><img src="../src/pages/img/wrap.webp" width="1686" height="721" alt="The chain pressed along the face of a wooden molding"></div>
+  </div>
+
+  <h2>In the box</h2>
+  <div class="box">
+    <figure><div class="pic"><img src="../src/pages/img/flat.webp" width="1552" height="506" alt="The chain laid flat"></div>
+      <figcaption><b>The chain.</b> 13 pins, about 16.5 cm long, printed in PETG. PETG is tougher and holds up to heat better than PLA.</figcaption></figure>
+    <figure><div class="pic"><div class="card"><div id="card-code"></div><div><b>Snap-fit chain</b><span>pitch 12.94 mm<br>half width 4.44 mm</span></div></div></div>
+      <figcaption><b>The calibration card.</b> The code on the card holds the measured pitch and half width of your chain. You only need to scan the card once.</figcaption></figure>
+  </div>
+
+  <h2>Buy or print?</h2>
+  <table class="vs">
+    <thead><tr><td></td><th scope="col">Buy</th><th scope="col">Print</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Cost</th><td>Shown at checkout</td><td>Free, plus the cost of filament</td></tr>
+      <tr><th scope="row">What you need</th><td>A phone</td><td>A phone, a 3D printer, two colors of filament and calipers</td></tr>
+      <tr><th scope="row">Calibration</th><td>Done before the chain ships, and saved on the card</td><td>You calibrate the chain once, with calipers</td></tr>
+      <tr><th scope="row">splinelink website</th><td>Free to use</td><td>Free to use</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How accurate is splinelink?</h2>
+  <p>splinelink is accurate enough to fit a mount, a hook or a trim piece to an irregular surface, such as a banister that isn't perfectly round,
+    or to fit cosplay armor to a person. splinelink is a ruler for curves, not a replacement for calipers, so use the curve as a reference to model against.</p>
+  <p>In a test on a 60.4 mm cylinder, every point was within about 0.6 mm of the true shape.</p>
+
+  <p class="small last">The checkout page lists the price, ship date, shipping cost and return policy. This product contains small parts and is
+    not a toy. Send questions to <a href="mailto:support@splinelink.com">support@splinelink.com</a>.</p>
+</main>
+<!--footer-->
+</body>
+</html>

@@ -1,0 +1,213 @@
+name: Deploy
+
+# Puts the site (web/dist, web/wrangler.toml) and the relay (web/relay/) on
+# Cloudflare Workers: the site at https://splinelink.com, the relay at
+# wss://relay.splinelink.com (D35 in docs/web-build.md); and, once BUY_URL is
+# set, the stock count beside the Buy button (web/stock/, D42). It runs in the
+# public repository only, started by the private one's Publish (publish.yml), once
+# the owner has set up what web/README.md, "Deploying", lists. The web-passed job
+# waits for the Web workflow, and nothing is deployed unless it passed. verify.yml
+# then compares the live site with this repository's code.
+#
+# The site is built with the relay's address from the organization's variable
+# RELAY_URL (wss://…; not a secret, every page carries it), and the /buy/ page's
+# checkout from BUY_URL (the Stripe payment link's https address; unset, the page's
+# Buy button is off, and the stock count isn't deployed). Every deploying job needs the
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets; a run without them, or
+# without RELAY_URL, fails before it builds anything.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read    # web-passed reads the Web workflow's runs
+
+# One deployment at a time; a run already deploying is allowed to finish.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  # The other jobs need this one, and are skipped if it fails.
+  web-passed:
+    if: github.repository == 'splinelink/splinelink'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      # The whole history, without the files' contents: the run that counts may be on an earlier commit.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Web passed on this commit
+        run: .github/scripts/web-passed.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  site:
+    needs: web-passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write        # these two for the build's signature, the last step
+      attestations: write
+    environment:
+      name: production
+      url: https://splinelink.com
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Cloudflare secrets and the relay's address
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELAY_URL: ${{ vars.RELAY_URL }}
+        run: |
+          missing=0
+          if [ -z "$TOKEN" ]; then
+            echo "::error::No CLOUDFLARE_API_TOKEN secret: the site cannot be deployed (web/README.md, Deploying)."
+            missing=1
+          fi
+          if [ -z "$ACCOUNT" ]; then
+            echo "::error::No CLOUDFLARE_ACCOUNT_ID secret: the site cannot be deployed (web/README.md, Deploying)."
+            missing=1
+          fi
+          # Without it the pages would say they have no relay, and phones could not send curves.
+          case "$RELAY_URL" in
+            wss://*) ;;
+            "") echo "::error::The variable RELAY_URL is not set (wss://…): a site built without it cannot pair."; missing=1 ;;
+            *) echo "::error::RELAY_URL must start with wss://, not '$RELAY_URL'."; missing=1 ;;
+          esac
+          exit $missing
+
+      - name: Build id, relay address and checkout
+        env:
+          RELAY_URL: ${{ vars.RELAY_URL }}
+          BUY_URL: ${{ vars.BUY_URL }}
+        run: |
+          echo "BUILD_ID=${{ github.run_number }}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "BUILD_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "VITE_RELAY_URL=$RELAY_URL" >> "$GITHUB_ENV"
+          echo "VITE_BUY_URL=$BUY_URL" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: |
+          npm ci
+          uv sync
+
+      - name: Unit tests
+        run: npm test
+
+      # Also checks that web/package.json's version is splinelink's.
+      - name: Site assets
+        run: npm run assets
+
+      # vite.config.ts has base "./": every address in the site is relative.
+      - name: Build
+        run: npm run build
+
+      # web/wrangler.toml: dist/ as static assets on splinelink.com. Wrangler is
+      # not one of the site's dependencies (it is the relay's); pinned here to
+      # the relay's version.
+      - name: Deploy the site
+        run: npx --yes wrangler@4.163.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+
+      # Signs the checksums of the site's files, with the commit and the run that built them, in a public
+      # log (web/README.md, Checking the live site). The log is for good, so only for the publisher app's runs.
+      - name: Checksums of the site's files
+        run: cd dist && find . -type f ! -name _headers -printf '%P\0' | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/site.sha256"
+      - name: Sign the build
+        if: endsWith(github.actor, '[bot]')
+        uses: actions/attest@v4
+        with:
+          subject-checksums: ${{ runner.temp }}/site.sha256
+
+  relay:
+    needs: web-passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web/relay
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/relay/package-lock.json
+
+      - name: Cloudflare secrets
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are both needed to deploy the relay (web/README.md, Deploying)."
+            exit 1
+          fi
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: |
+          npm run typecheck
+          npm test
+
+      # relay/wrangler.toml: the custom domain relay.splinelink.com, and ALLOWED_ORIGINS.
+      - name: Deploy the Worker
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+
+  # How many chains are left (web/stock/README.md). Only with a checkout to count for. Its Stripe key is
+  # a secret of the Worker's in Cloudflare, not of this repository; without it /buy/ shows no count.
+  stock:
+    needs: web-passed
+    # Without a status function such as always(), this still means "and web-passed succeeded".
+    if: ${{ vars.BUY_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web/stock
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Tested by the site job's npm test. Wrangler pinned as there.
+      - name: Deploy the Worker
+        run: npx --yes wrangler@4.163.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"

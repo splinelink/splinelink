@@ -1,0 +1,41 @@
+name: Live site
+
+# Builds the commit that https://splinelink.com says it was built from again, and compares every file with
+# what the site serves (web/scripts/verify_live.py, which anyone can run). After each Deploy and once a
+# day, in the public repository only. Green: the live site was this repository's code at that moment.
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+  schedule:
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'splinelink/splinelink' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: The live site is this repository's code
+        run: python web/scripts/verify_live.py

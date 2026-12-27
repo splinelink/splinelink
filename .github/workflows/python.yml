@@ -1,0 +1,81 @@
+name: Python
+
+# The lint of every Python file in the repository (ruff) and the Python
+# package's test suite (pytest), on Linux. Python is the reference
+# implementation the website's TypeScript port is checked against.
+#
+# In the private repository, whose minutes are limited, a push is linted only; started by hand there, or in
+# the public repository, it runs everything.
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "splinelink/**"
+      - "data/**"
+      - "fusion/**"
+      - "freecad/**"
+      - "blender/**"
+      - "models/**"
+      - "brand/**"
+      - "web/public/**"
+      # Files the tests read: the Fusion contract and its spike, the shared chain-link vectors and targets.
+      - "web/src/desktop/fusion.ts"
+      - "web/spikes/fusion-palette/**"
+      - "web/src/pipeline/chainlink-vectors.json"
+      - "web/src/pipeline/targets.json"
+      - "tests/**"
+      # Linted (ruff covers every Python file), and some read by the tests.
+      - "experiments/**"
+      - "web/scripts/**"
+      - "web/**/*.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/python.yml"
+  pull_request:
+    paths:
+      - "splinelink/**"
+      - "data/**"
+      - "fusion/**"
+      - "freecad/**"
+      - "blender/**"
+      - "models/**"
+      - "brand/**"
+      - "web/public/**"
+      # Files the tests read: the Fusion contract and its spike, the shared chain-link vectors and targets.
+      - "web/src/desktop/fusion.ts"
+      - "web/spikes/fusion-palette/**"
+      - "web/src/pipeline/chainlink-vectors.json"
+      - "web/src/pipeline/targets.json"
+      - "tests/**"
+      # Linted (ruff covers every Python file), and some read by the tests.
+      - "experiments/**"
+      - "web/scripts/**"
+      - "web/**/*.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/python.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install
+        run: uv sync
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Test
+        if: github.repository == 'splinelink/splinelink' || github.event_name == 'workflow_dispatch'
+        run: uv run pytest -q
