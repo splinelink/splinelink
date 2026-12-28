@@ -26,6 +26,8 @@ const MIN_LEVEL_SIDE = 360;   // smallest pyramid level, px
 const MAX_SCALE = 8;          // coarsest level: 1/8 resolution
 const STEP_PX = 0.25;         // sample spacing along each ray
 const DOT_MARGIN: [number, number] = [1.15, 1.45];
+const NOTCHED_SHARE = 0.65;   // of the outline of a hole a reflection has bitten into, the share that must follow its ellipse (detect._NOTCHED_SHARE)
+const NOTCHED_RESIDUAL = 0.015;  // how far the edge of a hole found so may be from its ellipse, in its smaller diameters (detect._NOTCHED_RESIDUAL)
 const HOLE_SOLID = 0.5;       // a rim's hole fills at least this share of its outline (detect._dot_candidates)
 const MAX_CANDIDATES = 1500;  // detect.py says why
 export const THIN_RING = 0.6;
@@ -38,6 +40,7 @@ interface Candidate {
   outer: Ellipse;             // full resolution
   polarity: number;
   scale: number;              // the pyramid level it was found on: 2 is half size
+  notched: boolean;           // its outline only mostly follows the ellipse (NOTCHED_SHARE)
 }
 
 /** The photo as the detectors want it, light fiducials on dark links
@@ -150,12 +153,18 @@ export function detectRims(gray: Gray, innerOuterRatio: number, minDiameterPx = 
   const grayf = toFloat(gray);
   const inverted = invertF(grayf);
   const rims: Fiducial[] = [];
-  // Seen on several levels first, since noise is seen on one; each measured from the finest.
+  // Seen on several levels first, since noise is seen on one; each measured from the finest whole outline, or else the finest notched one.
   const groups = groupCandidates(candidates);
   const ranked = [...groups.filter((g) => g.length > 1), ...groups.filter((g) => g.length === 1)];
   for (const group of refinable(ranked, candidates.length)) {
-    const r = refineRim(grayf, inverted, group.reduce((a, b) => (b.scale < a.scale ? b : a)), innerOuterRatio);
-    if (r) rims.push(r);
+    for (const notched of [false, true]) {
+      const alike = group.filter((c) => c.notched === notched);
+      const r = alike.length ? refineRim(grayf, inverted, alike.reduce((a, b) => (b.scale < a.scale ? b : a)), innerOuterRatio) : null;
+      if (!r || (notched && decide("detect", "notched_residual", key(r.center_px[0], r.center_px[1]), r.residual_px, ">",
+        Math.max(0.6, NOTCHED_RESIDUAL * r.inner_axes_px[1]), "px"))) continue;
+      rims.push(r);
+      break;
+    }
   }
   return found(rims);
 }
@@ -253,7 +262,7 @@ function blobUnder(gray: Gray, point: readonly [number, number], like: Fiducial,
   if (decide("snap", "contour_points", id, contour.length / 2, "<", 12, "count")) return null;
   const e = fitEllipse(contour);
   const cx = e.cx + x0, cy = e.cy + y0;
-  return { cx, cy, outer: { ...e, cx, cy }, polarity: like.polarity, scale: 1 };
+  return { cx, cy, outer: { ...e, cx, cy }, polarity: like.polarity, scale: 1, notched: false };
 }
 
 function toFloat(gray: Gray): GrayF {
@@ -292,12 +301,13 @@ function dotCandidates(mask: Uint8Array, w: number, h: number, minDiameterPx: nu
     const contour = outerContour(c, w, h, k);
     if (decide("detect", "blob_contour_points", id, contour.length / 2, "<", 12, "count")) continue;
     const e = fitEllipse(contour);
-    if (decide("detect", "blob_fit_min_side", id, Math.min(e.width, e.height), "<", minDiameterPx, "px")
-      || !fitsItsBox(e, hi, id) || !ellipseLike(contour, e, id)) continue;
+    if (decide("detect", "blob_fit_min_side", id, Math.min(e.width, e.height), "<", minDiameterPx, "px") || !fitsItsBox(e, hi, id)) continue;
+    const { whole, share } = onEllipse(contour, e, id);
+    if (!whole && !(polarity < 0 && decide("detect", "notched_share", id, share, ">=", NOTCHED_SHARE, "ratio"))) continue;
     // A rim's hole (polarity -1) is solid; the middle of a band wider than the threshold window is a thin ring, not the hole.
     if (polarity < 0 && decide("detect", "blob_solid", id, c.area[k]!, "<", ((HOLE_SOLID * Math.PI) / 4) * e.width * e.height, "count")) continue;
     const cx = e.cx * scale + off, cy = e.cy * scale + off;
-    found.push({ cx, cy, outer: { cx, cy, width: e.width * scale, height: e.height * scale, angle: e.angle }, polarity, scale });
+    found.push({ cx, cy, outer: { cx, cy, width: e.width * scale, height: e.height * scale, angle: e.angle }, polarity, scale, notched: !whole });
   }
   stage("detect.mask", () => ({
     scale, mask: maskNo, polarity, width: w, height: h, on: countOn(mask), components: c.count - 1, candidates: found.length,
@@ -320,10 +330,10 @@ function fitsItsBox(e: Ellipse, boxSide: number, id: readonly number[]): boolean
     && decide("detect", "blob_fit_max_side", id, big, "<=", 2 * boxSide, "px");
 }
 
-/** The outline follows the fitted ellipse, but for a few stray points (detect._ellipse_like). */
-function ellipseLike(contour: Int32Array, e: Ellipse, id: readonly number[]): boolean {
+/** Whether the outline follows the fitted ellipse, but for a few stray points, and the share of it that does (detect._on_ellipse). */
+function onEllipse(contour: Int32Array, e: Ellipse, id: readonly number[]): { whole: boolean; share: number } {
   const a = e.width, b = e.height;
-  if (Math.min(a, b) <= 0) return false;
+  if (Math.min(a, b) <= 0) return { whole: false, share: 0 };
   const t = (e.angle * Math.PI) / 180;
   const ct = Math.cos(t), st = Math.sin(t);
   const n = contour.length / 2;
@@ -337,8 +347,9 @@ function ellipseLike(contour: Int32Array, e: Ellipse, id: readonly number[]): bo
   }
   const tol = Math.max(1.5, (0.06 * Math.min(a, b)) / 2);
   dev.sort();
-  return decide("detect", "outline_p90", id, percentile(dev, 90), "<", tol, "px")
+  const whole = decide("detect", "outline_p90", id, percentile(dev, 90), "<", tol, "px")
     && decide("detect", "outline_max", id, dev[n - 1]!, "<", 3 * tol, "px");
+  return { whole, share: whole ? 1 : dev.filter((d) => d < tol).length / n };
 }
 
 /** np.percentile (linear) of sorted values. */

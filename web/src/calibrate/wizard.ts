@@ -4,7 +4,8 @@
 //
 // Pure: the steps, moving between them, the pitch as it is typed, and the result.
 
-import { calibrate, MAX_RIMS, readMm, readWidths, type Calibrated, type CalipersText, type Design, type Field } from "../print/calibrate";
+import { calibrate, MAX_RIMS, pitchFrom, pitchInRange, readMm, readWidths, type Calibrated, type CalipersText, type Design, type Field } from "../print/calibrate";
+import { scaleOf } from "../pipeline/chain";
 
 /** A step's own field. The number of rims between the jaws is set on the first step, beside its reading. */
 export type Reading = Exclude<Field, "rims">;
@@ -29,8 +30,6 @@ export const STEPS: readonly Step[] = [
 
 /** The rims between the jaws to start with: 9 pitches, 126 mm, in reach of 150 mm calipers. */
 const RIMS = "10";
-/** How far the typed reading may be from the design before no pitch is shown (half typed). */
-const SHOWN = 0.2;
 
 export interface WizardState {
   /** The pins in the chain, as the page has it (view.ts WizardPage): no more rims than these can be between the jaws. */
@@ -74,30 +73,45 @@ export function countRims(w: WizardState, by: 1 | -1): WizardState {
   return { ...w, typed: { ...w.typed, rims: String(Math.max(2, Math.min(mostRims(w), rimsOf(w) + by))) }, error: null };
 }
 
-/** The pitch what is typed so far gives, in mm, or null while it gives none (blank, or half typed). */
+/** The pitch what is typed so far gives, in mm, or null while it gives none (blank, or too far from any chain's: half typed). */
 export function pitchSoFar(w: WizardState, design: Design): number | null {
   const typed = typedSoFar(w), gaps = rimsOf(w) - 1;
   const outside = readMm(typed.outside), inside = readMm(typed.inside);
   if (!outside) return null;
-  const pitch = inside ? (outside + inside) / (2 * gaps) : (outside - design.rim_mm) / gaps;
-  return Math.abs(pitch / design.pitch_mm - 1) <= SHOWN ? pitch : null;
+  const pitch = pitchFrom(outside, inside || null, gaps, design);
+  return pitchInRange(pitch, design) ? pitch : null;
+}
+
+/** What to say of a chain at another scale, from what is typed so far; null for one at the design's. */
+export function scaleSoFar(w: WizardState, design: Design): string | null {
+  const r = calibrate({ ...typedSoFar(w), widths: "" }, design);
+  return r.ok ? r.scaleNote ?? null : null;
 }
 
 /** The half width the widths typed so far give, else the design's. */
 export function halfSoFar(w: WizardState, design: Design): number {
   const { values } = readWidths(w.typed.widths);
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length / 2 : design.half_width_mm;
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length / 2 : design.half_width_mm * scaleOf(pitchSoFar(w, design) ?? design.pitch_mm, design.pitch_mm);
 }
 
 /** Next: on, if what is typed so far holds; else the problem, on the step it is about (an earlier one is gone back
- * to). After the last step, the result. */
+ * to). A step left blank is no problem until the end, so that the steps can be looked through before anything is
+ * measured. After the last step, the result. */
 export function next(w: WizardState, design: Design): WizardState {
-  if (w.step >= STEPS.length) return w;
+  const s = STEPS[w.step];
+  if (!s) return w;
   const last = w.step === STEPS.length - 1;
+  if (!last && w.typed[s.field].trim() === "") return goTo(w, w.step + 1);
   const r = calibrate(typedSoFar(w), design);
-  if (!r.ok) return { ...w, step: Math.min(w.step, stepOf(r.field)), error: r.error, result: null };
-  return last ? { ...w, step: STEPS.length, error: null, result: r } : { ...w, step: w.step + 1, error: null };
+  if (!r.ok) {
+    const blank = r.field !== "rims" && w.typed[r.field].trim() === "";
+    return blank && !last ? goTo(w, w.step + 1) : { ...w, step: Math.min(w.step, stepOf(r.field)), error: r.error, result: null };
+  }
+  return last ? { ...w, step: STEPS.length, error: null, result: r } : goTo(w, w.step + 1);
 }
+
+/** Any step, from any other or from the result, whatever is typed. */
+export const goTo = (w: WizardState, step: number): WizardState => ({ ...w, step, error: null, result: null });
 
 /** Skip: the field cleared, then on as Next. */
 export function skip(w: WizardState, design: Design): WizardState {
@@ -108,5 +122,5 @@ export function skip(w: WizardState, design: Design): WizardState {
 
 /** Back a step; from the result, to the last step. */
 export function back(w: WizardState): WizardState {
-  return w.step === 0 ? w : { ...w, step: w.step - 1, error: null, result: null };
+  return w.step === 0 ? w : goTo(w, w.step - 1);
 }

@@ -61,6 +61,7 @@ class _Candidate:
     inner_ratio: float                  # inner / outer size, as thresholded
     polarity: int                       # +1: light ring on dark, -1: dark ring on light
     scale: float = 1.0                  # the pyramid level it was found on: 2 is half size
+    notched: bool = False               # its outline only mostly follows the ellipse (_NOTCHED_SHARE)
 
 
 _BLOCK = 25            # local threshold window at each pyramid level, px
@@ -300,9 +301,14 @@ def _fits_its_box(ellipse, box_side: float) -> bool:
 def _ellipse_like(contour: np.ndarray, ellipse) -> bool:
     """The contour follows the fitted ellipse, allowing a few stray points
     (a seam blob or a speck of dust on the edge)."""
+    return _on_ellipse(contour, ellipse)[0]
+
+
+def _on_ellipse(contour: np.ndarray, ellipse) -> tuple[bool, float]:
+    """_ellipse_like, and the share of the contour that follows the ellipse."""
     (cx, cy), (a, b), angle = ellipse
     if min(a, b) <= 0:
-        return False
+        return False, 0.0
     t = np.radians(angle)
     p = contour.reshape(-1, 2).astype(float) - (cx, cy)
     u = p[:, 0] * np.cos(t) + p[:, 1] * np.sin(t)
@@ -310,7 +316,8 @@ def _ellipse_like(contour: np.ndarray, ellipse) -> bool:
     r = np.hypot(u / (a / 2), v / (b / 2))            # 1.0 on the ellipse
     deviation_px = np.abs(r - 1.0) * min(a, b) / 2
     tol = max(1.5, 0.06 * min(a, b) / 2)
-    return float(np.percentile(deviation_px, 90)) < tol and float(deviation_px.max()) < 3 * tol
+    whole = float(np.percentile(deviation_px, 90)) < tol and float(deviation_px.max()) < 3 * tol
+    return whole, float(np.mean(deviation_px < tol))
 
 
 def _dedupe_candidates(cands: list[_Candidate], same_size: bool = False) -> list[_Candidate]:
@@ -606,6 +613,18 @@ def detect_dots(image: np.ndarray, min_diameter_px: float = 8.0, pyramid_side: i
 # A rim's hole fills at least this share of its outline (see _dot_candidates).
 _HOLE_SOLID = 0.5
 
+# A lamp or a window reflected in the black plastic beside the rim joins the
+# rim in the mask and bites a notch out of the hole. If at least this share of
+# the outline still follows its ellipse, that says well enough where the hole
+# is for _refine_rim to measure it from the photo. 0.5 to 0.7 find the same
+# rims; the lower, the more texture there is to refine.
+_NOTCHED_SHARE = 0.65
+# How far, as a share of the hole's smaller diameter, the edge of a hole found
+# so may be from its ellipse (RMS; 0.6 px at least). On real rims it is 0.002
+# to 0.005; a hole run together with what lies beside it, 24 px off its rim's
+# centre, had 0.03, which a whole outline may have.
+_NOTCHED_RESIDUAL = 0.015
+
 
 def _dot_candidates(mask: np.ndarray, min_diameter_px: float, scale: float, solid: bool = False) -> list[_Candidate]:
     """solid: only blobs that fill their outline, for a rim's hole. Where the
@@ -630,13 +649,16 @@ def _dot_candidates(mask: np.ndarray, min_diameter_px: float, scale: float, soli
             continue
         e = cv2.fitEllipse(contours[0])
         (cx, cy), (a, b), angle = e
-        if min(a, b) < min_diameter_px or not _fits_its_box(e, hi[k]) or not _ellipse_like(contours[0], e):
+        if min(a, b) < min_diameter_px or not _fits_its_box(e, hi[k]):
+            continue
+        whole, share = _on_ellipse(contours[0], e)
+        if not whole and not (solid and share >= _NOTCHED_SHARE):
             continue
         if solid and area[k] < _HOLE_SOLID * math.pi / 4 * a * b:
             continue
         found.append(_Candidate(center=(cx * scale + off, cy * scale + off),
                                 outer=((cx * scale + off, cy * scale + off), (a * scale, b * scale), angle),
-                                inner_ratio=0.0, polarity=1, scale=scale))
+                                inner_ratio=0.0, polarity=1, scale=scale, notched=not whole))
     return found
 
 
@@ -716,8 +738,8 @@ def detect_rims(image: np.ndarray, inner_outer_ratio: float, min_diameter_px: fl
     light, with the rim as its margin, and the fiducial's centre is the
     hole's. The size reported is the rim's, from the spec's ratio.
 
-    A hole found on several levels is measured from the finest: a coarser
-    one may have run into what lies beside it. Of too many candidates, those
+    A hole found on several levels is measured from the finest with a whole
+    outline: a coarser one may have run into what lies beside it. Of too many candidates, those
     found on several levels come first, since noise is seen on one.
     """
     gray = image if image.ndim == 2 else cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -731,9 +753,13 @@ def detect_rims(image: np.ndarray, inner_outer_ratio: float, min_diameter_px: fl
     rims = []
     groups = sorted(_group_candidates(candidates, same_size=True), key=lambda group: len(group) == 1)
     for group in groups[:_MAX_CANDIDATES]:
-        r = _refine_rim(grayf, inverted, min(group, key=lambda c: c.scale), inner_outer_ratio)
-        if r is not None:
-            rims.append(r)
+        # The finest whole outline, then the finest notched one.
+        for notched in (False, True):
+            alike = [c for c in group if c.notched == notched]
+            r = _refine_rim(grayf, inverted, min(alike, key=lambda c: c.scale), inner_outer_ratio) if alike else None
+            if r is not None and not (notched and r.residual_px > max(0.6, _NOTCHED_RESIDUAL * r.inner_axes_px[1])):
+                rims.append(r)
+                break
     return _dedupe(rims)
 
 

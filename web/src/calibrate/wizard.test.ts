@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_RIMS, type Design } from "../print/calibrate";
 import { jawsAt, jawsSvg } from "./jaws";
-import { STEPS, back, countRims, halfSoFar, next, pitchSoFar, rimsOf, skip, startWizard, stepOf, typeIn } from "./wizard";
+import { STEPS, back, countRims, goTo, halfSoFar, next, pitchSoFar, rimsOf, scaleSoFar, skip, startWizard, stepOf, typeIn, type Reading } from "./wizard";
 
 /** The snap-fit preset's numbers, as calibrate.test.ts has them. */
 const SNAP: Design = { base: "snap", pitch_mm: 13, half_width_mm: 4.39, rim_mm: 8.79 };
@@ -25,16 +25,32 @@ describe("the calibration wizard", () => {
     expect(back(w)).toMatchObject({ step: 2, result: null });
   });
 
-  it("stops on a step with its problem, and goes back to the step a problem is about", () => {
-    let w = next(startWizard(13), SNAP);                          // no outside span yet
+  it("opens any step before anything is typed, and asks for the outside span only at the end", () => {
+    let w = next(startWizard(13), SNAP);
+    expect(w).toMatchObject({ step: 1, error: null });
+    w = next(w, SNAP);
+    expect(w).toMatchObject({ step: 2, error: null });
+    w = next(w, SNAP);
     expect(w.step).toBe(0);
     expect(w.error).toMatch(/^Enter the outside span/);
-    // Eleven rims' span typed for ten: the count is on the same step.
-    w = next(typeIn(w, "138.16"), SNAP);
+    // A key of the bar, whatever is typed; what was typed stays.
+    w = goTo(next(typeIn(startWizard(13), "20"), SNAP), 2);
+    expect(w).toMatchObject({ step: 2, error: null, typed: { outside: "20" } });
+    // An inside span typed before the outside one waits for it.
+    expect(next(typeIn(goTo(startWizard(13), 1), "107.74"), SNAP)).toMatchObject({ step: 2, error: null });
+  });
+
+  it("stops on a step with its problem, and goes back to the step a problem is about", () => {
+    let w = next(typeIn(startWizard(13), "20"), SNAP);
     expect(w.step).toBe(0);
-    expect(w.error).toMatch(/Count the rims again, because 11 rims would fit this reading\./);
+    expect(w.error).toMatch(/16% of the design pitch/);
+    // Eleven rims' span typed for ten: it could be a larger chain, so it is a warning.
+    w = typeIn(w, "138.16");
+    expect(scaleSoFar(w, SNAP)).toMatch(/^This chain is 110% of the model's size\..* because 11 rims would fit this reading\.$/);
+    expect(next(w, SNAP)).toMatchObject({ step: 1, error: null });
     w = next(countRims(w, 1), SNAP);
     expect(w).toMatchObject({ step: 1, error: null });
+    expect(scaleSoFar(w, SNAP)).toBeNull();
     // An inside span that makes no sense is the inside step's problem; one that gives away a miscount goes back.
     expect(next(typeIn(w, "abc"), SNAP)).toMatchObject({ step: 1 });
     expect(next(typeIn({ ...w, typed: { ...w.typed, rims: "10" } }, "120.74"), SNAP)).toMatchObject({ step: 0 });
@@ -108,6 +124,15 @@ describe("the calibration wizard", () => {
     expect(open(jawsSvg("widths", "x", 10, null))).toBeCloseTo(2 * SNAP.half_width_mm, 1);
     // More rims than there is room for at that size: drawn smaller, as wide as ten.
     for (const n of [11, 13, MAX_RIMS]) expect(open(jawsSvg("outside", "x", n, null))).toBeCloseTo(open(jawsSvg("outside", "x", 10, null)), 1);
+  });
+
+  it("has the chain against a straight edge for the spans, touching the heads, and none across the chain", () => {
+    const edge = (field: Reading, n = 10) => jawsSvg(field, "x", n, null).match(/data-part="straight-edge" data-edge="([^"]*)"/)?.[1];
+    const middle = (field: Reading) => Number(jawsSvg(field, "x", 10, null).match(/translate\([-\d.]+ ([-\d.]+)\) scale\([\d.]+\)"><g/)![1]);
+    expect(Number(edge("outside")) - middle("outside")).toBeCloseTo(SNAP.rim_mm / 2, 1);
+    expect(middle("inside") - Number(edge("inside"))).toBeCloseTo(SNAP.rim_mm / 2, 1);
+    expect(Number(edge("outside", 40))).toBeLessThan(Number(edge("outside")));      // a longer chain is drawn smaller, and still touches
+    expect(edge("widths")).toBeUndefined();
   });
 
   it("numbers the rims, up to as many as have room", () => {

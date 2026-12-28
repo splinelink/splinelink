@@ -5,7 +5,7 @@ import type { ChainSpec } from "../pipeline/types";
 import type { Design } from "../print/calibrate";
 
 /** The preset the print guide prints (data/chain-snap.yaml). */
-export const BASE = "snap";
+const BASE = "snap";
 
 export interface Presets {
   design: Design;

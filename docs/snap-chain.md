@@ -26,6 +26,12 @@ The zigzag keeps every link at one height, so all rims lie on one plane. The rim
 
 What changed from the first link: the rim is wider (8.79 mm, was 7.2) and as wide as the head it sits on; the sleeves are slimmer (4.39 mm, was 4.68) and sit 5 mm below the rims (was 2.4); the joint turns 4° further on its short side (102°, was 98°).
 
+## Cup-shaped heads (a trial, 2026-12-28)
+
+The owner is trying heads hollowed into a cup inside the rim, against overhead lights. They are not in `models/`, and the software needs no setting for them while the rim, the pitch and the head's outside stay the same.
+
+A flat top is a mirror: with a lamp at the right angle the whole hole lights up as far as the rim, and nothing is left to find the rim by. A cup keeps a dark band beside the rim, but nearly always has a glint on its wall, and a flat floor is a small mirror of its own. Simulated with one ray-traced head at a time (49 poses each, simplified, not checked against prints), glossy plastic and the lamp exactly at the mirror angle, rims found: flat 45%; a cup 2.8 mm deep with a floor 4.2 mm across 33%, 3.0 mm 47%, 2.0 mm 82%, 1.0 mm 100%; a cup 1.5 mm deep with a floor of 2.0 mm 96%, 1.0 mm 100%. With a rougher, matte surface every shape gave 100%. So: a small floor, and matte plastic, count for more than depth.
+
 ## What it changes in the software
 
 - **Contact (`contact: round`).** The other chains touch the target with their links' straight edges; this one touches with a round sleeve and head about every pin. The curve point is the pin offset by their radius along the bisector of its two links, on convex and concave bends alike (`contact.py`). An end pin's point continues the turn of the joint next to it.
@@ -56,6 +62,18 @@ The print of `3DP_Link_Ver_MF_deskew.step` (files 2026-11-29), with calipers. Th
 - **Pitch: 12.94 mm**, 0.46% under the design's 13.000. Over the same 10 rims (9 pitches): 125.16 mm from outside edge to outside edge, 107.74 mm between the facing edges of the first and last rim. So the pitch is (125.16 + 107.74) / 18 = **12.939 mm**, and the rims are (125.16 − 107.74) / 2 = 8.71 mm across, 0.08 mm under the design. The outside span alone, with the design's 8.79 mm rim, had given (125.25 − 8.79) / 9 = 12.940 mm; each 0.1 mm of error in the rim moves that by 0.011 mm. The outside span repeated to 0.09 mm (125.25, 125.16), which is 0.01 mm of pitch.
 - **Half width: 4.44 mm**, 0.05 mm (1.2%) over the design's 4.39. Eight joints measured across, with the jaws upright and across the chain, so on the widest of the sleeve's ridge, its bottom band and the head's top edge: 8.84–8.95 mm, mean 8.889 mm (sd 0.031). Why it is over is not known, since the rims came out under (elephant's foot on the bottom band, the clip sprung open by its pin, or seams). Uncorrected, every contact point would sit 0.05 mm too close to the pin line.
 - **The card:** `1;base=snap;p=12.94;h=4.44;k=l` (`splinelink chain-link --pitch 12.94 --half-width 4.44`). The preset stays at the design's numbers: a preset is not changed in place (D30), and the fixed-chain plaque's truth is drawn at its pitch.
+
+## How long it lasts (estimated, 2026-12-28)
+
+**1,000 to 10,000 cycles**, a cycle being one wrap, lift and straightening. The range is a calculation: the owner has put the current PETG chain through about 100 cycles. Grip lost to sliding wear is what most likely limits it:
+
+| Mechanism | Low | Central | High | From |
+|---|---|---|---|---|
+| Wear takes the grip | 2×10³ | 7×10⁴ | 10⁶ | wear rates of 3×10⁻³, 5×10⁻⁴ and 10⁻⁴ mm³/N·m |
+| Wear puts the pitch 0.03 mm off | 6×10³ | 2×10⁵ | 5×10⁶ | the same, with 0.5–5 N of handling |
+| The clip tires | ~10⁴ | ≥5×10⁴ | >10⁶ | 8–20 MPa, 2–4 stress cycles a use; low and high are judgment |
+
+10⁵ is not claimed: no wear rate for PETG on PETG was found, and the clip's preload is assumed (the design has 0.01 mm of clearance, so the grip comes from the print). Creep depends on time, not on use, and is not in the table. Sources: [printed PETG's fatigue](https://www.mdpi.com/2504-477X/5/3/76), [its creep](https://www.mdpi.com/2073-4360/17/15/2075), [its wear](https://researcher.manipal.edu/en/publications/investigation-of-tribological-behavior-of-fused-deposition-modell/) (from an excerpt), and [an outlier](https://www.sciopen.com/article/10.3934/matersci.2026039) (2.8×10⁻²) that would put the life near 1,000.
 
 ## Open
 

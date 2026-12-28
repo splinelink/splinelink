@@ -50,13 +50,15 @@ export const COACH = {
    * frame, and divided by the ~25 ms between readings at 40 frames a second
    * that read as motion. Over 200 ms the same jitter counts an eighth as much. */
   motionBaseMs: 200,
-  /** Camera tilt from straight-on, degrees. In simulation a 2% focal error costs
-   * up to 0.05 mm at 25° and 0.11 mm at 40° (docs/open-items.md, Real-world accuracy): block the shot
-   * above 25°. Under that nothing is said (D42): the chain reads best 15 to 25°
-   * from straight down, and straight down is where a lamp overhead, or the
-   * phone's own light, shines back. (Until 2026-12-22 the coach nudged toward
-   * straighter from 12°.) */
-  tiltDeg: { enter: 25, keep: 30 } as Limits,
+  /** Camera tilt from straight-on, degrees: the shot is blocked above it, and
+   * under it nothing is said (D42), since straight down is where a lamp
+   * overhead, or the phone's own light, shines back. What a tilt costs is the
+   * focal length's error: simulated, 5% off, the worst pin is typically 0.07 mm
+   * off straight on, 0.14 at 25-30° and 0.20 at 35-40°. On real photos (EXIF
+   * about 5% short) a centred plaque passed up to 37° and the tight one was
+   * 0.66-0.90 mm off at 39-42° (docs/real-world-tests.md). (25 and 30 until
+   * 2026-12-28, which sent people toward an overhead lamp's reflection.) */
+  tiltDeg: { enter: 35, keep: 38 } as Limits,
   /** The arrow showing which way to move the phone (CoachState.arrow). Its
    * direction is a running average of the readings' unit vectors, each
    * counting `arrowWeight`; the average's length is how well they agree (1 all
@@ -116,7 +118,7 @@ export const COACH = {
    * is 0.087-0.091 mm at 18-24 degrees, 0.099 at 15-18, and 0.55-0.88 on the
    * few frames under 15. So the shot needs 16 and keeps going to 14. The window
    * it leaves: the phone moved aside until the chain lies 16 degrees or more
-   * off the point below it, within the tilt's 25. */
+   * off the point below it, within the tilt's 35. */
   glareDeg: { enter: 16, keep: 14 } as Limits,
 };
 

@@ -13,6 +13,8 @@ export type ColumnKey = "chain" | "phone" | "cad";
 export interface ChainNow {
   pitch_mm: number;
   half_width_mm: number;
+  /** "150% of the model's size", for a chain printed at another scale. */
+  size?: string | null;
   /** The phone's own; measured on this computer with the calibration wizard and not yet on a phone; with no phone
    * paired, kept here from a card opened on this computer or from an earlier phone; or the design's numbers, for a
    * phone with no calibrated chain. */

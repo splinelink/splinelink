@@ -17,7 +17,7 @@ import { qrSvg } from "../desktop/qr";
 import type { Calibrated, Design } from "../print/calibrate";
 import { $ } from "../ui/dom";
 import { html, nothing, render, unsafeSVG, type TemplateResult } from "../ui/html";
-import { BASE, measuredLink, type Presets } from "./design";
+import { measuredLink, type Presets } from "./design";
 import { resultNumbers, resultPitch, runWizard, type PinCount } from "./view";
 
 const SITE_ROOT = new URL("../", location.href).href;
@@ -59,7 +59,7 @@ function result(r: Calibrated, design: Design, back: TemplateResult, pins: numbe
     value = linkValue(link, all);
     card = linkUrl(link, all, PHONE_PAGE);
   } catch (e) {
-    return html`<div class="res"><h2 tabindex="-1">${e instanceof ChainLinkError ? typedErrorText(e, BASE, all) : (e as Error).message}</h2>${back}</div>`;
+    return html`<div class="res"><h2 tabindex="-1">${e instanceof ChainLinkError ? typedErrorText(e) : (e as Error).message}</h2>${back}</div>`;
   }
   keep(r, pins, value);
   const pair = pairingUrl(phonePageUrl(SITE_ROOT, location.search, pageRelaySetting()), desktopSecret(store ?? memory), null, value);
@@ -90,7 +90,7 @@ function printCard(r: Calibrated, design: Design, card: string, pins: number): v
   render(html`${unsafeSVG(qrSvg(card, `QR code: a chain card, snap-fit chain, pitch ${r.pitch_mm.toFixed(2)} mm`))}<div>
     <div class="title">Snap-fit chain, ${pins} pins</div>
     <div class="num">pitch ${r.pitch_mm.toFixed(2)} mm</div>
-    <div class="num">half width ${(r.half_width_mm ?? design.half_width_mm).toFixed(2)} mm</div>
+    <div class="num">half width ${(r.half_width_mm ?? design.half_width_mm * r.scale).toFixed(2)} mm</div>
     <p>Scan this code with your phone's camera to open splinelink with this chain's measurements.</p></div>`, $("print-card"));
 }
 

@@ -1,0 +1,7 @@
+/* /about/: the opening (opening/opening.css) on the small pages' look (pages.css), whose .hero and .pic are other things. */
+@import "../opening/opening.css";
+.hero > div:first-child { gap: 14px; }
+.hero-title { margin: 0; }
+.demo { width: 100%; }
+.demo .pic { display: block; padding: 0; border: 0; border-radius: 0; }
+.doc > .keys { margin-top: 28px; }

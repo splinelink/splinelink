@@ -61,6 +61,8 @@ A cubic spline through the contact points is the measured curve.
 
 splinelink is a website. The phone page measures the photo in the browser, with a TypeScript port of the Python pipeline, and sends the curve to the paired computer through a small relay, end-to-end encrypted. If a pin is missed, tap it on the photo: the tap snaps to the rim underneath. Privacy: [splinelink.com/privacy/](https://splinelink.com/privacy/).
 
+The Python pipeline is built on [OpenCV](https://opencv.org/), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) and [Pillow](https://python-pillow.org/). The tests read the DXF back with [ezdxf](https://ezdxf.mozman.at/).
+
 More detail: [docs/architecture.md](docs/architecture.md).
 
 ## Results
@@ -115,5 +117,3 @@ This repository receives finished versions, one commit each. The work between th
 ## License
 
 The software is open source under the [MIT license](LICENSE). The chain link's model files in [`models/`](models/) are free to print and remix under [CC BY-NC-SA 4.0](models/LICENSE), with an additional permission to print and use them for your own work, including at a business; not to sell prints, kits or the files. The splinelink name and logo are covered by the [trademark policy](TRADEMARKS.md).
-
-Built on [OpenCV](https://opencv.org/), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) and [Pillow](https://python-pillow.org/); the tests read the DXF back with [ezdxf](https://ezdxf.mozman.at/).

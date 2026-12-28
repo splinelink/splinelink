@@ -265,3 +265,20 @@ def test_a_look_alike_that_could_be_the_end_pin_warns(snap):
     cv2.circle(img, (round(x), round(y)), round(rim), 230, -1, cv2.LINE_AA)
     cv2.circle(img, (round(x), round(y)), round(rim * snap.ring_inner_mm / snap.fiducial_mm), 40, -1, cv2.LINE_AA)
     assert [w.code for w in measure(img, snap, FOCAL).warnings] == ["busy_background"]
+
+
+def test_a_reflection_beside_the_rim_does_not_lose_it(snap):
+    """A window reflected in the wall of each hole joins the rim in the mask
+    and bites a notch out of the hole's outline: 7 of the 12 rims of a photo of
+    cup-shaped heads had no candidate, and the chain was lost (2026-12-28)."""
+    pins = s_curve_pins(snap)
+    img, cam = _photo(snap, pins, GREY, tilt=20.0)
+    clean = detect_fiducials(img, snap)
+    for f in clean:
+        (x, y), a = f.center_px, f.inner_axes_px[0] / 2
+        glint = (round(x + 0.75 * a), round(y - 0.1 * a))
+        cv2.ellipse(img, glint, (round(0.3 * a), round(0.4 * a)), 0, 0, 360, 215, -1, cv2.LINE_AA)
+    img = cv2.GaussianBlur(img, (0, 0), 0.8)
+    m = measure(img, snap, FOCAL)
+    assert len(m.pins_mm) == len(pins) and not m.warnings
+    assert compare_to_truth(m.pins_mm, pins)["max_error_mm"] < 0.1

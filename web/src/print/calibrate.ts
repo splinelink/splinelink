@@ -9,6 +9,9 @@
 //     (outside - inside) / 2, comes out as a check on where the jaws were.
 //   - Outside span alone: pitch = (outside - rim) / (N - 1), with the design's
 //     rim, so each 0.1 mm the printed rim is off moves the pitch 0.1 / (N - 1).
+//   - A chain printed at another scale has rims of that scale too, so for one
+//     more than 2% off the design, the outside span alone gives pitch =
+//     design pitch x outside / (design pitch x (N - 1) + design rim).
 //   - Half width: the chain measured across at several joints, mean halved.
 //
 // Pure functions, for /print/ (src/print/main.ts) and later the phone page.
@@ -16,7 +19,8 @@
 // field they name.
 
 import { typedErrorText } from "../phone/card-error";
-import { ChainLinkError, fmtMm, linkUrl, PHONE_PAGE, type PresetNumbers } from "../pipeline/chainlink";
+import { scaleOf } from "../pipeline/chain";
+import { ChainLinkError, fmtMm, linkUrl, PHONE_PAGE, SCALES, type PresetNumbers } from "../pipeline/chainlink";
 
 /** What the calculator needs of the chain's design: its preset's numbers. */
 export interface Design {
@@ -47,6 +51,10 @@ export interface Calibrated {
   method: "spans" | "outside";
   /** The rim's diameter worked out from the two spans (spans only). */
   rim_mm?: number;
+  /** How large the chain is against the design: 1 for one printed at the design's size (pipeline/chain.ts scaleOf). */
+  scale: number;
+  /** What the person should know of a chain at another scale; in `notes` too. */
+  scaleNote?: string;
   /** Rounded to 0.01 mm; absent when no widths were given (the preset's is used). */
   half_width_mm?: number;
   widths?: { n: number; mean_mm: number; spread_mm: number };
@@ -64,7 +72,7 @@ export interface Refused {
  * the owner's print came out 0.08 mm under). */
 export const RIM_TOLERANCE_MM = 0.5;
 /** A pitch further than this from the design's is worth measuring again (starting guess:
- * the owner's print is 0.46% under), though the card takes up to the link's ±2%. */
+ * the owner's print is 0.46% under). Past 2% it is taken for a chain printed at another scale. */
 export const PITCH_NOTE = 0.01;
 /** Widths that differ by more than this are worth measuring again. */
 export const WIDTH_SPREAD_MM = 0.3;
@@ -93,6 +101,19 @@ export function readWidths(text: string): { values: number[]; bad?: string } {
   return { values };
 }
 
+/** The pitch that the spans over `gaps` pitches give, mm; `inside` null when only the outside span was measured. */
+export function pitchFrom(outside: number, inside: number | null, gaps: number, design: Design): number {
+  if (inside !== null) return (outside + inside) / (2 * gaps);
+  const pitch = (outside - design.rim_mm) / gaps;
+  return scaleOf(pitch, design.pitch_mm) === 1 ? pitch : design.pitch_mm * outside / (design.pitch_mm * gaps + design.rim_mm);
+}
+
+/** Whether a chain of this pitch can be measured (a card carries it): not for one half typed, or in inches. */
+export const pitchInRange = (pitch: number, design: Design): boolean =>
+  pitch >= design.pitch_mm * SCALES[0] && pitch <= design.pitch_mm * SCALES[1];
+
+const percent = (x: number): string => `${Math.round(x * 100)}%`;
+
 /** The chain's numbers from what was typed, or the first problem and the field it is in. */
 export function calibrate(typed: CalipersText, design: Design): Calibrated | Refused {
   const refuse = (field: Field, error: string): Refused => ({ ok: false, field, error });
@@ -113,46 +134,53 @@ export function calibrate(typed: CalipersText, design: Design): Calibrated | Ref
     return refuse("inside", "The inside span must be shorter than the outside span, because it runs between the facing edges of the same two rims.");
   }
 
-  const gaps = rims - 1;
+  const gaps = rims - 1, one = inside === null;
   const notes: string[] = [];
-  let pitchRaw: number, rim: number | undefined;
-  if (inside !== null) {
-    pitchRaw = (outside + inside) / (2 * gaps);
-    rim = (outside - inside) / 2;
-    if (Math.abs(rim - design.rim_mm) > RIM_TOLERANCE_MM) {
-      notes.push(`The rims measure ${fmt(rim)} mm across, but the design's rims are ${fmt(design.rim_mm)} mm. Make sure the large jaws were on `
-        + "the outer edges of the two rims, and the small jaws on their facing edges.");
+  const fromInches = (one ? outside * 25.4 - design.rim_mm : (outside + inside) * 25.4 / 2) / gaps;
+  if (scaleOf(fromInches, design.pitch_mm) === 1) {
+    return refuse("outside", `${one ? "This reading looks" : "These readings look"} like inches. Set the calipers to millimeters and measure again.`);
+  }
+  const pitchRaw = pitchFrom(outside, inside, gaps, design), scale = scaleOf(pitchRaw, design.pitch_mm);
+  const rim = one ? undefined : (outside - inside) / 2;
+  const gives = `${one ? "This reading gives" : "These readings give"} a pitch of ${fmtMm(pitchRaw)} mm`;
+  let scaleNote: string | undefined;
+  if (scale !== 1) {
+    // Another scale, or the rims miscounted? A count that puts the pitch at the design's: any, when the rims measure
+    // the design's size, which a scaled chain's don't; else one more or fewer, as a thing to check.
+    const fits = (n: number): boolean => n >= 2 && scaleOf(pitchFrom(outside, inside, n - 1, design), design.pitch_mm) === 1;
+    if (rim !== undefined && Math.abs(rim - design.rim_mm) < Math.abs(rim - design.rim_mm * scale)) {
+      const n = Math.round(pitchRaw * gaps / design.pitch_mm) + 1;
+      if (fits(n)) {
+        return refuse("rims", `${gives}, but the rims measure ${fmt(rim)} mm across, which is the size of the design's rims. `
+          + `Count the rims again, because ${n} rims would fit these readings.`);
+      }
     }
-  } else {
-    pitchRaw = (outside - design.rim_mm) / gaps;
-    notes.push(`Without the inside span, splinelink assumes that the rims are ${fmt(design.rim_mm)} mm across, as designed. Each 0.1 mm of error `
+    if (!pitchInRange(pitchRaw, design)) {
+      return refuse("outside", `${gives}, which is ${percent(scale)} of the design pitch of ${fmtMm(design.pitch_mm)} mm. splinelink can measure with a chain `
+        + `from ${percent(SCALES[0])} to ${percent(SCALES[1])} of the model's size. Check ${one ? "the reading" : "both readings"} and the number of rims.`);
+    }
+    const n = [rims - 1, rims + 1].find(fits);
+    scaleNote = `This chain is ${percent(scale)} of the model's size. If you didn't scale the print, ${n === undefined
+      ? `check ${one ? "the reading" : "both readings"} and the number of rims.` : `count the rims again, because ${n} rims would fit ${one ? "this reading" : "these readings"}.`}`;
+    notes.push(scaleNote);
+  }
+  const rimMm = design.rim_mm * scale;
+  if (rim === undefined) {
+    notes.push(`Without the inside span, splinelink assumes that the rims are ${fmt(rimMm)} mm across, as designed. Each 0.1 mm of error `
       + `in a printed rim changes the pitch by ${fmt(0.1 / gaps, 3)} mm. Measure the inside span too to remove this error.`);
+  } else if (Math.abs(rim - rimMm) > RIM_TOLERANCE_MM * Math.max(1, scale)) {
+    notes.push(`The rims measure ${fmt(rim)} mm across, but the design's rims are ${fmt(rimMm)} mm${scale === 1 ? "" : " at this size"}. Make sure the large jaws were on `
+      + "the outer edges of the two rims, and the small jaws on their facing edges.");
   }
-  const fromInches = (inside !== null ? (outside + inside) * 25.4 / 2 : outside * 25.4 - design.rim_mm) / gaps;
-  if (Math.abs(fromInches - design.pitch_mm) <= 0.02 * design.pitch_mm) {
-    return refuse("outside", `${inside === null ? "This reading looks" : "These readings look"} like inches. Set the calipers to millimeters and measure again.`);
-  }
-  if (!(pitchRaw > 0)) return refuse("outside", `The outside span is too short for ${rims} rims.`);
 
-  const off = (pitchRaw - design.pitch_mm) / design.pitch_mm;
-  if (Math.abs(off) > 0.02) {
-    // Most likely the rims were miscounted: say what a count one either side gives.
-    const counts = [rims - 1, rims + 1].filter((n) => n >= 2).filter((n) => {
-      const p = inside !== null ? (outside + inside) / (2 * (n - 1)) : (outside - design.rim_mm) / (n - 1);
-      return Math.abs(p - design.pitch_mm) <= 0.02 * design.pitch_mm;
-    });
-    const one = inside === null;
-    const hint = counts.length > 0 ? `Count the rims again, because ${counts[0]} rims would fit ${one ? "this reading" : "these readings"}.`
-      : one ? "Check the reading and the number of rims." : "Check both readings and the number of rims.";
-    return refuse(counts.length > 0 ? "rims" : "outside", `${one ? "This reading gives" : "These readings give"} a pitch of ${fmtMm(pitchRaw)} mm, `
-      + `which is more than 2% off the design pitch of ${fmtMm(design.pitch_mm)} mm. ${hint}`);
-  }
-  if (Math.abs(off) > PITCH_NOTE) {
+  const off = pitchRaw / design.pitch_mm - 1;
+  if (scale === 1 && Math.abs(off) > PITCH_NOTE) {
     notes.push(`The pitch is ${fmt(Math.abs(off) * 100, 1)}% ${off < 0 ? "under" : "over"} the design pitch of ${fmtMm(design.pitch_mm)} mm, `
       + "which is more than usual for a good print. Measure the chain again to make sure.");
   }
 
-  const result: Calibrated = { ok: true, pitch_mm: hundredths(pitchRaw), pitch_raw_mm: pitchRaw, method: inside !== null ? "spans" : "outside", notes };
+  const result: Calibrated = { ok: true, pitch_mm: hundredths(pitchRaw), pitch_raw_mm: pitchRaw, method: one ? "outside" : "spans", scale, notes };
+  if (scaleNote !== undefined) result.scaleNote = scaleNote;
   if (rim !== undefined) result.rim_mm = rim;
 
   const widths = readWidths(typed.widths);
@@ -161,10 +189,10 @@ export function calibrate(typed: CalipersText, design: Design): Calibrated | Ref
     const n = widths.values.length;
     const mean = widths.values.reduce((a, b) => a + b, 0) / n;
     const spread = Math.max(...widths.values) - Math.min(...widths.values);
-    const half = mean / 2;
-    if (Math.abs(half - design.half_width_mm) > 0.1 * design.half_width_mm) {
+    const half = mean / 2, designHalf = design.half_width_mm * scale;
+    if (Math.abs(half - designHalf) > 0.1 * designHalf) {
       return refuse("widths", `The widths average ${fmt(mean)} mm, which gives a half width of ${fmt(half)} mm. That is more than 10% off the design's `
-        + `${fmt(design.half_width_mm)} mm. Measure across the chain at its widest point with the large jaws.`);
+        + `${fmt(designHalf)} mm${scale === 1 ? "" : " at this size"}. Measure across the chain at its widest point with the large jaws.`);
     }
     if (n > 1 && spread > WIDTH_SPREAD_MM) {
       notes.push(`The widths differ by ${fmt(spread)} mm. Measure each joint again at its widest point, or leave the widths out.`);
@@ -187,7 +215,7 @@ export function cardLink(c: Calibrated, design: Design, presets: PresetNumbers, 
       }, presets, page),
     };
   } catch (e) {
-    if (e instanceof ChainLinkError) return { error: typedErrorText(e, design.base, presets) };
+    if (e instanceof ChainLinkError) return { error: typedErrorText(e) };
     throw e;
   }
 }

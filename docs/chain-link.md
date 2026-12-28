@@ -27,14 +27,16 @@ check    = one of 0-9 a-z
 |---|---|---|---|
 | `1` | the format version (first, no name) | `1` | required |
 | `base` | the chain's preset, `data/chain-<base>.yaml` (`oring` is `data/chain.yaml`) | a preset this site has | required |
-| `p` | pitch, mm | digits with up to 3 decimals; within ±2% of the preset's pitch | required |
-| `h` | half width (pin line to what touches the target), mm | digits with up to 3 decimals; within ±10% of the preset's | the preset's |
+| `p` | pitch, mm | digits with up to 3 decimals; 25% to 400% of the preset's pitch | required |
+| `h` | half width (pin line to what touches the target), mm | digits with up to 3 decimals; within ±10% of the preset's at the chain's scale | the preset's at that scale |
 | `shade` | the fiducials' shade against the links | `light`, `dark` | the preset's |
 | `ch` | the colour channel detection reads (the spec's `gray_channel`, [experiments/colour_channel/](../experiments/colour_channel/README.md)) | `luma`, `r`, `g`, `b` | the preset's (`luma`) |
 | `n` | pins in the chain (the calibration wizard always gives it) | a whole number, 3 to 200, no leading zero | the preset's |
 | `k` | the check character (last) | below | required |
 
-Everything else about the chain (the fiducial's kind and size, the contact model, the bend limit) is the preset's design and comes from `base`. **A preset named on a printed card is never changed in place**: a revised design takes a new name, since cards are permanent and the site is not. The bend limit is the exception: it limits the reading software, not the chain, so it may be tuned in place. The ±2% band is around the named preset's pitch, so a run with another nominal pitch names its own preset.
+Everything else about the chain (the fiducial's kind and size, the contact model, the bend limit) is the preset's design and comes from `base`. **A preset named on a printed card is never changed in place**: a revised design takes a new name, since cards are permanent and the site is not. The bend limit is the exception: it limits the reading software, not the chain, so it may be tuned in place.
+
+**A scaled chain** (2026-12-28). Up to 2% off the preset's pitch is the print's own error, and only the pitch differs. Past that the chain was printed at another scale: its half width (unless `h` gives it) and its rims are scaled with the pitch (`at_pitch` in `splinelink/chain.py`, `atPitch` in the port), and the pages say its size, for example "150% of the model's size". The rims matter because detection tells the chain by its pitch against their size. A chain k times as large, photographed from k times as far, makes the same photo, so scales can be simulated exactly: 9 photos (an S, a 30 mm pipe and a 40 mm cove, at tilts of 5°, 20° and 30°) all read whole at 25% to 400%, with the worst pin 0.0053 mm off times the scale, as at 100%. With the design's rims, 5 of the 9 failed at 150% and all of them at 200% and up and at 50% and under. This is the software alone: no scaled print has been tried, and whether the clip still snaps and grips is not known.
 
 Reading a link:
 
@@ -51,7 +53,7 @@ To make it: give each counted character its place in the alphabet (`0`–`9` are
 
 To check: append the check character and do the same with the doubling starting one place to the left (the check character itself is not doubled); the sum is a multiple of 36.
 
-What it catches (measured in `tests/test_chainlink.py` and `chainlink.test.ts`): every change of one counted character (665 of 665 on the example below) and every swap of two neighbouring counted characters except `0`↔`z` (1 pair of 630). It does not see a moved decimal point (`.` is not counted), but a moved point puts the pitch or the half width far outside its band, which is refused.
+What it catches (measured in `tests/test_chainlink.py` and `chainlink.test.ts`): every change of one counted character (665 of 665 on the example below) and every swap of two neighbouring counted characters except `0`↔`z` (1 pair of 630). It does not see a moved decimal point (`.` is not counted), but a moved point puts the pitch or the half width far outside its range, which is refused.
 
 ### Worked example
 

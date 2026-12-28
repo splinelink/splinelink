@@ -9,7 +9,7 @@
 // are copied into the page's own settings when it is chosen (settings.ts
 // useChain), where the person can still change them.
 
-import { checkLink, ChainLinkError, fmtMm, linkValue, type ChainLink, type PresetNumbers } from "../pipeline/chainlink";
+import { chainScale, checkLink, ChainLinkError, designHalfWidth, fmtMm, linkValue, type ChainLink, type PresetNumbers } from "../pipeline/chainlink";
 
 export interface Calibration extends ChainLink {
   /** From a card's link, typed in Settings, measured with calipers in the calibration wizard (`/phone/calibrate/`, or
@@ -36,6 +36,16 @@ export function chainLabel(key: string): string {
   return CHAIN_NAMES[key] ?? key;
 }
 
+/** The design's half width at the chain's scale; undefined for a preset this build hasn't got. */
+const designHalf = (c: Pick<ChainLink, "base" | "pitch_mm">, presets: PresetNumbers): number | undefined =>
+  Object.hasOwn(presets, c.base) ? designHalfWidth(c, presets) : undefined;
+
+/** "150% of the model's size", for a chain printed at another scale; null for one at the design's. */
+export function scaleText(c: Pick<ChainLink, "base" | "pitch_mm">, presets: PresetNumbers): string | null {
+  const scale = chainScale(c, presets);
+  return scale === 1 ? null : `${Math.round(scale * 100)}% of the model's size`;
+}
+
 /** The pins a chain says it has, when they aren't its preset's own. */
 const otherPins = (c: Pick<ChainLink, "base" | "n_pins">, presets: PresetNumbers): number | undefined =>
   c.n_pins === presets[c.base]?.n_pins ? undefined : c.n_pins;
@@ -43,7 +53,7 @@ const otherPins = (c: Pick<ChainLink, "base" | "n_pins">, presets: PresetNumbers
 /** The entry's identity: its preset and numbers (the half width resolved to the preset's when not given), the colours
  * and channel it sets, and its pins (the preset's own count is the same as none given: a card without it is that chain). */
 export function calKey(c: ChainLink, presets: PresetNumbers): string {
-  const h = c.half_width_mm ?? presets[c.base]?.half_width_mm;
+  const h = c.half_width_mm ?? designHalf(c, presets);
   return [c.base, fmtMm(c.pitch_mm), h === undefined ? "" : fmtMm(h), c.fiducial_shade ?? "", c.gray_channel ?? "", otherPins(c, presets) ?? ""].join("|");
 }
 
@@ -66,7 +76,8 @@ export function findChain(list: readonly Calibration[], key: string | null | und
 export function calLabel(c: { base: string; pitch_mm: number; half_width_mm?: number; n_pins?: number; via?: Calibration["via"] }, presets: PresetNumbers): string {
   const name = chainLabel(c.base);
   const parts = [`Calibrated ${name.charAt(0).toLowerCase()}${name.slice(1)}`, `pitch ${fmtMm(c.pitch_mm)} mm`];
-  const nominal = presets[c.base]?.half_width_mm;
+  const nominal = designHalf(c, presets), scale = scaleText(c, presets);
+  if (scale) parts.push(scale);
   if (c.half_width_mm !== undefined && (nominal === undefined || fmtMm(c.half_width_mm) !== fmtMm(nominal))) {
     parts.push(`half width ${fmtMm(c.half_width_mm)} mm`);
   }
@@ -92,7 +103,7 @@ export function photoCalibration(c: Calibration, presets: PresetNumbers): PhotoC
   return {
     key: calKey(c, presets),
     pitch_mm: c.pitch_mm,
-    half_width_mm: c.half_width_mm ?? presets[c.base]?.half_width_mm ?? 0,
+    half_width_mm: c.half_width_mm ?? designHalf(c, presets) ?? 0,
   };
 }
 

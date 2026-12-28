@@ -11,16 +11,17 @@
 // within a run: the pitch, and optionally the half width, the fiducials' shade,
 // the colour channel and the pin count. Everything else comes from the preset.
 
-import { GRAY_CHANNELS, makeSpec } from "./chain";
+import { atPitch, GRAY_CHANNELS, makeSpec, scaleOf } from "./chain";
 import { PipelineError } from "./errors";
 import type { ChainSpec, GrayChannel } from "./types";
 
 export const VERSION = 1;
 /** The fragment parameter: #cal=… (beside #pair=…). */
 export const PARAM = "cal";
-/** A link's pitch is within 2% of its preset's, its half width within 10%. */
-export const PITCH_BAND = 0.02;
-export const HALF_WIDTH_BAND = 0.1;
+/** A link's pitch against its preset's: a chain can be printed at another scale. */
+export const SCALES = [0.25, 4] as const;
+/** Its half width is within 10% of the preset's at that scale. */
+const HALF_WIDTH_BAND = 0.1;
 export const MIN_PINS = 3;
 export const MAX_PINS = 200;
 const SHADES = ["light", "dark"] as const;
@@ -46,7 +47,8 @@ export type ChainLinkErrorCode =
  * `code` says which check failed; the test vectors name it. */
 export class ChainLinkError extends PipelineError {
   override name = "ChainLinkError";
-  constructor(readonly code: ChainLinkErrorCode, message: string) {
+  /** `range`: for a pitch or a half width out of range, what it may be, and the design's at the chain's scale, mm. */
+  constructor(readonly code: ChainLinkErrorCode, message: string, readonly range?: { lo: number; hi: number; design: number }) {
     super(message);
   }
 }
@@ -122,19 +124,40 @@ function nominal(presets: PresetNumbers, base: string) {
   return presets[base]!;
 }
 
-function inBand(what: "pitch" | "half width", value: number, base: string, nom: number, band: number): void {
-  if (!(Math.abs(value - nom) <= band * nom + 1e-9)) {
-    throw new ChainLinkError(what === "pitch" ? "pitch" : "half_width",
-      `The ${what}, ${fmtMm(value)} mm, is more than ${Math.round(band * 100)}% from the ${base} chain's ${fmtMm(nom)} mm: `
-      + `it must be between ${fmtMm(nom * (1 - band))} and ${fmtMm(nom * (1 + band))} mm. Check the number, or measure the chain again.`);
+function checkPitch(pitch: number, base: string, design: number): void {
+  const [lo, hi] = SCALES.map((x) => design * x) as [number, number];
+  if (!(lo - 1e-9 <= pitch && pitch <= hi + 1e-9)) {
+    throw new ChainLinkError("pitch", `The pitch, ${fmtMm(pitch)} mm, is out of range for the ${base} chain, designed at ${fmtMm(design)} mm: `
+      + `it must be between ${fmtMm(lo)} and ${fmtMm(hi)} mm. Check the number, or measure the chain again.`, { lo, hi, design });
   }
+}
+
+function checkHalfWidth(half: number, link: ChainLink, presets: PresetNumbers): void {
+  const design = designHalfWidth(link, presets), lo = design * (1 - HALF_WIDTH_BAND), hi = design * (1 + HALF_WIDTH_BAND);
+  if (!(Math.abs(half - design) <= HALF_WIDTH_BAND * design + 1e-9)) {
+    const at = chainScale(link, presets) === 1 ? "" : " at this pitch";
+    throw new ChainLinkError("half_width",
+      `The half width, ${fmtMm(half)} mm, is more than ${Math.round(HALF_WIDTH_BAND * 100)}% from the ${link.base} chain's ${fmtMm(design)} mm${at}: `
+      + `it must be between ${fmtMm(lo)} and ${fmtMm(hi)} mm. Check the number, or measure the chain again.`, { lo, hi, design });
+  }
+}
+
+/** How large a link's chain is against its preset: 1 at the design's size, or for a preset this build hasn't got. */
+export function chainScale(link: Pick<ChainLink, "base" | "pitch_mm">, presets: PresetNumbers): number {
+  const nom = presets[link.base];
+  return nom ? scaleOf(link.pitch_mm, nom.pitch_mm) : 1;
+}
+
+/** The preset's half width at the link's scale: what a link that gives none has. */
+export function designHalfWidth(link: Pick<ChainLink, "base" | "pitch_mm">, presets: PresetNumbers): number {
+  return nominal(presets, link.base).half_width_mm * chainScale(link, presets);
 }
 
 /** The link if every value is one a card may carry, else a ChainLinkError. */
 export function checkLink(link: ChainLink, presets: PresetNumbers): ChainLink {
   const nom = nominal(presets, link.base);
-  inBand("pitch", link.pitch_mm, link.base, nom.pitch_mm, PITCH_BAND);
-  if (link.half_width_mm !== undefined) inBand("half width", link.half_width_mm, link.base, nom.half_width_mm, HALF_WIDTH_BAND);
+  checkPitch(link.pitch_mm, link.base, nom.pitch_mm);
+  if (link.half_width_mm !== undefined) checkHalfWidth(link.half_width_mm, link, presets);
   if (link.fiducial_shade !== undefined && !(SHADES as readonly string[]).includes(link.fiducial_shade)) {
     throw new ChainLinkError("value", `The colours (shade=${link.fiducial_shade}) must be light or dark.`);
   }
@@ -268,10 +291,10 @@ export function parseLink(text: string, presets: PresetNumbers): ChainLink {
 
 /** The preset's spec with the link's numbers and colours over it, checked. */
 export function applyLink(spec: ChainSpec, link: ChainLink): ChainSpec {
+  const sized = atPitch(spec, link.pitch_mm);
   return makeSpec({
-    ...spec,
-    pitch_mm: link.pitch_mm,
-    half_width_mm: link.half_width_mm ?? spec.half_width_mm,
+    ...sized,
+    half_width_mm: link.half_width_mm ?? sized.half_width_mm,
     fiducial_shade: link.fiducial_shade ?? spec.fiducial_shade,
     gray_channel: link.gray_channel ?? spec.gray_channel,
     n_pins: link.n_pins ?? spec.n_pins,

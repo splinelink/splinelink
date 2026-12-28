@@ -23,7 +23,7 @@ export function testCardLink(base: string, pitch: string, halfWidth: string, pre
   try {
     return { url: linkUrl({ base, pitch_mm: p, ...(h === undefined ? {} : { half_width_mm: h }) }, presets) };
   } catch (e) {
-    if (e instanceof ChainLinkError) return { error: typedErrorText(e, base, presets) };
+    if (e instanceof ChainLinkError) return { error: typedErrorText(e) };
     throw e;
   }
 }

@@ -47,7 +47,7 @@ describe("the test chain card (debug mode)", () => {
 
   it("says why there is no card for numbers a card would refuse", () => {
     expect(testCardLink("snap", "", "", P)).toHaveProperty("error");
-    expect(testCardLink("snap", "14", "", P)).toHaveProperty("error");      // outside the pitch band
+    expect(testCardLink("snap", "60", "", P)).toHaveProperty("error");      // no scale a chain can have
     expect(testCardLink("snap", "12.94", "44.4", P)).toHaveProperty("error"); // a moved decimal point
     expect(drawn(testCardCode("abc", "", P)).querySelector('[role="alert"]')!.textContent).toMatch(/\w/);
   });

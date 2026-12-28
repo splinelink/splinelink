@@ -20,12 +20,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from urllib.parse import unquote
 
-from splinelink.chain import GRAY_CHANNELS, SHADES, ChainSpec
+from splinelink.chain import GRAY_CHANNELS, SHADES, ChainSpec, at_pitch, scale_of
 
 VERSION = 1
 PARAM = "cal"                 # the fragment parameter: #cal=... (beside #pair=...)
-PITCH_BAND = 0.02             # a link's pitch is within 2% of its preset's
-HALF_WIDTH_BAND = 0.10        # and its half width within 10%
+SCALES = (0.25, 4.0)          # a link's pitch against its preset's: a chain can be printed at another scale
+HALF_WIDTH_BAND = 0.10        # its half width is within 10% of the preset's at that scale
 MIN_PINS, MAX_PINS = 3, 200
 # The colour channel the photo's gray image is made from: the spec's
 # gray_channel (experiments/colour_channel/), the same names.
@@ -126,22 +126,30 @@ def _nominal(presets: Mapping[str, ChainSpec], base: str) -> ChainSpec:
     return presets[base]
 
 
-def _in_band(what: str, value: float, base: str, nominal: float, band: float) -> None:
-    lo, hi = nominal * (1 - band), nominal * (1 + band)
-    if not abs(value - nominal) <= band * nominal + 1e-9:
+def _check_pitch(pitch: float, base: str, nominal: float) -> None:
+    lo, hi = (nominal * x for x in SCALES)
+    if not lo - 1e-9 <= pitch <= hi + 1e-9:
+        raise ChainLinkError("pitch", f"The pitch, {fmt_mm(pitch)} mm, is out of range for the {base} chain, designed at {fmt_mm(nominal)} mm: "
+                                      f"it must be between {fmt_mm(lo)} and {fmt_mm(hi)} mm. Check the number, or measure the chain again.")
+
+
+def _check_half_width(half: float, pitch: float, base: str, nominal: ChainSpec) -> None:
+    scale = scale_of(pitch, nominal.pitch_mm)
+    design = nominal.half_width_mm * scale
+    lo, hi = design * (1 - HALF_WIDTH_BAND), design * (1 + HALF_WIDTH_BAND)
+    if not abs(half - design) <= HALF_WIDTH_BAND * design + 1e-9:
+        at = "" if scale == 1.0 else " at this pitch"
         raise ChainLinkError(
-            "pitch" if what == "pitch" else "half_width",
-            f"The {what}, {fmt_mm(value)} mm, is more than "
-            f"{round(band * 100)}% from the {base} chain's {fmt_mm(nominal)} mm: it must be between "
-            f"{fmt_mm(lo)} and {fmt_mm(hi)} mm. Check the number, or measure the chain again.")
+            "half_width", f"The half width, {fmt_mm(half)} mm, is more than {round(HALF_WIDTH_BAND * 100)}% from the {base} chain's "
+            f"{fmt_mm(design)} mm{at}: it must be between {fmt_mm(lo)} and {fmt_mm(hi)} mm. Check the number, or measure the chain again.")
 
 
 def check_link(link: ChainLink, presets: Mapping[str, ChainSpec]) -> ChainLink:
     """The link if every value is one a card may carry, else ChainLinkError."""
     nominal = _nominal(presets, link.base)
-    _in_band("pitch", link.pitch_mm, link.base, nominal.pitch_mm, PITCH_BAND)
+    _check_pitch(link.pitch_mm, link.base, nominal.pitch_mm)
     if link.half_width_mm is not None:
-        _in_band("half width", link.half_width_mm, link.base, nominal.half_width_mm, HALF_WIDTH_BAND)
+        _check_half_width(link.half_width_mm, link.pitch_mm, link.base, nominal)
     if link.fiducial_shade is not None and link.fiducial_shade not in SHADES:
         raise ChainLinkError("value", f"The colours (shade={link.fiducial_shade}) must be light or dark.")
     if link.gray_channel is not None and link.gray_channel not in CHANNELS:
@@ -272,9 +280,9 @@ def parse_link(text: str, presets: Mapping[str, ChainSpec]) -> ChainLink:
 
 def apply_link(spec: ChainSpec, link: ChainLink) -> ChainSpec:
     """The preset's spec with the link's numbers and colours over it."""
+    spec = at_pitch(spec, link.pitch_mm)
     return replace(
         spec,
-        pitch_mm=link.pitch_mm,
         half_width_mm=spec.half_width_mm if link.half_width_mm is None else link.half_width_mm,
         fiducial_shade=link.fiducial_shade or spec.fiducial_shade,
         gray_channel=link.gray_channel or spec.gray_channel,

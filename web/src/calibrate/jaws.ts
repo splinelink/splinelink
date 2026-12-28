@@ -1,6 +1,7 @@
 // The wizard's drawings (D37, D39): the snap-fit chain seen from above, drawn to its link's own outline, and the
-// calipers (calipers.ts) on it where they go: the faces that touch in orange, the display showing what is typed, blank
-// until then. Both are drawn to scale, in mm. The calipers keep one size, so that their display can be read: with more
+// calipers (calipers.ts) on it where they go; for the spans, the chain is pushed against a straight edge, which is thinner
+// than the chain is tall, so the jaws reach over it. On the calipers, the faces that touch are orange and
+// the display shows what is typed, blank until then. Both are drawn to scale, in mm. The calipers keep one size, so that their display can be read: with more
 // rims than fit beside it, the chain and the opening are drawn smaller. Fixed colours whatever the page's theme, since
 // they show a printed chain and steel.
 //
@@ -25,6 +26,7 @@ const ARM = { top: "M0 -2.5H4.27L8.42 1.66L8.34 2.5H0Z", slope: "M4.27 -2.5H7.64
 
 const CHAIN_DEFS = `<linearGradient id="cal-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f4f4f1"/><stop offset="1" stop-color="#d5d5cf"/></linearGradient>`
   + `<linearGradient id="cal-hole" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151517"/><stop offset=".3" stop-color="#28282b"/><stop offset="1" stop-color="#36363a"/></linearGradient>`
+  + `<linearGradient id="cal-rule" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e6e5"/><stop offset=".5" stop-color="#d3d7d6"/><stop offset="1" stop-color="#dde0df"/></linearGradient>`
   + `<g id="cal-arm" stroke="#5d5d61" stroke-width=".1" stroke-linejoin="round"><path d="${ARM.top}" fill="#2f2f32"/><path d="${ARM.slope}" fill="#1d1d20"/><path d="${ARM.foot}" fill="#121214"/></g>`
   + `<g id="cal-head-top"><circle r="${RIM}" fill="url(#cal-rim)" stroke="#77776f" stroke-width=".14"/><circle r="${HOLE}" fill="url(#cal-hole)" stroke="#8f8f88" stroke-width=".14"/></g>`;
 
@@ -37,6 +39,15 @@ function chain(n: number, x: number, y: number, turned = false): string {
   return `<g transform="translate(1.7 2.5)" opacity=".4" filter="url(#cal-soft)"><path d="M${f(x)} ${f(y)}L${f(x1)} ${f(y1)}" stroke="#000" stroke-width="5"/>`
     + `${at.map(([a, b]) => `<circle cx="${f(a)}" cy="${f(b)}" r="${RIM}"/>`).join("")}</g>`
     + each("cal-arm", at.slice(0, -1), turned ? " rotate(90)" : "") + each("cal-head-top", at);
+}
+
+/** The straight edge's width as seen from above, mm: a plain steel rule's. */
+const RULE = 13;
+/** The straight edge from x0 to x1, its near side along `y`; `side`: 1 for one that lies below that line, -1 above. */
+function straightEdge(x0: number, x1: number, y: number, side: 1 | -1): string {
+  const top = side > 0 ? y : y - RULE, box = `x="${f(x0)}" y="${f(top)}" width="${f(x1 - x0)}" height="${RULE}" rx=".5"`;
+  return `<rect ${box} transform="translate(.5 .8)" opacity=".4" filter="url(#cal-soft)"/><g data-part="straight-edge" data-edge="${f(y)}"><rect ${box} fill="url(#cal-rule)" stroke="#6d7271" stroke-width=".22"/>`
+    + `<path d="M${f(x0 + 0.5)} ${f(top + 0.35)}H${f(x1 - 0.5)}" stroke="#fff" stroke-width=".3" opacity=".7"/></g>`;
 }
 
 /** Where the jaws' faces are for a span, in mm from the first pin: on the rims' outer edges, or on their facing ones. */
@@ -61,7 +72,10 @@ function span(field: "outside" | "inside", rims: number, reading: number | null)
   const y = large ? 50 : -17.6, top = large ? 23 : 30.5, x0 = JAWS.left + MARGIN, face = large ? 0 : JAWS.small;
   const numbers = rims <= NUMBERED ? Array.from({ length: rims }, (_, i) =>
     `<text x="${f((x0 + face + (i * PITCH - a) * k) * c)}" y="${f((top + (large ? 60.7 : -24.6)) * c)}">${i + 1}</text>`).join("") : "";
-  return `<g transform="scale(${f(c)}) translate(${f(x0)} ${f(top)})"><g transform="translate(${f(face - a * k)} ${y}) scale(${k.toFixed(4)})">${chain(rims, 0, 0)}</g>`
+  // The straight edge touches the heads on the side away from the beam, and runs past both ends of the chain, out of
+  // the picture on the left.
+  const side = large ? 1 : -1, edge = straightEdge(-JAWS.left - 2 * MARGIN, open + JAWS.right, y + side * RIM * k, side);
+  return `<g transform="scale(${f(c)}) translate(${f(x0)} ${f(top)})">${edge}<g transform="translate(${f(face - a * k)} ${y}) scale(${k.toFixed(4)})">${chain(rims, 0, 0)}</g>`
     + `${calipers(open, reading, k)}${touch([face, face + open], y, large ? 3.6 : 2.2, 1)}</g>`
     + `<g data-part="rims" text-anchor="middle" font-size="11" font-weight="500" fill="#33332f">${numbers}</g>`;
 }

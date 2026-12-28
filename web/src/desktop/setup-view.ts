@@ -157,7 +157,7 @@ function chainColumn(i: SetupInput): TemplateResult {
       <p class="quiet">If you don't have a chain yet, <a href="buy/">buy one</a> or <a href="print/">print your own</a>.</p>`) : nothing}
     ${to === "send" ? step("send", 1, "Send the calibration to your phone", pairCode()) : nothing}
     ${chain && chain.from !== "design" ? html`${rows([["Pitch", `${fmtMm(chain.pitch_mm)} mm`], ["Half width", `${fmtMm(chain.half_width_mm)} mm`],
-        ["Set by", SET_BY[chain.from]]])}
+        ...(chain.size ? [["Size", chain.size] as [string, string]] : []), ["Set by", SET_BY[chain.from]]])}
       <div class="acts more"><a class="btn small" href="print/#calibrate">Calibrate again</a><a class="btn small plain" href="buy/">Buy another</a><a
         class="btn small plain" href="print/">Print another</a></div>` : nothing}
     ${fold("chain-more", "Advanced", chainFields(), true)}`;

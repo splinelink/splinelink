@@ -1456,7 +1456,7 @@ test("before the first photo the page says what is missing, the next step marked
   await expect(chains.getByRole("link", { name: "Buy a chain" })).toHaveAttribute("href", "../buy/");
   await expect(chains.getByRole("link", { name: "Print a chain" })).toHaveAttribute("href", "../print/");
   const site = p.locator("nav.site a");
-  await expect(site).toHaveText(["Privacy", "Support"]);
+  await expect(site).toHaveText(["About", "Privacy", "Support"]);
   for (const a of await site.all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(p.getByRole("heading", { name: "For a good photo" })).toBeVisible();
   await expect(p.locator(".tips li")).toHaveCount(4);

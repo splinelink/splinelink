@@ -15,6 +15,7 @@
 // The rest, the colours and the colour channel included, are on the ordinary page (D34).
 
 import type { CameraInfo } from "../camera/choose";
+import { atPitch } from "../pipeline/chain";
 import type { ChainLink } from "../pipeline/chainlink";
 import {
   calKey, calLabel, chainLabel, findChain, photoCalibration, rememberChain, storedCalibration,
@@ -235,8 +236,8 @@ export function chainSpec(chains: Record<string, ChainSpec>, preset: string, pin
   channel: GrayChannel = "luma", cal: PhotoCalibration | null = null): ChainSpec {
   const spec = chains[presetKey(chains, preset)];
   if (!spec) throw new Error("no chain presets in this build (chains.json is empty)");
-  const numbers = cal ? { pitch_mm: cal.pitch_mm, half_width_mm: cal.half_width_mm } : {};
-  return { ...spec, ...numbers, n_pins: pins, fiducial_shade: shade, gray_channel: channel };
+  const sized = cal ? { ...atPitch(spec, cal.pitch_mm), half_width_mm: cal.half_width_mm } : spec;
+  return { ...sized, n_pins: pins, fiducial_shade: shade, gray_channel: channel };
 }
 
 /** The calibrated chain in use, if any (and if this build has its preset). */

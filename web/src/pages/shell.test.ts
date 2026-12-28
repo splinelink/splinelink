@@ -11,7 +11,7 @@ describe("the small pages' header and footer", () => {
   it("name the page on show and link the others", () => {
     expect(links(pageHeader("print"))).toEqual([["../", "spline·link"], ["./", "Print"], ["../buy/", "Buy"], ["../", "Your curves"]]);
     expect(pageHeader("print")).toContain('<a href="./" aria-current="page">Print</a>');
-    expect(links(pageFooter("privacy", "b")).map((l) => l[0])).toEqual(["../print/", "../buy/", "./", "../support/",
+    expect(links(pageFooter("privacy", "b")).map((l) => l[0])).toEqual(["../print/", "../buy/", "../about/", "./", "../support/",
       "https://github.com/splinelink/splinelink"]);
     expect(links(pageHeader("phone/calibrate"))).toEqual([["../", "spline·link"]]);
     expect(links(pageFooter("phone/calibrate", "b"))).toEqual([]);

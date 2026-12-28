@@ -6,10 +6,10 @@ How the detector holds up in realistic simulated photos of the snap-fit chain, a
 
 ## Summary
 
-- **The whole chain is recovered in 133 of 161 simulated photos** of the snap-fit chain: 70 of 81 over 27 named environments (three photos each) and 63 of 80 random ones. The random ones are meant to be harsh.
+- **The whole chain is recovered in 135 of 161 simulated photos** of the snap-fit chain: 72 of 81 over 27 named environments (three photos each) and 63 of 80 random ones. The random ones are meant to be harsh.
 - **What is recovered is accurate.** The worst pin of a recovered chain is off by 0.026 mm (median), 0.092 mm (95th percentile), 0.26 mm at most.
-- **Two things lose most chains**: a lamp reflected in the black head tops, which makes a rim's hole nearly as light as the rim (14 of the 28 lost), and a table that photographs brighter than the rim (9). Matte black filament helps: 28 of 32 random photos, against 27 of 34 in standard PLA and 8 of 14 in glossy.
-- **A lost chain is reported**: all 28 raise an error or a warning. Pins can then be added by hand on the photo.
+- **Two things lose most chains**: a lamp reflected in the black head tops, which makes a rim's hole nearly as light as the rim (13 of the 26 lost), and a table that photographs brighter than the rim (9). Matte black filament helps: 28 of 32 random photos, against 27 of 34 in standard PLA and 8 of 14 in glossy.
+- **A lost chain is reported**: all 26 raise an error or a warning. Pins can then be added by hand on the photo.
 
 ![Simulated photos](img/environments.jpg)
 
@@ -54,16 +54,16 @@ Five poses of the 13-pin chain within its 110° bend limit (an S-curve, a 30 mm 
 | cutting mat, fabric | 2/3, 2/3 | 0.033, 0.023 |
 | terrazzo | 1/3 | 0.018 |
 | lens (k1 = 0.03, chain in a corner) | 3/3 | 0.081 |
-| JPEG 45 at 4 px/mm | 2/3 | 0.029 |
+| JPEG 45 at 4 px/mm | 3/3 | 0.084 |
 | bad print | 3/3 | 0.062 |
 | worst (several at once) | 3/3 | 0.093 |
-| lamp reflected in matte / standard / glossy PLA | 3/3, 2/3, 0/3 | 0.016, 0.094, – |
+| lamp reflected in matte / standard / glossy PLA | 3/3, 3/3, 0/3 | 0.016, 0.094, – |
 | **random environments** | **63/80** | 0.256 |
-| **all** | **133/161** | median 0.026, 95th percentile 0.092 |
+| **all** | **135/161** | median 0.026, 95th percentile 0.092 |
 
 Random environments with the lamp reflected on the chain: 7 of 14. Without: 56 of 66.
 
-On 120 more random environments, which nothing was tuned on, 87 chains are recovered.
+On 120 more random environments, which nothing was tuned on, 87 chains were recovered before the rule for notched holes (§3, 2026-12-28); they have not been run again since.
 
 Detection takes 0.15 s a photo (median; 1.5 s at most) with four photos at a time on a 4-core machine.
 
@@ -73,13 +73,13 @@ Each lost photo by its main cause:
 
 | cause | photos | which |
 |---|---|---|
-| Head tops lit by the lamp until the hole is nearly as light as the rim | 14 | glare, glossy print (3), cutting mat, fabric, 8 random |
+| Head tops lit by the lamp until the hole is nearly as light as the rim | 13 | glossy print (3), cutting mat, fabric, 8 random |
 | Table brighter than the rim | 9 | shadow edge, 8 random |
-| Rims too small (3–4 px/mm) | 2 | JPEG, 1 random |
+| Rims too small (3–4 px/mm) | 1 | 1 random |
 | Terrazzo chips taken into the chain | 2 | terrazzo |
 | Shadow edge across a rim | 1 | shadow edge |
 
-Of the 99 pins still missed, 76 have no candidate anywhere near: the threshold mask breaks up the hole or the rim. Finding those takes other masks, and so time on every photo, which the owner does not want spent on edge cases (2026-12-27).
+Of the 84 pins still missed, most have no candidate anywhere near: the threshold mask breaks up the hole or the rim. Finding those takes other masks, and so time on every photo, which the owner does not want spent on edge cases (2026-12-27).
 
 ## 3. How the detector copes
 
@@ -87,6 +87,7 @@ Of the 99 pins still missed, 76 have no candidate anywhere near: the threshold m
 
 - **Candidates come from an image pyramid** (full to ⅛ size) with a 25 px threshold window at each level, so each fiducial is also seen where stripes, seams and noise have averaged away.
 - **A rim is measured from the finest level that shows its hole,** and its outline is first grown by the 3 pixels it falls short. On the two coarsest levels the threshold is looser (`_RIM_COARSE_OFFSET`), so that a reflection on a pin top splits fewer holes.
+- **A hole with a notch in it still counts.** A lamp or a window reflected beside the rim joins the rim in the mask and bites into the hole's outline. If 65% of the outline still follows its ellipse, the rim is measured from it, and a whole outline from another level comes first (`_NOTCHED_SHARE`).
 - **Edges are fitted from gray levels** along rays, halfway between each ray's own dark and bright, so a shadow or gradient across a fiducial does not shift it.
 - **Ordering predicts each step** from the fiducial's own ellipse, and neighbours must match in size and shape, which keeps letters and washers out of the chain.
 - **An end pin with a rival warns.** A stone chip that looks like a rim, one pitch from the pin before the end, can't be told from the end pin; the measurement then says that the background has marks that can be mistaken for rims. It never said so on the 220 photos (benchmark and 120 more) whose chain was read right.

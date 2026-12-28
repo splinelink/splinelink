@@ -83,12 +83,16 @@ show it.
 
 ### The calibration wizard
 
-Camera-free, three steps, one caliper reading a step, each with a drawing of where the jaws go: the outside span (with the
-number of rims between the jaws, 10 to start with), the inside span, and the width at a few joints. The last two can be
-skipped. The pins in the chain are shown throughout and can be changed. On a computer it is on `/print/`, and ends in a QR
-code that pairs the phone and sends it the chain in one scan, and in Print a card. On a phone it is `/phone/calibrate/`,
-linked from the setup card's Chain row; it saves the chain, makes it active, and Done goes back to the phone page
-(`web/src/calibrate/`).
+Camera-free, three steps, one caliper reading a step, each with a drawing of where the jaws go: the outside span (with
+the number of rims between the jaws, 10 to start with), the inside span, and the width at a few joints. The chain is
+pushed against a straight edge thinner than itself, which the jaws reach over. The last two can be skipped. The steps'
+names are keys, and Next goes past a blank step, so a visitor can look through all three before measuring; the outside
+span is asked for at the end. A pitch more than 2% off the design is taken for a chain printed at another scale and said
+("This chain is 150% of the model's size"), with a count of rims that would fit the design if there is one. With both
+spans, rims of the design's size give a miscount away, and it is refused. The pins in the chain are shown throughout and
+can be changed. On a computer it is on `/print/`, and ends in a QR code that pairs the phone and sends it the chain in
+one scan, and in Print a card. On a phone it is `/phone/calibrate/`, linked from the setup card's Chain row; it saves
+the chain, makes it active, and Done goes back to the phone page (`web/src/calibrate/`).
 
 ### Handoff: one QR pairs and sends the chain
 

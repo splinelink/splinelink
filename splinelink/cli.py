@@ -23,6 +23,7 @@ from splinelink.chain import (
     GRAY_CHANNELS,
     SHADES,
     ChainSpec,
+    at_pitch,
     chain_presets,
     default_chain_path,
     load_chain_spec,
@@ -237,7 +238,7 @@ def _measure(args, spec: ChainSpec) -> int:
     if args.pins is not None:
         spec = replace(spec, n_pins=args.pins)
     if args.pitch is not None:
-        spec = replace(spec, pitch_mm=args.pitch)
+        spec = at_pitch(spec, args.pitch)
     if args.half_width is not None:
         spec = replace(spec, half_width_mm=args.half_width)
     link = getattr(args, "link", None)
@@ -270,7 +271,7 @@ def _measure(args, spec: ChainSpec) -> int:
 def _synth(args, spec: ChainSpec) -> int:
     w, h = (int(v) for v in args.size.lower().split("x"))
     if args.pitch is not None:
-        spec = replace(spec, pitch_mm=args.pitch)
+        spec = at_pitch(spec, args.pitch)
     pins = _shape(args, spec)
     truth = args.out / f"{args.shape}-truth.json"
     if args.env:
@@ -390,7 +391,7 @@ def _score(args, spec: ChainSpec) -> int:
                 s = replace(s, n_pins=int(t["pins"]), fiducial_shade=shade,
                             gray_channel=args.channel or t.get("channel") or s.gray_channel)
                 if t.get("pitch_mm") and t["target"] not in PLAQUE_POSES:
-                    s = replace(s, pitch_mm=float(t["pitch_mm"]))
+                    s = at_pitch(s, float(t["pitch_mm"]))
                 jobs.append((t["id"], folder / t["photo"], t["target"], s, t.get("saved_focal_35mm"),
                              t.get("focal_override_35mm")))
             except KeyError as err:
@@ -403,7 +404,7 @@ def _score(args, spec: ChainSpec) -> int:
         if args.pins is not None:
             spec = replace(spec, n_pins=args.pins)
         if args.pitch is not None and args.target not in PLAQUE_POSES:
-            spec = replace(spec, pitch_mm=args.pitch)
+            spec = at_pitch(spec, args.pitch)
         jobs = [(p.stem, p, args.target, spec, args.saved_focal_35mm, args.focal_35mm) for p in args.photos]
 
     results = []

@@ -1,5 +1,5 @@
-/* The opening of a first visit (opening.ts), on the computer page and the phone page: the words left and the demo right,
-   or one over the other in a narrow window. Imported by desktop/style.css and phone/phone.css. */
+/* The opening of a first visit (opening.ts), on the computer page, the phone page and /about/: the words left and the demo right,
+   or one over the other in a narrow window. Imported by desktop/style.css, phone/phone.css and about/about.css. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 40px; align-items: center; }
 .hero-title { font: 700 48px/1 var(--f-ui); letter-spacing: -.015em; margin: 0 0 12px; }
 .hero-title em { font-style: normal; color: var(--curve); }

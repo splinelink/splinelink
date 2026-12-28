@@ -387,11 +387,14 @@ test("a live view that cannot lock on, the focal length unknown, offers to teach
   await page.screenshot({ path: path.join(SHOTS, "cant-lock.png") });
   // Estimating the focal length, the view analyses as often as the analysis's cost allows (focal.ts
   // estimatingIntervalMs), not once a second.
-  const a0 = (await stats()).analysed;
+  // Or, on a machine whose frames come slower than that (a CI machine's, 700 ms apart: 2026-12-28), at every other frame at least.
+  const s0 = await stats(), t0 = Date.now();
   await page.waitForTimeout(3000);
-  const estimating = await stats();
-  log(`focal estimated: ${((estimating.analysed - a0) / 3).toFixed(1)} analyses/s, analysis ${med(estimating.analyseMs).toFixed(0)} ms`);
-  expect(estimating.analysed - a0).toBeGreaterThan(6);
+  await expect.poll(async () => (await stats()).analysed - s0.analysed, { timeout: 60_000 }).toBeGreaterThan(6);
+  const estimating = await stats(), ms = Date.now() - t0;
+  const every = ms / (estimating.analysed - s0.analysed), frameEvery = ms / (estimating.frames - s0.frames);
+  log(`focal estimated: an analysis every ${every.toFixed(0)} ms, a frame every ${frameEvery.toFixed(0)} ms, analysis ${med(estimating.analyseMs).toFixed(0)} ms`);
+  expect(every).toBeLessThan(Math.max(500, 2 * frameEvery));
   // Choose photo: the same picker as Settings' Teach from a photo; the view stays open.
   const chooser = page.waitForEvent("filechooser");
   await page.locator("#cam-nudge-teach").click();

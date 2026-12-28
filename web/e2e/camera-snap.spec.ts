@@ -160,13 +160,14 @@ test("span 0.22: every rim found and tracked, and the coach asks to come closer"
   await expect(page.locator("#cam")).toBeVisible();
   await expect(page.locator("#cam-count")).toHaveText("13/13", { timeout: 30_000 });
   await expect(page.locator("#cam-say-title")).toHaveText("Move closer", { timeout: 30_000 });
-  // Watch it for a while: tracked throughout, all 13 pins, no still.
+  // Watch it for a while: tracked throughout, all 13 pins, no still. For 3 s, and for more than 10 tracked frames
+  // however long they take: a slow CI machine grabs one in 150 ms or more, and had 7 to 10 in 3 s (2026-12-28).
   const before = await stats(page);
   await page.waitForTimeout(3000);
+  await expect.poll(async () => (await stats(page)).regions.track - before.regions.track, { timeout: 60_000 }).toBeGreaterThan(10);
   const st = await stats(page);
   log(`0.22: ${costs(st)}`);
   expect(st.grab).toBe("worker");                         // Chromium has VideoFrame: the worker grabs
-  expect(st.regions.track - before.regions.track).toBeGreaterThan(10);
   expect(st.regions.full + st.regions.tile).toBe(before.regions.full + before.regions.tile);   // never lost
   await expect(page.locator("#cam-count")).toHaveText("13/13");
   await expect(page.locator("#cam-info")).toContainText("track");
@@ -281,9 +282,17 @@ test("debug mode's Live work size: standard until chosen; Smaller draws fewer wo
   await measured(page);
 });
 
-test("tilted 32 degrees: no still, and an arrow the way to move the phone", async () => {
+test("tilted 32 degrees: within the limit, so the still is taken and measured", async () => {
   const page = await phoneAt(0.4, "", false, 32);
-  const truth = JSON.parse(fs.readFileSync(path.join(sceneDir(0.4, false, 32), "camera.json"), "utf-8")) as { move_dir: [number, number] };
+  await page.locator("#take-camera").click();
+  await expect(page.locator("#cam-count")).toHaveText("13/13", { timeout: 30_000 });
+  await expect(page.locator("#cam")).toBeHidden({ timeout: 30_000 });
+  await measured(page);
+});
+
+test("tilted 42 degrees: no still, and an arrow the way to move the phone", async () => {
+  const page = await phoneAt(0.4, "", false, 42);
+  const truth = JSON.parse(fs.readFileSync(path.join(sceneDir(0.4, false, 42), "camera.json"), "utf-8")) as { move_dir: [number, number] };
   await page.locator("#take-camera").click();
   await expect(page.locator("#cam")).toBeVisible();
   await expect(page.locator("#cam-count")).toHaveText("13/13", { timeout: 30_000 });
@@ -293,10 +302,10 @@ test("tilted 32 degrees: no still, and an arrow the way to move the phone", asyn
   await page.waitForTimeout(1500);
   const arrow = (await stats(page)).arrow!;
   const off = (Math.acos(Math.min(1, arrow[0] * truth.move_dir[0] + arrow[1] * truth.move_dir[1])) * 180) / Math.PI;
-  log(`tilt 32: arrow (${arrow.map((v) => v.toFixed(3)).join(", ")}), truth (${truth.move_dir.map((v) => v.toFixed(3)).join(", ")}): ${off.toFixed(1)} degrees off`);
+  log(`tilt 42: arrow (${arrow.map((v) => v.toFixed(3)).join(", ")}), truth (${truth.move_dir.map((v) => v.toFixed(3)).join(", ")}): ${off.toFixed(1)} degrees off`);
   expect(off).toBeLessThan(15);
   expect(await page.locator("#photos .tile").count()).toBe(0);                // too tilted for the still
-  await page.screenshot({ path: path.join(sceneDir(0.4, false, 32), "arrow.png") });
+  await page.screenshot({ path: path.join(sceneDir(0.4, false, 42), "arrow.png") });
 });
 
 test("the fast stream: 1920×1440 once the focal length is known, every rim tracked, the still taken and measured", async () => {

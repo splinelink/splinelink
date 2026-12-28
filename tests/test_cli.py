@@ -124,8 +124,8 @@ def test_chain_link_command_makes_the_link_and_card(tmp_path, capsys):
     assert main(["chain-link", "--pitch", "13", "--shade", "dark", "--channel", "b", "--pins", "20",
                  "--page", "https://example.org/phone/"]) == 0
     assert capsys.readouterr().out.strip() == "https://example.org/phone/#cal=1;base=snap;p=13;shade=dark;ch=b;n=20;k=f"
-    assert main(["chain-link", "--pitch", "14"]) == 1
-    assert "more than 2% from the snap chain's 13 mm" in capsys.readouterr().err
+    assert main(["chain-link", "--pitch", "60"]) == 1
+    assert "out of range for the snap chain, designed at 13 mm" in capsys.readouterr().err
     assert main(["chain-link", "--pitch", "13", "--base", "bolt"]) == 1
     assert 'no chain preset named "bolt"' in capsys.readouterr().err
 

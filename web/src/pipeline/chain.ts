@@ -39,6 +39,26 @@ export function specFromDict(raw: Record<string, unknown>): ChainSpec {
   });
 }
 
+/** A pitch further than this from the design's is a chain printed at another scale; nearer, it is the print's own error. */
+export const SCALED_PAST = 0.02;
+
+/** How large a chain is against its design, from its pitch: 1 for one printed at the design's size (scale_of). */
+export function scaleOf(pitch_mm: number, design_mm: number): number {
+  const scale = pitch_mm / design_mm;
+  return Math.abs(scale - 1) <= SCALED_PAST + 1e-9 ? 1 : scale;
+}
+
+/** The chain with the pitch it was measured to have, all of it as much larger or smaller than the design (at_pitch):
+ * with the design's rims, detection loses a chain of about 1.5 times the pitch. */
+export function atPitch<T extends Sizes>(spec: T, pitch_mm: number): T {
+  const scale = scaleOf(pitch_mm, spec.pitch_mm);
+  return { ...spec, pitch_mm, half_width_mm: spec.half_width_mm * scale, fiducial_mm: spec.fiducial_mm * scale,
+    ...(spec.ring_inner_mm === undefined ? {} : { ring_inner_mm: spec.ring_inner_mm * scale }) };
+}
+
+/** A chain's lengths, all of which its scale changes; the pages' ChainSpec (core/types.ts) may leave the ring's hole out. */
+type Sizes = Pick<ChainSpec, "pitch_mm" | "half_width_mm" | "fiducial_mm"> & { ring_inner_mm?: number };
+
 /** int(value), or chain._whole's message: Infinity and NaN are no whole number. */
 function whole(value: number, name: string): number {
   if (!Number.isFinite(value)) throw new PipelineError(`${name} must be a whole number`);

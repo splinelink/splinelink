@@ -83,16 +83,37 @@ describe("calibrate: what it refuses and notes", () => {
     expect(both).toMatchObject({ ok: false, field: "outside", error: "These readings look like inches. Set the calipers to millimeters and measure again." });
     expect(one).toMatchObject({ ok: false, field: "outside", error: "This reading looks like inches. Set the calipers to millimeters and measure again." });
   });
-  it("a miscounted rim: says which count fits", () => {
+  it("a miscounted rim: with both spans the rims' own size gives it away, however many are missed", () => {
     // 10 rims' spans typed with 11 counted: (125.16 + 107.74) / 20 = 11.645.
     const r = calibrate(typed({ rims: "11", outside: "125.16", inside: "107.74" }), SNAP);
     expect(r).toMatchObject({ ok: false, field: "rims" });
-    if (!r.ok) expect(r.error).toMatch(/^These readings give a pitch of 11\.645 mm, which is more than 2% off the design pitch of 13 mm\. Count the rims again, because 10 rims/);
+    if (!r.ok) expect(r.error).toBe("These readings give a pitch of 11.645 mm, but the rims measure 8.71 mm across, which is the size of the design's rims. "
+      + "Count the rims again, because 10 rims would fit these readings.");
+    const far = calibrate(typed({ rims: "6", outside: "125.16", inside: "107.74" }), SNAP);
+    expect(far).toMatchObject({ ok: false, field: "rims", error: expect.stringContaining("because 10 rims") });
   });
-  it("a pitch far off that no count explains points at the spans", () => {
-    const r = calibrate(typed({ outside: "60", inside: "50" }), SNAP);
+  it("a miscounted rim with the outside span alone could be a scaled chain: a warning with the count that fits", () => {
+    const r = calibrate(typed({ rims: "11", outside: "125.16" }), SNAP);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.scaleNote).toBe("This chain is 90% of the model's size. If you didn't scale the print, count the rims again, because 10 rims would fit this reading.");
+    expect(r.notes[0]).toBe(r.scaleNote);
+  });
+  it("a chain printed at another scale: its size said, its rims and widths judged at that size, and a card made", () => {
+    // 150%: 9 pitches of 19.5 mm, rims 13.185 mm across.
+    const both = calibrate(typed({ outside: "188.69", inside: "162.32", widths: "13.2" }), SNAP), one = calibrate(typed({ outside: "188.69" }), SNAP);
+    if (!both.ok || !one.ok) throw new Error("refused");
+    expect(both).toMatchObject({ pitch_mm: 19.5, half_width_mm: 6.6 });
+    expect(both.notes).toEqual(["This chain is 150% of the model's size. If you didn't scale the print, check both readings and the number of rims."]);
+    expect(both.scale).toBeCloseTo(1.5, 3);
+    expect(one.pitch_mm).toBe(19.5);                             // its rims are 150% of the design's too
+    expect(one.notes.join(" ")).toMatch(/assumes that the rims are 13\.1[89] mm across/);
+    expect(cardLink(both, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=19.5;h=6.6;k=4" });
+    expect(calibrate(typed({ outside: "188.69", widths: "8.8" }), SNAP)).toMatchObject({ ok: false, field: "widths" });
+  });
+  it("a pitch that no chain has is refused, with its size", () => {
+    const r = calibrate(typed({ outside: "20" }), SNAP);
     expect(r).toMatchObject({ ok: false, field: "outside" });
-    if (!r.ok) expect(r.error).toMatch(/off the design pitch of 13 mm\. Check both readings and the number of rims\.$/);
+    if (!r.ok) expect(r.error).toMatch(/which is 16% of the design pitch of 13 mm\. splinelink can measure with a chain from 25% to 400% of the model's size\. Check the reading/);
   });
   it("notes a rim far from the design's (the jaws on the wrong edges)", () => {
     // An inside span 2 mm long (the inner jaws not on the facing edges): the rims come out 7.71 mm.

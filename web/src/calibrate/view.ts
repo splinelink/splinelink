@@ -1,14 +1,16 @@
 // The calibration wizard's steps, drawn (wizard.ts the logic): the bar of steps, the calipers on the chain (jaws.ts),
 // the reading's field, on the first step the rims between the jaws, and beside them the pitch as it is typed, on a
 // scale 2% either side of the design's. Over them all, on the result too, the pins in the chain, which can be changed at
-// any point: the result carries the count. The result's keys are the page's own (computer.ts, phone.ts).
+// any point: the result carries the count. The bar's steps are keys, open whatever is typed, so that a visitor can see
+// how a chain is calibrated before having one. The result's keys are the page's own (computer.ts, phone.ts).
 
 import { readMm, readWidths, type Calibrated, type Design } from "../print/calibrate";
+import { SCALED_PAST } from "../pipeline/chain";
 import { nearestPins, PINS, readPins } from "../print/length";
 import { reducedMotion } from "../ui/dom";
 import { html, live, nothing, render, unsafeSVG, type TemplateResult } from "../ui/html";
 import { jawsSvg } from "./jaws";
-import { STEPS, back, countRims, halfSoFar, next, pitchSoFar, rimsOf, skip, startWizard, typeIn, type WizardState } from "./wizard";
+import { STEPS, back, countRims, goTo, halfSoFar, next, pitchSoFar, rimsOf, scaleSoFar, skip, startWizard, typeIn, type WizardState } from "./wizard";
 
 /** The pins in the chain, which the page keeps: /print/'s own picker, or what the phone starts from. */
 export interface PinCount {
@@ -26,18 +28,19 @@ export interface WizardPage {
   result: (r: Calibrated, design: Design, back: TemplateResult) => TemplateResult;
 }
 
-/** The scale's ends: the most a card's pitch may be off the design's. */
-const SCALE = 0.02;
+/** The gauge's ends: a pitch past them is a chain printed at another scale. */
+const SCALE = SCALED_PAST;
 
 const mm = (x: number) => x.toFixed(2);
 
 /** The pitch so far and where it is on the scale. */
-function pitchRead(pitch: number | null, design: Design): TemplateResult {
+function pitchRead(pitch: number | null, scaleNote: string | null, design: Design): TemplateResult {
   const off = pitch === null ? null : pitch / design.pitch_mm - 1;
   const at = off === null ? 50 : Math.max(1, Math.min(99, 50 + (off / SCALE) * 50));
   return html`<span class="lg">Pitch so far</span><b data-pitch>${pitch === null ? "–" : `${mm(pitch)} mm`}</b>
     <div class=${off !== null && Math.abs(off) > SCALE ? "gauge bad" : "gauge"} aria-hidden="true">${off === null ? nothing : html`<i style=${`left:${at.toFixed(1)}%`}></i>`}</div>
-    <div class="ends" aria-hidden="true"><span>−2%</span><span>${mm(design.pitch_mm)}</span><span>+2%</span></div>`;
+    <div class="ends" aria-hidden="true"><span>−2%</span><span>${mm(design.pitch_mm)}</span><span>+2%</span></div>
+    <p class="scale-note" role="status">${scaleNote ?? ""}</p>`;
 }
 
 /** Run the wizard in `page.root`. Gives what draws it again, for a result that shows something changed outside it. */
@@ -83,8 +86,8 @@ export function runWizard(page: WizardPage): () => void {
       return;
     }
     w = { ...w, pins: page.pins.get() };
-    const bar = html`${pinCount()}<ol class="bar">${STEPS.map((s, i) => html`<li class=${i === w.step ? "on" : i < w.step ? "done" : ""}
-      aria-current=${i === w.step ? "step" : nothing}>${s.tab}</li>`)}</ol>`;
+    const bar = html`${pinCount()}<ol class="bar">${STEPS.map((s, i) => html`<li class=${i === w.step ? "on" : w.typed[s.field].trim() ? "done" : ""}><button
+      type="button" data-tab=${s.field} aria-current=${i === w.step ? "step" : nothing} @click=${() => set(goTo(w, i), false)}>${s.tab}</button></li>`)}</ol>`;
     const backKey = (cls = "btn") => html`<button type="button" class=${cls} data-act="back" @click=${() => set(back(w))}>Back</button>`;
     if (w.result) {
       render(html`${bar}<section class="wizard" data-result>${page.result(w.result, design, backKey("btn plain"))}</section>`, page.root);
@@ -120,7 +123,7 @@ export function runWizard(page: WizardPage): () => void {
             data-count>${rimsOf(w)}</b>${rims(1, "One rim more", "+")}${rims(-1, "One rim fewer", "−")}</div>` : nothing}
         </div>
         <div class="read">${s.field === "widths" ? html`<span class="lg">Half width</span><b>${mm(halfSoFar(w, design))} mm</b><span
-          class="small">${widths.length ? "Half the average width." : "The design's half width, until you enter a measurement."}</span>` : pitchRead(pitchSoFar(w, design), design)}</div>
+          class="small">${widths.length ? "Half the average width." : "The design's half width, until you enter a measurement."}</span>` : pitchRead(pitchSoFar(w, design), scaleSoFar(w, design), design)}</div>
       </div>
       <div class="nav">
         ${w.step > 0 ? backKey() : nothing}
@@ -142,8 +145,9 @@ export const resultPitch = (r: Calibrated): TemplateResult =>
 export function resultNumbers(r: Calibrated, design: Design): TemplateResult {
   const off = (r.pitch_mm / design.pitch_mm - 1) * 100;
   return html`<table class="kv"><tbody>
-      <tr><th scope="row">Half width</th><td>${r.half_width_mm !== undefined ? `${mm(r.half_width_mm)} mm` : html`${mm(design.half_width_mm)} mm<small>from the design</small>`}</td></tr>
-      <tr><th scope="row">Difference from the design pitch</th><td>${off < 0 ? "−" : off > 0 ? "+" : ""}${Math.abs(off).toFixed(1)}%</td></tr>
+      <tr><th scope="row">Half width</th><td>${r.half_width_mm !== undefined ? `${mm(r.half_width_mm)} mm` : html`${mm(design.half_width_mm * r.scale)} mm<small>from the design</small>`}</td></tr>
+      ${r.scale === 1 ? html`<tr><th scope="row">Difference from the design pitch</th><td>${off < 0 ? "−" : off > 0 ? "+" : ""}${Math.abs(off).toFixed(1)}%</td></tr>`
+        : html`<tr><th scope="row">Size</th><td>${Math.round(r.scale * 100)}%<small>of the model's size</small></td></tr>`}
     </tbody></table>
     ${r.notes.length ? html`<ul class="notes">${r.notes.map((n) => html`<li>${n}</li>`)}</ul>` : nothing}`;
 }

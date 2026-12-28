@@ -11,8 +11,8 @@
 <meta property="og:title" content="Buy a calibrated chain · splinelink">
 <meta property="og:description" content="A 3D-printed splinelink chain, assembled and calibrated, with a card that loads the chain's measurements onto your phone.">
 <meta property="og:url" content="https://splinelink.com/buy/">
-<!-- Buy a calibrated chain (/buy/, D39, D42): the checkout's button, what is in the box, buying against printing, and
-     how accurate splinelink is. The checkout is a Stripe payment link from the build (src/buy/buy.ts, VITE_BUY_URL from
+<!-- Buy a calibrated chain (/buy/, D39, D42): the checkout's button, what is in the box, the chain's specifications, buying
+     against printing, and how accurate splinelink is. The checkout is a Stripe payment link from the build (src/buy/buy.ts, VITE_BUY_URL from
      the organization's variable BUY_URL on GitHub); the price, the ship date and the returns are on it, not here. The header and
      footer: src/pages/shell.ts.
      PLACEHOLDER: the two pictures of the chain are renders of models/. Replace them with photographs of a real chain and
@@ -46,6 +46,22 @@
     <figure><div class="pic"><div class="card"><div id="card-code"></div><div><b>Snap-fit chain</b><span>pitch 12.94 mm<br>half width 4.44 mm</span></div></div></div>
       <figcaption><b>The calibration card.</b> The code on the card holds the measured pitch and half width of your chain. You only need to scan the card once.</figcaption></figure>
   </div>
+
+  <h2 id="specs">Specifications</h2>
+  <table class="vs">
+    <tbody>
+      <tr><th scope="row">Length</th><td>About 16.5 cm when the chain is straight</td></tr>
+      <tr><th scope="row">Pitch</th><td>About 13 mm from one pin to the next. The card holds the measured pitch of your chain.</td></tr>
+      <tr><th scope="row">Width</th><td>About 9 mm at the pins and 5 mm between the pins</td></tr>
+      <tr><th scope="row">Height</th><td>About 13 mm</td></tr>
+      <tr><th scope="row">Bend at each pin</th><td>Up to about 102° one way and 127° the other. Keep each bend under about 105°, because splinelink can misread a sharper bend.</td></tr>
+      <tr><th scope="row">Material</th><td>Black PETG with white PETG rims</td></tr>
+      <tr><th scope="row">Joints</th><td>The links snap together without screws or glue</td></tr>
+      <tr><th scope="row">Life</th><td>Estimated at 1,000 to 10,000 cycles. One cycle is wrapping the chain around an object, lifting it off and straightening it.
+        The range is a calculation. One chain has been tested for about 100 cycles.</td></tr>
+      <!-- PLACEHOLDER: the chain's weight, a row once it is measured (docs/open-items.md, Before launch, The chain's specifications). -->
+    </tbody>
+  </table>
 
   <h2>Buy or print?</h2>
   <table class="vs">

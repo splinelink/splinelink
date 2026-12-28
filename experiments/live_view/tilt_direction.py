@@ -65,7 +65,7 @@ def truth_dir(cam, target, distance) -> np.ndarray:
 
 
 # coach.ts COACH.arrowAgree, arrowWeight (enter, keep). The tilt it shows from: the coach shows it only while the tilt is
-# past its limit, 25 degrees (COACH.tiltDeg, since 2026-12-22); the study keeps the 12 (and 9) it was made with.
+# past its limit, 35 degrees (COACH.tiltDeg); the study keeps the 12 (and 9) it was made with.
 ARROW_DEG = (12.0, 9.0)
 ARROW_AGREE = (0.6, 0.4)
 ARROW_WEIGHT = 0.4

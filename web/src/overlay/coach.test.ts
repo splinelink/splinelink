@@ -226,7 +226,7 @@ describe("coach", () => {
   });
 
   it("does not flicker on the borderline: keeping is easier than entering", () => {
-    const edge = { tiltDeg: 27 };
+    const edge = { tiltDeg: 36 };
     expect(check(reading(0, edge), false)).toEqual(["tilted"]);
     expect(check(reading(0, edge), true)).toEqual([]);
     const coach = new Coach();
@@ -250,42 +250,42 @@ describe("coach", () => {
     expect(extent(reading(0)).span).toBeCloseTo(1200 / 1080);
   });
 
-  it("says nothing about a tilt within the limit: 15 to 25 degrees is where the chain reads best", () => {
+  it("says nothing about a tilt within the limit: straight down is where a lamp shines back", () => {
     const coach = new Coach();
     for (let t = 0; t < 700; t += 100) {
-      expect(coach.update(reading(t, { tiltDeg: 24, tiltDir: [1, 0] }))).toMatchObject({ phase: "steady", problems: [], arrow: null });
+      expect(coach.update(reading(t, { tiltDeg: 34, tiltDir: [1, 0] }))).toMatchObject({ phase: "steady", problems: [], arrow: null });
     }
-    expect(coach.update(reading(700, { tiltDeg: 24, tiltDir: [1, 0] }))).toMatchObject({ phase: "capture", arrow: null });
+    expect(coach.update(reading(700, { tiltDeg: 34, tiltDir: [1, 0] }))).toMatchObject({ phase: "capture", arrow: null });
   });
 
   it("shows an arrow the way to move the phone while it says the tilt is too much, once the readings agree", () => {
-    const down: Partial<FrameReading> = { tiltDeg: 30, tiltDir: [0, 1] };
+    const down: Partial<FrameReading> = { tiltDeg: 40, tiltDir: [0, 1] };
     const coach = new Coach();
     expect(run(coach, 0, 200, down)).toMatchObject({ problems: [], arrow: null });               // under PROBLEM_MS: not said yet
     let s = coach.update(reading(300, down));
     expect(s.problems).toEqual(["tilted"]);
     expect(s.arrow!.dir[1]).toBeCloseTo(1);
-    expect(s.arrow!.tiltDeg).toBe(30);
+    expect(s.arrow!.tiltDeg).toBe(40);
     // Another problem ahead of it: the arrow is still the way out of the tilt.
     s = run(coach, 400, 700, { ...down, chain: reading(0).chain.slice(0, 9) });
     expect(s.problems).toEqual(["pins-missing", "tilted"]);
     expect(s.arrow).not.toBeNull();
     // Gone under the limit, and it does not come back on the borderline (the tilt's own keep limit).
-    expect(run(coach, 800, 900, { ...down, tiltDeg: 24 })).toMatchObject({ phase: "steady", arrow: null });
-    expect(run(coach, 1000, 1300, { ...down, tiltDeg: 27 })).toMatchObject({ phase: "steady", arrow: null });
+    expect(run(coach, 800, 900, { ...down, tiltDeg: 34 })).toMatchObject({ phase: "steady", arrow: null });
+    expect(run(coach, 1000, 1300, { ...down, tiltDeg: 36 })).toMatchObject({ phase: "steady", arrow: null });
     // Past that one it is said again; gone with the chain, or with the tilt unknown.
-    expect(run(coach, 1400, 1800, { ...down, tiltDeg: 35 }).arrow).not.toBeNull();
+    expect(run(coach, 1400, 1800, { ...down, tiltDeg: 45 }).arrow).not.toBeNull();
     expect(run(coach, 1900, 2200, { ...down, chain: [] }).arrow).toBeNull();
-    expect(run(coach, 2300, 2700, { ...down, tiltDeg: 35 }).arrow).not.toBeNull();
+    expect(run(coach, 2300, 2700, { ...down, tiltDeg: 45 }).arrow).not.toBeNull();
     expect(coach.update(reading(2800, { tiltDeg: null, tiltDir: null })).arrow).toBeNull();
   });
 
   it("turns the arrow as fast in time whatever the rate of readings", () => {
     const turned = (step: number) => {
       const coach = new Coach();
-      for (let t = 0; t <= 600; t += step) coach.update(reading(t, { tiltDeg: 30, tiltDir: [1, 0] }));
+      for (let t = 0; t <= 600; t += step) coach.update(reading(t, { tiltDeg: 40, tiltDir: [1, 0] }));
       let a = coach.current.arrow!;
-      for (let t = 600 + step; t <= 800; t += step) a = coach.update(reading(t, { tiltDeg: 30, tiltDir: [0, 1] })).arrow!;
+      for (let t = 600 + step; t <= 800; t += step) a = coach.update(reading(t, { tiltDeg: 40, tiltDir: [0, 1] })).arrow!;
       return (Math.atan2(a.dir[1], a.dir[0]) * 180) / Math.PI;
     };
     expect(turned(25)).toBeCloseTo(turned(100), 0);           // 200 ms of the new way, at 40 or 10 readings a second
@@ -294,20 +294,20 @@ describe("coach", () => {
   it("shows no arrow while the readings disagree", () => {
     const coach = new Coach();
     const dirs: Point[] = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7], [1, 0], [-1, 0]];
-    dirs.forEach((d, k) => expect(coach.update(reading(100 * k, { tiltDeg: 30, tiltDir: d })).arrow).toBeNull());
+    dirs.forEach((d, k) => expect(coach.update(reading(100 * k, { tiltDeg: 40, tiltDir: d })).arrow).toBeNull());
   });
 
   it("turns the arrow gradually, so one reading off does not swing it", () => {
-    // 30 degrees blocks the shot, so the coach keeps coaching throughout.
+    // 40 degrees blocks the shot, so the coach keeps coaching throughout.
     const coach = new Coach();
-    for (let t = 0; t <= 500; t += 100) coach.update(reading(t, { tiltDeg: 30, tiltDir: [1, 0] }));
-    const a = coach.update(reading(600, { tiltDeg: 30, tiltDir: [0, 1] })).arrow!;
+    for (let t = 0; t <= 500; t += 100) coach.update(reading(t, { tiltDeg: 40, tiltDir: [1, 0] }));
+    const a = coach.update(reading(600, { tiltDeg: 40, tiltDir: [0, 1] })).arrow!;
     const angle = (Math.atan2(a.dir[1], a.dir[0]) * 180) / Math.PI;
     expect(angle).toBeGreaterThan(10);
     expect(angle).toBeLessThan(45);                         // less than halfway toward the odd reading
     expect(Math.hypot(...a.dir)).toBeCloseTo(1);
     let s = a;
-    for (let t = 700; t <= 2000; t += 100) s = coach.update(reading(t, { tiltDeg: 30, tiltDir: [0, 1] })).arrow!;
+    for (let t = 700; t <= 2000; t += 100) s = coach.update(reading(t, { tiltDeg: 40, tiltDir: [0, 1] })).arrow!;
     expect(s.dir[1]).toBeGreaterThan(0.999);               // and settles on a steady new way
   });
 

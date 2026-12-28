@@ -1,5 +1,6 @@
 // The small pages beside the tool: /print/ (how many pins, the files, the guide and the calibration wizard, its pairing code and
-// its card), /phone/calibrate/ (the wizard on a phone), /buy/ (the checkout's button, off when the build has none), /privacy/ and /support/;
+// its card), /phone/calibrate/ (the wizard on a phone), /buy/ (the checkout's button, off when the build has none), /about/ (the opening
+// and its demo), /privacy/ and /support/;
 // the header and footer they share; the addresses that lead on (/start/, /calibrate/, and / on a phone); and the desktop
 // page's links to them (never in Fusion).
 //
@@ -90,22 +91,33 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   await expect(page.locator(".bar .on")).toHaveText("Outside");
   await expect(wiz.locator("[data-count]")).toHaveText("10");
   await expect(wiz.locator('[data-act="back"], [data-act="skip"]')).toHaveCount(0);
-  // Next with nothing typed: the step says so and stays.
+  // Every step can be looked at before anything is typed; the outside span is asked for only at the end.
+  for (const [tab, step] of [["widths", "3"], ["inside", "2"]] as const) {
+    await page.locator(`[data-tab="${tab}"]`).click();
+    await expect(wiz).toHaveAttribute("data-step", step);
+  }
+  await next.click();
   await next.click();
   await expect(wiz).toHaveAttribute("data-step", "1");
   await expect(wiz.locator('[role="alert"]')).toContainText("Enter the outside span in millimeters");
   await field.fill("125.16");
   await expect(pitch).toHaveText("12.93 mm");
   await expect(wiz.locator("svg.jaws [data-reading]")).toHaveAttribute("data-reading", "125.16");   // on the calipers' own display
-  // Eleven rims counted: far off the scale, and Next says which count fits.
+  // Eleven rims counted: a smaller chain, or a miscount, and the count that fits is said.
   await wiz.locator('[data-rims="more"]').click();
   await expect(wiz.locator("[data-count]")).toHaveText("11");
   await expect(wiz.locator(".gauge")).toHaveClass(/bad/);
+  await expect(wiz.locator(".scale-note")).toHaveText("This chain is 90% of the model's size. If you didn't scale the print, count the rims again, because 10 rims would fit this reading.");
+  await page.screenshot({ path: path.join(SHOTS, "calibrate-scale.png") });
+  // The inside span shows that the rims are the design's size: the count is wrong.
+  await next.click();
+  await field.fill("107.74");
   await next.click();
   await expect(wiz).toHaveAttribute("data-step", "1");
-  await expect(wiz.locator('[role="alert"]')).toContainText("Count the rims again, because 10 rims would fit this reading.");
+  await expect(wiz.locator('[role="alert"]')).toContainText("Count the rims again, because 10 rims would fit these readings.");
   await expect(wiz.locator(".field")).toHaveClass(/bad/);
   await wiz.locator('[data-rims="fewer"]').click();
+  await expect(wiz.locator(".scale-note")).toBeEmpty();
   await page.screenshot({ path: path.join(SHOTS, "calibrate-1.png") });
   await field.press("Enter");
   await expect(wiz).toHaveAttribute("data-step", "2");
@@ -252,7 +264,7 @@ test.describe("on a phone", () => {
 
   test("the count left as it is on /print/: calibrating on the phone keeps the pins set there", async ({ page }) => {
     await page.goto("./phone/");
-    await page.getByRole("button", { name: "Continue to setup" }).tap();
+    await page.getByRole("button", { name: "Continue", exact: true }).tap();
     const pins = page.locator("#s-pins input");
     await pins.fill("20");
     await pins.blur();
@@ -309,11 +321,27 @@ test("/buy/: with no checkout in the build, the button is off, and the stock is 
   await page.screenshot({ path: path.join(SHOTS, "buy.png"), fullPage: true });
 });
 
+test("/about/: the opening's demo, for a visitor who is past the first visit", async ({ page }) => {
+  await page.goto("./about/");
+  await expect(page.locator(".demo svg").first()).toBeVisible();
+  await expect(page.locator(".demo .makes")).toHaveText("Ukulele → a stand");
+  await page.getByRole("button", { name: "Banister" }).click();
+  await expect(page.locator(".demo .makes")).toContainText("Banister");
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    // The drawing fills its frame, as on the home page.
+    const [pic, svg] = [(await page.locator(".demo .pic").boundingBox())!, (await page.locator(".demo .pic svg").first().boundingBox())!];
+    expect(Math.abs(pic.width - svg.width)).toBeLessThan(1);
+    await page.screenshot({ path: path.join(SHOTS, `about-${width}.png`), fullPage: true });
+  }
+});
+
 test("the small pages: their header and footer lead to each other, and nothing loads from elsewhere", async ({ page, baseURL }) => {
   // The privacy page says every page loads only from this site.
   const origin = new URL(baseURL!).origin, elsewhere: string[] = [];
   page.on("request", (r) => { if (new URL(r.url()).origin !== origin) elsewhere.push(r.url()); });
-  const PAGES = [["print", "Print your own chain"], ["buy", "Buy a calibrated chain"], ["privacy", "Privacy"], ["support", "Support"]] as const;
+  const PAGES = [["print", "Print your own chain"], ["buy", "Buy a calibrated chain"], ["about", "A ruler for curves."], ["privacy", "Privacy"], ["support", "Support"]] as const;
   for (const [from, title] of PAGES) {
     await page.goto(`./${from}/`, { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toHaveText(title);
@@ -365,14 +393,14 @@ test("the desktop page's links to the other pages: in its columns and its last l
     await expect(page).toHaveURL(new RegExp(`/${at.includes("#") ? at : `${at}/`}$`));
   }
   await page.goto("./");
-  await expect(page.locator("#foot-links a")).toHaveText(["Support", "Source", "Privacy"]);
+  await expect(page.locator("#foot-links a")).toHaveText(["About", "Support", "Source", "Privacy"]);
   await page.locator("#foot-links").getByRole("link", { name: "Privacy" }).click();
   await expect(page).toHaveURL(/\/privacy\/$/);
 });
 
 test("every page links the logo's icons (brand/, npm run icons), and each is served", async ({ request, baseURL }) => {
   const TYPES: Record<string, RegExp> = { ico: /image\/(x-icon|vnd\.microsoft\.icon)/, svg: /image\/svg\+xml/, png: /image\/png/ };
-  for (const at of ["", "phone/", "print/", "calibrate/", "phone/calibrate/", "buy/", "start/", "privacy/", "support/"]) {
+  for (const at of ["", "phone/", "print/", "calibrate/", "phone/calibrate/", "buy/", "start/", "about/", "privacy/", "support/"]) {
     const url = new URL(at, baseURL).href;
     const html = await (await request.get(url)).text();
     const links = [...html.matchAll(/<link rel="(icon|apple-touch-icon)" href="([^"]+)"/g)].map((m): [string, string] => [m[1]!, m[2]!]);

@@ -9,7 +9,7 @@ import { ChainLinkError, fmtMm, parseLink } from "../pipeline/chainlink";
 import { hashParam, hashWithout } from "../relay/pairing";
 import { $ } from "../ui/dom";
 import { html, render, unsafeSVG } from "../ui/html";
-import { calLabel, findChain, forgetChain, typedChain } from "./calibration";
+import { calLabel, findChain, forgetChain, scaleText, typedChain } from "./calibration";
 import { cameras } from "./camera-view";
 import { cameraView } from "./capture";
 import { NAMED, OTHER, OTHER_LABEL, coloursText, named, namedKey } from "./colours";
@@ -46,7 +46,9 @@ export function setSettings(next: Settings, measureAgain = false): void {
 /** The pitch of the calibrated chain in use, and the pins it came with, or "" for a design's own numbers. */
 function pitchText(): string {
   const c = activeChain(state.settings, state.chains);
-  return c ? `Pitch ${fmtMm(c.pitch_mm)} mm${c.n_pins !== undefined ? `, ${c.n_pins} pins` : ""}.` : "";
+  if (!c) return "";
+  const scale = scaleText(c, state.chains);
+  return `Pitch ${fmtMm(c.pitch_mm)} mm${c.n_pins !== undefined ? `, ${c.n_pins} pins` : ""}.${scale ? ` This chain is ${scale}.` : ""}`;
 }
 
 /** A new chain is in use, however it came: said with its pitch, whether the computer has it too, and Undo, so a code
@@ -355,7 +357,7 @@ export function mountSettings(): void {
       sayChain(before);
     } catch (err) {
       if (!(err instanceof ChainLinkError)) throw err;
-      toast(typedErrorText(err, presetKey(state.chains, s().chain), state.chains), 8000);
+      toast(typedErrorText(err), 8000);
     }
   };
   $("s-cal-forget").onclick = () => {

@@ -7,7 +7,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from splinelink.chain import ChainSpec, default_chain_path, load_chain_spec
+from splinelink.camera import look_at_plane
+from splinelink.chain import ChainSpec, at_pitch, default_chain_path, load_chain_spec
 from splinelink.chainlink import (
     ALPHABET,
     ChainLink,
@@ -23,6 +24,8 @@ from splinelink.chainlink import (
     preset_specs,
     qr_matrix,
 )
+from splinelink.pipeline import compare_to_truth, measure
+from splinelink.synthetic import render_snap_photo, s_curve_pins
 from tests.conftest import REPO
 
 VECTORS = json.loads((REPO / "web" / "src" / "pipeline" / "chainlink-vectors.json").read_text(encoding="utf-8"))
@@ -118,6 +121,28 @@ def test_url_and_apply():
     assert apply_link(snap, ChainLink("snap", 12.9)) == replace(snap, pitch_mm=12.9)
     assert apply_link(snap, ChainLink("snap", 13.1, 4.2, "dark", "b", 20)) == \
         replace(snap, pitch_mm=13.1, half_width_mm=4.2, fiducial_shade="dark", gray_channel="b", n_pins=20)
+
+
+def test_a_chain_at_another_scale_is_all_of_that_scale():
+    snap = load_chain_spec(default_chain_path())
+    double = apply_link(snap, ChainLink("snap", 26.0))
+    assert (double.half_width_mm, double.fiducial_mm, double.ring_inner_mm) == pytest.approx((8.78, 17.58, 14.14))
+    assert apply_link(snap, ChainLink("snap", 26.0, 8.9)).half_width_mm == 8.9
+    assert at_pitch(snap, 13.26) == replace(snap, pitch_mm=13.26)         # within 2%: the print's own error
+
+
+def test_a_chain_at_another_scale_is_measured():
+    """A chain k times as large, photographed from k times as far, makes the same photo, so one render stands for every scale."""
+    snap = load_chain_spec(default_chain_path())
+    pins = s_curve_pins(snap)
+    cam = look_at_plane(1450.0, (2000, 1500), 230.0, tilt_deg=20.0, tilt_direction_deg=35.0, roll_deg=10.0)
+    img = render_snap_photo(pins, snap, cam)
+    worst = []
+    for k in (1.0, 0.25, 0.5, 2.0, 4.0):
+        m = measure(img, apply_link(snap, ChainLink("snap", 13.0 * k)), 1450.0)
+        assert (len(m.pins_mm), m.warnings) == (13, []), k
+        worst.append(compare_to_truth(m.pins_mm, pins * k)["max_error_mm"] / k)
+    assert worst == pytest.approx([worst[0]] * 5, abs=1e-3) and worst[0] < 0.05
 
 
 def test_card_qr_code_decodes_to_the_link():

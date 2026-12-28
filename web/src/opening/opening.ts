@@ -1,14 +1,16 @@
 // The opening of a first visit, the same on the computer page (desktop/setup-view.ts) and the phone page
-// (phone/intro.ts): the headline, what splinelink is for (D42 has the words) and the demo (hero.ts). Its look: opening.css.
+// (phone/intro.ts), and always on /about/ (about/main.ts): the headline, what splinelink is for (D42 has the words) and the demo (hero.ts). Its look: opening.css.
 
 import { reducedMotion } from "../ui/dom";
 import { html, type TemplateResult } from "../ui/html";
 import { THINGS, startHero } from "./hero";
 import { STEPS } from "./motion";
 
-export function openingView(): TemplateResult {
+/** `level`: the headline's, on a page that has no other h1. */
+export function openingView(level: "h1" | "h2" = "h2"): TemplateResult {
+  const title = html`A ruler for <em>curves</em>.`;
   return html`<div class="hero">
-    <div><h2 class="hero-title">A ruler for <em>curves</em>.</h2>
+    <div>${level === "h1" ? html`<h1 class="hero-title">${title}</h1>` : html`<h2 class="hero-title">${title}</h2>`}
       <p class="lede">Trace an irregular shape, like a banister or a handlebar, and bring it into CAD as a reference curve. Then model your
         part against that curve.</p>
       <p>Wrap the chain along the edge you want to measure, lift the chain off, and photograph it with your phone. The phone measures the

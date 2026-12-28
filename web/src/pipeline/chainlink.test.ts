@@ -108,5 +108,9 @@ describe("chain card link", () => {
     expect(applyLink(snap, { base: "snap", pitch_mm: 12.9 })).toEqual({ ...snap, pitch_mm: 12.9 });
     expect(applyLink(snap, { base: "snap", pitch_mm: 13.1, half_width_mm: 4.2, fiducial_shade: "dark", gray_channel: "b", n_pins: 20 }))
       .toEqual({ ...snap, pitch_mm: 13.1, half_width_mm: 4.2, fiducial_shade: "dark", gray_channel: "b", n_pins: 20 });
+    // At another scale all of the chain is, its rims too (tests/test_chainlink.py measures with one).
+    const double = applyLink(snap, { base: "snap", pitch_mm: 26 });
+    expect([double.half_width_mm, double.fiducial_mm, double.ring_inner_mm].map((x) => Number(x.toFixed(6)))).toEqual([8.78, 17.58, 14.14]);
+    expect(applyLink(snap, { base: "snap", pitch_mm: 26, half_width_mm: 8.9 }).half_width_mm).toBe(8.9);
   });
 });

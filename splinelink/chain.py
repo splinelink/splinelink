@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -84,6 +84,25 @@ DEFAULT_PRESET = "snap"
 def _data_dir() -> Path:
     """data/ in the repo, or its bundled copy in a packaged app."""
     return Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent)) / "data"
+
+
+# A pitch further than this from the design's is a chain printed at another scale; nearer, it is the print's own error.
+SCALED_PAST = 0.02
+
+
+def scale_of(pitch_mm: float, design_mm: float) -> float:
+    """How large a chain is against its design, from its pitch: 1 for one printed at the design's size."""
+    scale = pitch_mm / design_mm
+    return 1.0 if abs(scale - 1.0) <= SCALED_PAST + 1e-9 else scale
+
+
+def at_pitch(spec: ChainSpec, pitch_mm: float) -> ChainSpec:
+    """The chain with the pitch it was measured to have. A chain printed at another scale is all of it that much
+    larger or smaller: detection tells a chain by its pitch against its rims' size, and loses it from about 1.5 times
+    the design's pitch if the rims stay the design's (docs/chain-link.md, A scaled chain)."""
+    scale = scale_of(pitch_mm, spec.pitch_mm)
+    return replace(spec, pitch_mm=pitch_mm, half_width_mm=spec.half_width_mm * scale,
+                   fiducial_mm=spec.fiducial_mm * scale, ring_inner_mm=spec.ring_inner_mm * scale)
 
 
 def oring_chain_path() -> Path:

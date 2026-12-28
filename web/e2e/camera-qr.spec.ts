@@ -90,7 +90,9 @@ async function markAt(page: Page): Promise<{ x: number; y: number; side: number;
   });
 }
 
-/** The camera view's QR line (CameraStats.qr). */
+/** The camera view's QR line (CameraStats.qr). It is written when a frame is taken, so it shows a decode only once the
+ * next frame is, 30 video frames later (QR_EVERY_FRAMES): over 10 s on a slow CI machine (2026-12-28). */
+const SECOND_READ_MS = 60_000;
 const qrStats = (page: Page) => page.evaluate(() => (window as unknown as { phone: { camera: CameraStats } }).phone.camera.qr);
 
 test("the live camera pairs with the computer whose code it sees, and stays open", async () => {
@@ -124,7 +126,7 @@ test("the live camera pairs with the computer whose code it sees, and stays open
   expect(page.url()).toBe(`${BASE}phone/`);                          // and the address is left alone
   // The frames drawn in the worker from a VideoFrame, the page's share a fraction of a ms (camera/qr-scan.ts):
   // "2 × page 0.1 ms, worker 54+412 ms gpu, read full" once a frame drawn there is decoded.
-  await expect.poll(() => qrStats(page), { timeout: 10_000 }).toMatch(/× page \d+\.\d ms, worker \d+\+\d+ ms (gpu|cpu)/);
+  await expect.poll(() => qrStats(page), { timeout: SECOND_READ_MS }).toMatch(/× page \d+\.\d ms, worker \d+\+\d+ ms (gpu|cpu)/);
   const st = await page.evaluate(() => (window as unknown as { phone: { camera: CameraStats } }).phone.camera);
   console.log("[camera-qr]", `qr: ${st.qr}; page ${st.pageMs.length ? Math.max(...st.pageMs).toFixed(1) : "–"} ms a frame at most`);
   await expect(page.locator("html")).not.toHaveClass(/cam-starting/);
@@ -138,7 +140,7 @@ test("with the grab on the page (?grab=main, as where a browser cannot draw a Vi
   await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.", { timeout: 20_000 });
   const mark = await markAt(page);
   expect(Math.abs(mark.x - 1512)).toBeLessThan(40);
-  await expect.poll(() => qrStats(page), { timeout: 10_000 }).toMatch(/× page \d+(\.\d)? ms, worker \d+ ms(,|$)/);
+  await expect.poll(() => qrStats(page), { timeout: SECOND_READ_MS }).toMatch(/× page \d+(\.\d)? ms, worker \d+ ms(,|$)/);
   console.log("[camera-qr] grab=main:", `qr: ${await qrStats(page)}`);
 });
 

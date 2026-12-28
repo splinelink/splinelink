@@ -27,14 +27,14 @@ test("a phone that has nothing yet: the home page's opening and demo, then buy o
   await expect(intro.getByRole("button", { name: "Play" })).toBeVisible();
   // Nothing of the tool, but the site's other pages.
   for (const part of [".capture", "#setup", "#link-chip", "#s-pins", "#chain-strip", "#settings-title", "#s-chain"]) await expect(page.locator(part)).toBeHidden();
-  await expect(page.locator("nav.site a")).toHaveText(["Privacy", "Support"]);
+  await expect(page.locator("nav.site a")).toHaveText(["About", "Privacy", "Support"]);
   await expect(page.locator("nav.site")).toBeVisible();
   await expect(intro.getByRole("link", { name: "Print a chain" })).toHaveAttribute("href", "../print/");
   await expect(intro.getByRole("link", { name: "Buy a chain" })).toHaveAttribute("href", "../buy/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.screenshot({ path: path.join(SHOTS, "intro.png"), fullPage: true });
 
-  await page.getByRole("button", { name: "Continue to setup" }).tap();
+  await page.getByRole("button", { name: "Continue", exact: true }).tap();
   await expect(intro).toBeHidden();
   await expect(page.locator("#setup-title")).toBeFocused();
   for (const part of [".capture", "#setup", "#link-chip", "#s-pins", "#s-chain"]) await expect(page.locator(part)).toBeVisible();

@@ -10,10 +10,12 @@ import type { Curve } from "../relay/messages";
 import { desktopSecret, pairingUrl } from "../relay/pairing";
 import { LocalStore, MemoryStore, readJson, type KeyValueStore } from "../relay/store";
 import { DESKTOP_PREFIX, USE_CHAIN_KEY } from "../relay/stores";
+import { scaleText } from "../phone/calibration";
 import { activeChain, chainLabel, debugFromQuery, loadSettings, presetKey } from "../phone/settings";
 import type { ChainLook } from "../drawing/chain-art";
 import type { ChainSpec } from "../core/types";
-import { fmtMm, parseLink } from "../pipeline/chainlink";
+import { atPitch } from "../pipeline/chain";
+import { designHalfWidth, fmtMm, parseLink } from "../pipeline/chainlink";
 import { $ } from "../ui/dom";
 import { toaster } from "../ui/toast";
 import { readPick } from "./cad";
@@ -183,7 +185,7 @@ export function shapedOf(c: Curve): Shaped {
  * The curve does not say which colours its chain is printed in: drawn as the presets print them. */
 export function lookOf(c: Curve): ChainLook | null {
   const key = presetOf(c);
-  return key ? { ...page.chains[key]!, pitch_mm: c.chain.pitch_mm, half_width_mm: c.chain.half_width_mm } : null;
+  return key ? { ...atPitch(page.chains[key]!, c.chain.pitch_mm), half_width_mm: c.chain.half_width_mm } : null;
 }
 
 function presetOf(c: Curve): string | undefined {
@@ -205,15 +207,15 @@ export function paired(): boolean {
   return lastPhone() !== null;
 }
 
-interface Numbers { pitch_mm: number; half_width_mm: number }
+type Numbers = Omit<ChainNow, "from">;
 
 /** A chain card's link value read, with its preset's half width where it gives none; undefined for none, before the
  * presets are in, or for a chain this build cannot read. */
 function numbersOf(link: string | null): Numbers | undefined {
   if (!link || !Object.keys(page.chains).length) return undefined;
   try {
-    const { base, pitch_mm, half_width_mm } = parseLink(link, page.chains);
-    return { pitch_mm, half_width_mm: half_width_mm ?? page.chains[base]!.half_width_mm };
+    const c = parseLink(link, page.chains);
+    return { pitch_mm: c.pitch_mm, half_width_mm: c.half_width_mm ?? designHalfWidth(c, page.chains), size: scaleText(c, page.chains) };
   } catch {
     return undefined;
   }
@@ -240,8 +242,8 @@ export function chainNow(): ChainNow | null {
     return design ? { pitch_mm: design.pitch_mm, half_width_mm: design.half_width_mm, from: "design" } : null;
   }
   const kept = activeChain(s, chains);
-  return kept ? { pitch_mm: kept.pitch_mm, half_width_mm: kept.half_width_mm ?? chains[kept.base]!.half_width_mm,
-    from: kept.via === "phone" ? "earlier" : "card" } : null;
+  return kept ? { pitch_mm: kept.pitch_mm, half_width_mm: kept.half_width_mm ?? designHalfWidth(kept, chains),
+    size: scaleText(kept, chains), from: kept.via === "phone" ? "earlier" : "card" } : null;
 }
 
 /** The paired phone's lens as it last said (PHONE_FOCAL_KEY); undefined before it has. */

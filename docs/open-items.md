@@ -32,10 +32,11 @@ The site, the relay, the redirects from the old addresses, email and the guards 
 - **A pipe of about 45 mm across:** the chain's two ends then sit one pitch apart, and nothing tells the opening between them from a link, so the curve can be cut in the wrong place (2026-12-26, simulated).
 - **Focal length.** The iPhone 16 Pro's camera data says 24 mm and is about 5% short: plaque photos fit best at about 25.0 mm (24.2–26.7), a provisional figure from half-size uploads of one phone. In simulation a 2% focal error costs up to 0.05 mm at 25° of tilt and 0.11 mm at 40°; 5% costs up to 0.12 and 0.27 mm. To settle it: 4–6 full-size photos of the S plaque at 30–40° on the test page, then a correction for each lens. Firefox, which measures a video frame with a remembered focal length, has not been compared.
 - **Lens distortion.** Near the edge of the frame the S plaque measured 0.33–0.64 mm at worst, against 0.08–0.20 mm in the center, both with the best-fit focal length. Fit it from plaque photos taken in the corners. Until then, keep the chain near the middle.
-- **Black, glossy head tops** reflect lamps, and the live view then loses rims (improved 2026-11-30, not cured). Matte tops would remove the cause.
+- **Black, glossy head tops** reflect lamps, and rims are then lost (improved 2026-11-30 and 2026-12-28, not cured). Matte tops would remove the cause. The owner is trying **cup-shaped heads** (2026-12-28), which are not in `models/`: `docs/snap-chain.md`, *Cup-shaped heads*. To check: the sofa photo of 2026-12-28 again once this is deployed (12 pins expected), then flat and cup heads side by side straight under an overhead light, and a cup with a floor of 1–2 mm.
 - **How white the rims are.** The simulator assumes that they reflect 85% of what thick white plastic does ([cv-robustness.md](cv-robustness.md)). A photo of a real print beside a thick white one would settle it.
 - **The bend limit** (`max_bend_deg: 110`) stays until real photos say otherwise: in simulation some bends of 100–102° read as cut, with a warning, at 35–40° of tilt.
 - **The rest of the test series:** the gauges (phase 2) with the current chain, and creep.
+- **The worst reading of a cylinder** (a review of the site, 2026-12-28). The figure on `/buy/` comes from one cylinder, three wraps and three more photos of one wrap. Wrap cylinders of a few known diameters, carelessly too, and say on `/buy/` what the worst reading was.
 
 ## Snap-fit chain hardware
 
@@ -73,9 +74,9 @@ Worth having: a Pixel in Chrome and in Firefox, and a Galaxy in Chrome.
 
 ### iPhone: what is new
 
-- [ ] 1. **The first visit, in a private tab,** which has nothing stored. Open `https://splinelink.com`: it should lead to the phone page and its opening. **Continue to setup**, then the three rows: scan the chain's card ("The chain is set.", with Undo), pair the computer, and set the lens with **Choose photo**.
+- [ ] 1. **The first visit, in a private tab,** which has nothing stored. Open `https://splinelink.com`: it should lead to the phone page and its opening. **Continue**, then the three rows: scan the chain's card ("The chain is set.", with Undo), pair the computer, and set the lens with **Choose photo**.
 - [ ] 2. **Private tabs** (built 2026-12-09; [storage.md](storage.md), section 5), in the same tab: does the page say that it looks like a private tab, and does Settings, Photos, Stored say "This visit only"? Are three Scans in a row all measured, and can one be deleted? In a new private tab, does pairing alone bring the chain back? Is the live view slower than in an ordinary tab in the same light (`frame X+Y ms`, with `?debug`)?
-- [ ] 3. **The camera's tilt** (D42): between 15 and 25° it should say nothing about tilt and take the photo; past 25°, "Tilted too far" with the arrow.
+- [ ] 3. **The camera's tilt** (D42): up to 35° it should say nothing about tilt and take the photo; past that, "Tilted too far" with the arrow. Under an overhead light, does it still send the phone into the light's reflection?
 - [ ] 4. **QR codes in Scan** (built 2026-12-15): point it at the desktop page's pairing code, a chain card, the *Phone debug mode* code (the desktop page with `?debug`, Test chain card) and any code that isn't ours. Each should be outlined where it is and get a note saying what it did. Take a code away for 5 seconds and bring it back: "QR code read again". Report an outline off its code, or a note in the way of the chain. With `?debug`, the `qr` row should say `page` 0–1 ms.
 - [ ] 5. **A pairing link opened by the Camera app** asks before it pairs (Pair or Cancel). Scan inside the page pairs without asking.
 - [ ] 6. **The calibration wizard** (built 2026-12-14; its drawings are from 2026-12-23): calibrate on the computer from `/print/`, scan the code it shows, and check that the phone is paired, its chain says Calibrated and its Pins are the wizard's; once more with another number of pins than 13. Do the drawings read well on a phone? Then once on the phone itself (`/phone/calibrate/`, from `/print/` with another number of pins picked).
@@ -112,7 +113,16 @@ From the owner, unless it says otherwise. The pages are written as they will be 
 **Photographs**
 
 - [ ] **Real photos of the chain**, for the home page, `/buy/` and `/print/`, in place of the renders (web/README.md, *Pictures*). Suggested: the chain wrapped on a real object such as a banister, the chain lying flat after it is lifted off, a finished part fitted to the object, and the chain with its card for `/buy/`.
-- [ ] **The opening's demo, on real devices** (D43). On the iPhone: all four drawings run smoothly, also in Low Power Mode, and Continue to setup, then Scan, works as before. On an old or cheap phone: evenly, if slower?
+- [ ] **What the photos should show, too** (a review of the site, 2026-12-28). Under *In the box* on `/buy/`: the actual shipping box with the chain and the card, so that people see the quality of the print. On `/print/`: what a good print looks like up close, and which flaws are to be expected.
+- [ ] **The opening's demo, on real devices** (D43). On the iPhone: all four drawings run smoothly, also in Low Power Mode, and Continue, then Scan, works as before. On an old or cheap phone: evenly, if slower?
+- [ ] **The size of the things in the demo** (a review of the site, 2026-12-28): that a ukulele and a banister are measured with the same chain was a surprise. Say so beside the demo, for example "All with the same 16.5 cm chain".
+
+**Buy page: the chain's specifications**
+
+`/buy/` has a table of them (2026-12-28), from the design and the owner's calipers.
+
+- [ ] **The life, 1,000 to 10,000 cycles, is an estimate.** It is calculated from published wear and fatigue figures for printed PETG ([snap-chain.md](snap-chain.md), *How long it lasts*); the current PETG chain has been tested for about 100 cycles, which is what `/buy/` says. In minutes: hold one link of the used chain and of a new one with the pin horizontal, hang weights 13 mm out until the joint slips, and compare. The grip fades about exponentially with wear, so 87% of it left after 1,000 cycles, or 98.6% after 100, means about 25% after 10,000: compare again once the chain has had 1,000, because 100 is too few to tell. In about 6 hours: a hobby servo turning one joint ±30° every 2 seconds for 10,000 cycles, with the slip weight and the pitch at 0, 1,000, 3,000 and 10,000. It passes if the joint still holds a pose and the pitch is within 0.03 mm of the first.
+- [ ] **The weight** of a finished 13-pin chain, on a kitchen scale.
 
 **Buy page: Stripe, the Buy button and the stock count**
 
@@ -144,8 +154,13 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 - [ ] **Turn off Cloudflare's Web Analytics for `splinelink.com`** (in the dashboard). Cloudflare adds its script to every page (still there on 2026-12-27); the security policy blocks it, so nothing is sent, but each page logs an error, and turning it off keeps the "no analytics" line simple.
 - [ ] **Read *The iPhone app* on `/privacy/` and `/support/` against the build that goes to Apple** (D44). Both describe the app as it will be: in the App Store, with iCloud on.
 
-**Logo**
+**Logo, legal and the iPhone app**
 
+- [ ] **Before the next deploy: the iPhone app and scaled chains** (2026-12-28). A chain card, a pairing code and the relay's `chain` message can now carry a pitch from 25% to 400% of the design's, where they were limited to ±2%. The form of the messages is the same. Check that the app accepts such a chain and scales the rims and the half width with it ([chain-link.md](chain-link.md), *A scaled chain*), or refuses it with a message.
+- [ ] **Legal questions for a lawyer** (2026-12-28; the wording of `models/LICENSE`, `TRADEMARKS.md` and *Remix it* on `/print/` is approved by the owner):
+  - **Who owns the mark.** `TRADEMARKS.md` says "trademarks of splinelink", which works only if splinelink is a legal entity. If it isn't, the page needs the real owner's name, and so may the copyright line in `models/LICENSE`.
+  - **Registering the name:** a search for similar names first, and no ® until it is registered. The logo later, once it is final (the next item).
+  - **The license note:** whether the additional permission and the way to give credit are sound beside CC BY-NC-SA 4.0, whose text already leaves trademarks out (section 2(b)(2)) and asks for credit (section 3(a)).
 - [ ] **The logo.** Today's is a stand-in ([brand/README.md](../brand/README.md)). Keep it or replace it before it goes into the app stores; every icon is made from it.
 
 ## Workflow and CAD
@@ -186,5 +201,10 @@ What is left of the code audits of 2026-12-11 and 2026-12-26 that isn't in a sec
 - [ ] **Advisories in the development tools** (`npm audit`, 2026-12-26): vitest's tinypool, and wrangler's miniflare and ws. None is in what the site or the relay ships (`npm audit --omit=dev` finds nothing). Update them after launch.
 - [ ] **Small points from the launch audit, to decide** (2026-12-26). The Buy button gives no reason while it is off (nothing to do once `BUY_URL` is set). A sharp corner on the desktop page can be marked only with a pointer, not with the keyboard. The camera view waits without a time limit when it asks the camera for another picture size, also just before the photo (`applyConstraints` in `camera/stream-control.ts`); the photo itself has one, 20 s. No phone has been seen not to answer.
 - [ ] **Exports that only tests use:** `relativeTime` (`desktop/when.ts`), `toScreen` (`editor/viewport.ts`), `workSize` (`overlay/blobs.ts`) and `applyLink` (`pipeline/chainlink.ts`). Remove them with their tests, or keep them.
+
+From a review of the public repository (2026-12-28), for the owner to decide:
+
+- [ ] **One commit for each version looks suspicious,** as if there were no history. D46 is why, and the README says so only at the end of *Is the live site this code?*. Say it earlier, or publish more of the history without personal names?
+- [ ] **The README reads as if an AI wrote it.** Shorten it and put it in the owner's own words.
 
 Accepted, nothing to do: the spike pages stay on the live site, because the owner tests with them. The cost is 2 MB of test images, unescaped HTML on the accuracy page, and two relay connections each time the palette spike opens.

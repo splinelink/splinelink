@@ -30,8 +30,9 @@ describe("a chain card that can't be used", () => {
 });
 
 it("a typed number out of range is named, with the range", () => {
-  const typed = (pitch: string, half = "") => typedErrorText(refusal(() => typedChain("snap", pitch, half, PRESETS, 0)), "snap", PRESETS);
-  expect(typed("14")).toBe("The pitch must be between 12.74 and 13.26 mm, because the design's pitch is 13 mm. Check the number, or measure the chain again.");
+  const typed = (pitch: string, half = "") => typedErrorText(refusal(() => typedChain("snap", pitch, half, PRESETS, 0)));
+  expect(typed("60")).toBe("The pitch must be between 3.25 and 52 mm, because the design's pitch is 13 mm. Check the number, or measure the chain again.");
   expect(typed("13", "5")).toMatch(/^The half width must be between 3\.951 and 4\.829 mm/);
+  expect(typed("26", "4.39")).toMatch(/^The half width must be between 7\.902 and 9\.658 mm, because the design's half width is 8\.78 mm\./);
   expect(typed("abc")).toBe("The pitch (abc) isn't a number of millimeters, such as 12.987.");
 });

@@ -64,9 +64,9 @@ camera ─▶ overlay ─▶ still      relay/outbox ══ relay ══▶ rela
 | `src/pipeline/` | The pipeline in TypeScript, which the engine runs |
 | `src/relay/` | Pairing, encryption and delivery between the phone and the desktop |
 | `src/editor/`, `src/photo/` | The photo with its pins, as both pages show it for correcting |
-| `src/opening/` | The opening words and the demo of a first visit, on both pages |
+| `src/opening/` | The opening words and the demo of a first visit, on both pages, and on `/about/` |
 | `src/drawing/`, `src/ui/`, `src/styles/`, `src/fonts/` | What the pages share: the drawn chain, DOM helpers, tokens and base CSS, IBM Plex |
-| `print/`, `buy/`, `privacy/`, `support/`, `phone/calibrate/`; `src/print/`, `src/calibrate/`, `src/buy/`, `src/pages/` | The small pages and the calibration wizard |
+| `print/`, `buy/`, `about/`, `privacy/`, `support/`, `phone/calibrate/`; `src/print/`, `src/calibrate/`, `src/buy/`, `src/about/`, `src/pages/` | The small pages and the calibration wizard |
 | `calibrate/`, `start/` | Old addresses that lead on (`src/pages/moved.ts`) |
 | `spikes/`, `src/testbench/` | Test pages for real phones and for Fusion, on the live site too |
 | `relay/`, `stock/` | The two Workers: the relay ([README](relay/README.md)) and the stock count beside `/buy/`'s button ([README](stock/README.md)) |
@@ -184,6 +184,7 @@ because a phone passes on `/phone/`. These addresses are absolute, unlike the re
 | `/print/` | `src/print/`: `length.ts` the pin count and the length it makes (D40), `calibrate.ts` the calibration's arithmetic. The model files come from `models/`, by `scripts/step_parts.py` in `npm run assets` |
 | The calibration wizard, on `/print/` and `/phone/calibrate/` | `src/calibrate/`: `wizard.ts` the steps, `view.ts` their drawing, `jaws.ts` and `calipers.ts` the pictures; `computer.ts` ends in a pairing code and a card to print, `phone.ts` saves the chain on the phone |
 | `/buy/` | `src/buy/`: `buy.ts` the checkout's button, from `VITE_BUY_URL`; `stock.ts` the count. There is no price in the code |
+| `/about/` | `src/about/`: the opening's words and demo, from `src/opening/` |
 | `/privacy/`, `/support/` | Text only. `/privacy/` is kept in step with what the pages and the iPhone app do (D44) |
 
 ### Test pages
