@@ -19,6 +19,7 @@ Most pictures here are made by code. Change the maker, not its output.
 | Phone page tiles and strip; the curve's drawing; QR codes | `web/src/phone/drawings.ts`; `web/src/desktop/plot.ts`; `web/src/desktop/qr.ts` | Edit them |
 | Renders of the parts on `/print/` and `/buy/` | `experiments/site_renders.py`, from `models/`, into `web/src/print/img/` and `web/src/pages/img/` | See *Renders*, below |
 | Every icon (favicons, add-in buttons, stores) | `brand/logo.svg` and `brand/logo-dark.svg`, by `npm run icons` in `web/` | Replace the two masters, run it, commit what changed (`brand/README.md`). The Paste icon is drawn in `web/scripts/icons.ts` |
+| The picture that a link to the site shows (`web/public/link-preview.png`) | `web/scripts/link-preview.ts`, by `npm run link-preview` in `web/`, from the opening's ukulele | Edit the script. Look at it 240 px wide too: messengers show it small |
 | `web/public/models/`, `chains.json`, the zips | `npm run assets` in `web/` | Not in git: change `models/`, `data/` or the add-on |
 | Figures in `docs/img/` | Two have a script: `environments.jpg` (`experiments/contact_sheet.py`) and `fiducials-printed.png` (`experiments/fiducial_study.py --figure`) | Run the script |
 

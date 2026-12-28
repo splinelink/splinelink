@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages to be found (src/pages/share.ts). /phone/ isn't one: it is the home page on a phone. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://splinelink.com/</loc></url>
+  <url><loc>https://splinelink.com/print/</loc></url>
+  <url><loc>https://splinelink.com/buy/</loc></url>
+  <url><loc>https://splinelink.com/privacy/</loc></url>
+  <url><loc>https://splinelink.com/support/</loc></url>
+</urlset>

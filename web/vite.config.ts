@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vitest/config";
 import pkg from "./package.json";
+import { shareTags } from "./src/pages/share";
 import { pageFooter, pageHeader, type SmallPage } from "./src/pages/shell";
 
 // The version and CI run the pages show (src/env.d.ts); CI sets BUILD_ID.
@@ -23,6 +24,9 @@ function icons(): Plugin {
     },
   };
 }
+
+// The canonical address and the picture for a link to a page (src/pages/share.ts).
+const share = (): Plugin => ({ name: "splinelink-share", transformIndexHtml: (html) => shareTags(html) });
 
 // The small pages' header and footer (src/pages/shell.ts), where a page says <!--header--> and <!--footer-->.
 function pageShell(): Plugin {
@@ -104,7 +108,7 @@ function buildRecord(): Plugin {
 // base "./" keeps every URL relative, so the site works under any path.
 export default defineConfig({
   base: "./",
-  plugins: [icons(), pageShell(), headers(), buildRecord()],
+  plugins: [icons(), share(), pageShell(), headers(), buildRecord()],
   build: {
     target: "es2022",
     rollupOptions: {

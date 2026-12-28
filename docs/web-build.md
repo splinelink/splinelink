@@ -12,7 +12,7 @@ The website, https://splinelink.com: what it is for, how it is put together, the
 
 ## Status
 
-As of 2026-12-27. The site is live, last deployed as build `1-94885fd`.
+As of 2026-12-28. The site is live, last deployed as build `1-6402956`, a commit of the public repository.
 
 | Part | Where it stands |
 |---|---|
@@ -21,8 +21,8 @@ As of 2026-12-27. The site is live, last deployed as build `1-94885fd`.
 | Desktop page | The tool, with setup and settings under it. Checked in Chromium, not in Safari or Firefox since it became one page |
 | Pairing and relay | Works from the iPhone to the desktop page and to Fusion on Windows |
 | CAD add-ins | Fusion's is confirmed on Windows and untried on a Mac. FreeCAD's and Blender's are tested on Linux only, and Onshape's feature has never been run |
-| `/print/`, `/buy/`, `/privacy/`, `/support/` | Live with their launch text. Buying is off until the Stripe payment link exists. The ready-to-print 3MF, some print settings and photographs are missing |
-| Repositories | Work in the private `splinelink/splinelink-dev`, published to `splinelink/splinelink` and deployed from there (D46). Built, not run yet; the steps that are left are the owner's (open-items.md, *The move to splinelink.com*) |
+| `/print/`, `/buy/`, `/privacy/`, `/support/` | Live with their launch text. Link previews are built, not deployed (2026-12-28). Buying is off until the Stripe payment link exists. The ready-to-print 3MF, some print settings and photographs are missing |
+| Repositories | Work in the private `splinelink/splinelink-dev`, published to `splinelink/splinelink` and deployed from there (D46). First published and deployed on 2026-12-27; the live site is the public code, checked there and from another machine |
 
 What to do about each is in [open-items.md](open-items.md).
 

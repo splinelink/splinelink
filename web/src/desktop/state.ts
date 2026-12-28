@@ -24,7 +24,7 @@ import { Selection } from "./selection";
 import type { ChainNow, Lens } from "./setup";
 import type { PhoneSeen } from "./status";
 import { swapped } from "./swap";
-import { UnseenTitle } from "./title";
+import { TITLE, UnseenTitle } from "./title";
 import { CurveEdits } from "./undo";
 
 export const APP = `splinelink ${import.meta.env.APP_VERSION}`;
@@ -63,7 +63,7 @@ export const store: KeyValueStore = persistent ? new LocalStore(PREFIX) : new Me
 export const relaySetting = pageRelaySetting();
 export const relayUrl = relayAddress(relaySetting);
 export const selection = new Selection();
-export const unseen = new UnseenTitle("splinelink");
+export const unseen = new UnseenTitle(TITLE);
 /** In Fusion: where each curve went (fusion.ts). */
 export const marks = new InsertLog(store);
 /** Undo and Reset of the corners and side changed here, per curve. */

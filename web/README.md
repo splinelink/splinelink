@@ -40,6 +40,9 @@ the web app manifests' `icon-192.png`, `icon-512.png` and `icon-maskable-512.png
 `public/manifest.webmanifest` for the desktop page and `public/phone/manifest.webmanifest`, are written by hand),
 the add-in's logo buttons and the store icons.
 
+`npm run link-preview` (`scripts/link-preview.ts`) draws `public/link-preview.png`, the picture that a link to any page shows in a
+message, from the opening's ukulele. Run it after a change to that drawing, the opening's words or `tokens.css`.
+
 ## How the parts fit
 
 ```
@@ -68,7 +71,7 @@ camera ─▶ overlay ─▶ still      relay/outbox ══ relay ══▶ rela
 | `spikes/`, `src/testbench/` | Test pages for real phones and for Fusion, on the live site too |
 | `relay/`, `stock/` | The two Workers: the relay ([README](relay/README.md)) and the stock count beside `/buy/`'s button ([README](stock/README.md)) |
 | `e2e/`, `scripts/` | The Playwright tests; the scripts behind the `npm run` commands and the golden files |
-| `public/` | Files served as they are; part of it is made by `npm run assets` and `npm run icons` |
+| `public/` | Files served as they are; part of it is made by `npm run assets`, `npm run icons` and `npm run link-preview` |
 
 Each module says what it does and why at its top. A module's unit tests are beside it (`x.test.ts`) and run in Node, some with
 happy-dom.
@@ -170,6 +173,11 @@ four things, `drawn.ts` moves the chain and the part over them, and `overlay.ts`
 
 `src/pages/shell.ts` has their header and footer, put in by the build; `public/404.html`, served as it is, repeats them.
 `src/pages/pages.css` is their look. `public/to-phone.js` sends a phone that opens `/` to `/phone/`.
+
+`src/pages/share.ts` is what a page's `<head>` says to search engines and to a messenger that shows a link to it: the build adds
+the canonical address and the picture to every page with an `og:url`. The phone page gives the home page's address and words,
+because a phone passes on `/phone/`. These addresses are absolute, unlike the rest of the site's. A new page also goes into
+`public/sitemap.xml` (`share.test.ts` checks).
 
 | Page | Code |
 |---|---|

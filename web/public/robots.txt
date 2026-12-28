@@ -1,3 +1,5 @@
 # splinelink.com: index the tool and its pages. The spikes are test pages for the owner (web/spikes/).
 User-agent: *
 Disallow: /spikes/
+
+Sitemap: https://splinelink.com/sitemap.xml

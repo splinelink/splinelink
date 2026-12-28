@@ -2,6 +2,9 @@
 // person working in Fusion sees "(1) splinelink" on the tab and knows the
 // curve is there. Seeing the page clears it.
 
+/** The home page's title, as in index.html (pages/share.test.ts checks). */
+export const TITLE = "splinelink · A ruler for curves";
+
 export class UnseenTitle {
   private count = 0;
 

@@ -12,7 +12,7 @@ What should be done. What might be done later is in [future-work.md](future-work
 | 2 | **What the pages need for launch:** Stripe, the 3MF, print settings, photographs | the owner | *Before launch* |
 | 3 | **What is new on the phone page since 2026-12-02,** mostly not tried on a phone | an iPhone | *iPhone: what is new* |
 | 4 | **The add-ins:** Onshape's feature has never been run, and nothing has been tried in Fusion on a Mac | Onshape, a Mac | *Workflow and CAD* |
-| 5 | **The rest of the move to splinelink.com:** add-ins, the repository | the owner | *The move to splinelink.com* |
+| 5 | **The rest of the move to splinelink.com:** add-ins | the owner | *The move to splinelink.com* |
 
 ## The move to splinelink.com
 
@@ -22,11 +22,6 @@ The site, the relay, the redirects from the old addresses, email and the guards 
   - Fusion: in Utilities → Add-Ins, stop `splinewire`; delete the `splinewire` folder from the AddIns folder, drag in the new zip's `splinelink` folder (add-in 0.6.0) and restart Fusion. FreeCAD: replace the `splinewire` folder in `Mod` with `splinelink`. Blender: remove the *splinewire* extension and drag in the new zip.
   - The new site starts with nothing stored: pair the phone again and scan the chain's card again (or enter its pitch).
   - Pair the phone with **both** the desktop page and the Fusion palette. This has not been tried on a phone or in Fusion (built 2026-12-11). Does each curve reach both, and does the phone name each one?
-- [ ] **The public repository and its publisher** (D46). Built, not run yet. The settings are in [web/README.md](../web/README.md), *Setting up*, points 2, 3 and 6. In this order:
-  1. Rename the private repository to `splinelink-dev`. Don't make another `splinelink`: Publish makes it.
-  2. Make the publisher app and install it; its key and the two variables go in `splinelink-dev`.
-  3. Move the Cloudflare secrets, `RELAY_URL` and `BUY_URL` (if it is set) from the repository to the organization, for public repositories only.
-  4. Run **Publish**. Then look at the public repository in a private browser window: its commits, Activity and Actions name only the app.
 - [ ] **The LLC in the licenses.** Once splinelink LLC exists and the copyright is assigned to it in writing: "splinelink LLC" in the four `LICENSE` files that say "Copyright (c) 2026 splinelink", in `models/LICENSE` and as `pyproject.toml`'s author. Any time.
 - [ ] **The old relay address, in Cloudflare's dashboard.** The relay no longer answers at `relay.splinewire.com` (its DNS record is gone, 2026-12-27). Delete the rate rule in the `splinewire.com` zone and take that zone off the deploy token's rights. The redirects stay for as long as splinewire.com is registered.
 
@@ -135,7 +130,7 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 
 **Link previews**
 
-- [ ] **A picture and a title for shared links** (the launch audit, 2026-12-26; a design choice, so not built). A link to the site in a message or a forum shows no picture: no page has `og:image` or a Twitter card, and the home page's title is only "splinelink". It needs one picture of 1200 × 630 px and a title for each page. A `canonical` address on each page and a sitemap can go in with it.
+- [ ] **See them where links are shared,** after the next deploy (built 2026-12-28; messengers read only the live site). Send `https://splinelink.com` and `https://splinelink.com/buy/` to yourself in Messages and in one other messenger or forum: each should show the ukulele picture and the page's title. Then share the phone page from the phone's browser and open that link on a computer. The preview should be the home page's. Where the link itself opens `/phone/` on the computer, is that good enough? Optional: give `https://splinelink.com/sitemap.xml` to Google's Search Console.
 
 **Print page**
 

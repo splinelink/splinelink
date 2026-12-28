@@ -38,6 +38,7 @@ The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlab
 | `web/src/pipeline/golden/`, `web/src/pipeline/targets.json` | `npm run golden`, `web/scripts/golden_*.py` |
 | `dxf_template.py`, `dxf-template.ts` | `web/scripts/dxf_template.py` |
 | Every icon | `npm run icons`, from the master logo in `brand/` |
+| `web/public/link-preview.png` | `npm run link-preview`, from the opening's drawing |
 | `web/src/opening/scenes/` | `experiments/demo_video/export_web.py` |
 | The renders on `/print/` and `/buy/` | `experiments/site_renders.py`, from `models/` |
 | `curvedata.py` in `freecad/` and `blender/` | copied from `fusion/splinelink/curvedata.py` |
