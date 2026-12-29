@@ -20,6 +20,7 @@ import {
   APP, BUILD, CAD_KEY, DEBUG, FUSION, INTO_CAD_KEY, PHONE_CHAIN_KEY, PHONE_DESIGN_KEY, PHONE_FOCAL_KEY, PHONE_KEY, PREFIX, USE_CHAIN_KEY, edits, ids, lastPhone,
   loadPresets, marks, page, refresh, relayUrl, selection, store, title, toast, unseen,
 } from "./state";
+import { isTestCurve } from "./try";
 import { reportsUseChain } from "./use-chain";
 import { droppedText } from "./wording";
 
@@ -101,6 +102,11 @@ function arrived(curve: Curve, updated: boolean, dropped: readonly string[]): vo
   rememberPhone(page.phoneHere.device);
   if (updated) {
     changedOnPhone(curve);
+    return;
+  }
+  if (isTestCurve(curve)) {
+    refresh();
+    if (dropped.length) toast(droppedText(dropped), 10000);
     return;
   }
   // A photo being measured here is the person's own pick: a curve arriving does not take its place.

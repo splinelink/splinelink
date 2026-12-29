@@ -9,7 +9,7 @@ What should be done. What might be done later is in [future-work.md](future-work
 | | What | Needs | Where |
 |---|---|---|---|
 | 1 | **Android.** The first readings were poor: 1–2 frames a second on one phone, and no lock on a Galaxy until its lens was set. Changed since (2026-12-26), not tried on a phone | an Android phone | *Android, in one sitting* |
-| 2 | **What the pages need for launch:** Stripe, the 3MF, print settings, photographs | the owner | *Before launch* |
+| 2 | **What the pages need for launch:** Stripe, the 3MF, print settings, photographs; and trying the site without a chain on real screens | the owner | *Before launch* |
 | 3 | **What is new on the phone page since 2026-12-02,** mostly not tried on a phone | an iPhone | *iPhone: what is new* |
 | 4 | **The add-ins:** Onshape's feature has never been run, and nothing has been tried in Fusion on a Mac | Onshape, a Mac | *Workflow and CAD* |
 | 5 | **The rest of the move to splinelink.com:** add-ins | the owner | *The move to splinelink.com* |
@@ -32,7 +32,7 @@ The site, the relay, the redirects from the old addresses, email and the guards 
 - **A pipe of about 45 mm across:** the chain's two ends then sit one pitch apart, and nothing tells the opening between them from a link, so the curve can be cut in the wrong place (2026-12-26, simulated).
 - **Focal length.** The iPhone 16 Pro's camera data says 24 mm and is about 5% short: plaque photos fit best at about 25.0 mm (24.2–26.7), a provisional figure from half-size uploads of one phone. In simulation a 2% focal error costs up to 0.05 mm at 25° of tilt and 0.11 mm at 40°; 5% costs up to 0.12 and 0.27 mm. To settle it: 4–6 full-size photos of the S plaque at 30–40° on the test page, then a correction for each lens. Firefox, which measures a video frame with a remembered focal length, has not been compared.
 - **Lens distortion.** Near the edge of the frame the S plaque measured 0.33–0.64 mm at worst, against 0.08–0.20 mm in the center, both with the best-fit focal length. Fit it from plaque photos taken in the corners. Until then, keep the chain near the middle.
-- **Black, glossy head tops** reflect lamps, and rims are then lost (improved 2026-11-30 and 2026-12-28, not cured). Matte tops would remove the cause. The owner is trying **cup-shaped heads** (2026-12-28), which are not in `models/`: `docs/snap-chain.md`, *Cup-shaped heads*. To check: the sofa photo of 2026-12-28 again once this is deployed (12 pins expected), then flat and cup heads side by side straight under an overhead light, and a cup with a floor of 1–2 mm.
+- **Black, glossy head tops** reflect lamps, and rims are then lost (improved 2026-11-30 and 2026-12-28, not cured). Matte tops would remove the cause. Cup-shaped heads are on trial: *Snap-fit chain hardware*.
 - **How white the rims are.** The simulator assumes that they reflect 85% of what thick white plastic does ([cv-robustness.md](cv-robustness.md)). A photo of a real print beside a thick white one would settle it.
 - **The bend limit** (`max_bend_deg: 110`) stays until real photos say otherwise: in simulation some bends of 100–102° read as cut, with a warning, at 35–40° of tilt.
 - **The rest of the test series:** the gauges (phase 2) with the current chain, and creep.
@@ -42,6 +42,7 @@ The site, the relay, the redirects from the old addresses, email and the guards 
 
 The launch chain is frozen: `models/3DP_Link_Ver_MF_deskew.step` with its start link and end pin, and its bend stops as they are. Its measured pitch and half width are in [snap-chain.md](snap-chain.md), *The owner's print, measured*. Still to learn from real chains:
 
+- [ ] **Flat or cup-shaped heads, under an overhead light** (2026-12-28; needs a chain of each). The cups are on trial against glare and are not in `models/`; what the simulation says of them is in [snap-chain.md](snap-chain.md), *Cup-shaped heads*. Lay a flat-head and a cup-head chain side by side under a ceiling light and take one photo from straight above and one at about 25°: how many pins does each give? If another cup is printed, give it a floor of 1–2 mm. The photos also decide whether the coach gets a message for an overhead light's glare (holes that turn bright: "move the phone to one side"), and set its limit.
 - **Pitch from link to link.** How even is it, and does it drift with wear? An error in the pitch goes straight into the curve's size.
 - **Joint friction.** Does the snap clip hold a pose firmly and evenly across the joints, and does its grip relax with use (PLA creep)?
 - **Lengths other than 13 pins.** `/print/` offers 7 to 100 (D40). In simulation all of them measure, with the worst pin 0.06 mm off at 100. No real chain of another length has been tried, nor the camera view on a long one.
@@ -76,12 +77,11 @@ Worth having: a Pixel in Chrome and in Firefox, and a Galaxy in Chrome.
 
 - [ ] 1. **The first visit, in a private tab,** which has nothing stored. Open `https://splinelink.com`: it should lead to the phone page and its opening. **Continue**, then the three rows: scan the chain's card ("The chain is set.", with Undo), pair the computer, and set the lens with **Choose photo**.
 - [ ] 2. **Private tabs** (built 2026-12-09; [storage.md](storage.md), section 5), in the same tab: does the page say that it looks like a private tab, and does Settings, Photos, Stored say "This visit only"? Are three Scans in a row all measured, and can one be deleted? In a new private tab, does pairing alone bring the chain back? Is the live view slower than in an ordinary tab in the same light (`frame X+Y ms`, with `?debug`)?
-- [ ] 3. **The camera's tilt** (D42): up to 35° it should say nothing about tilt and take the photo; past that, "Tilted too far" with the arrow. Under an overhead light, does it still send the phone into the light's reflection?
-- [ ] 4. **QR codes in Scan** (built 2026-12-15): point it at the desktop page's pairing code, a chain card, the *Phone debug mode* code (the desktop page with `?debug`, Test chain card) and any code that isn't ours. Each should be outlined where it is and get a note saying what it did. Take a code away for 5 seconds and bring it back: "QR code read again". Report an outline off its code, or a note in the way of the chain. With `?debug`, the `qr` row should say `page` 0–1 ms.
-- [ ] 5. **A pairing link opened by the Camera app** asks before it pairs (Pair or Cancel). Scan inside the page pairs without asking.
-- [ ] 6. **The calibration wizard** (built 2026-12-14; its drawings are from 2026-12-23): calibrate on the computer from `/print/`, scan the code it shows, and check that the phone is paired, its chain says Calibrated and its Pins are the wizard's; once more with another number of pins than 13. Do the drawings read well on a phone? Then once on the phone itself (`/phone/calibrate/`, from `/print/` with another number of pins picked).
-- [ ] 7. **What the launch audit changed** (2026-12-26). Calibrate a chain on the phone while the phone page is open in another tab, then go back to that tab: its chain should be the calibrated one. With the computer asleep, measure a photo: the phone should not say that the curve was delivered until the computer has it. *Lens* in Settings on a phone that isn't a Pro: 26 mm.
-- [ ] 8. **Storage** (built 2026-12-06; the steps and the expected answers are in [storage.md](storage.md), section 4). Safari clears a site's data after days without a tap on it, unless the site is on the Home Screen. Read Settings, Debug, Storage; tap **Keep this phone's data**; then do both again in the Home Screen app, and in the app try Scan, pairing, a chain card and a photo. The answers decide whether the page asks for storage by itself, whether the site recommends the Home Screen, and whether a paired phone whose computer has gone quiet says that the computer may have forgotten it (storage.md, section 3).
+- [ ] 3. **QR codes in Scan** (built 2026-12-15): point it at the desktop page's pairing code, a chain card, the *Phone debug mode* code (the desktop page with `?debug`, Test chain card) and any code that isn't ours. Each should be outlined where it is and get a note saying what it did. Take a code away for 5 seconds and bring it back: "QR code read again". Report an outline off its code, or a note in the way of the chain. With `?debug`, the `qr` row should say `page` 0–1 ms.
+- [ ] 4. **A pairing link opened by the Camera app** asks before it pairs (Pair or Cancel). Scan inside the page pairs without asking.
+- [ ] 5. **The calibration wizard** (built 2026-12-14; its drawings are from 2026-12-23): calibrate on the computer from `/print/`, scan the code it shows, and check that the phone is paired, its chain says Calibrated and its Pins are the wizard's; once more with another number of pins than 13. Do the drawings read well on a phone? Then once on the phone itself (`/phone/calibrate/`, from `/print/` with another number of pins picked).
+- [ ] 6. **What the launch audit changed** (2026-12-26). Calibrate a chain on the phone while the phone page is open in another tab, then go back to that tab: its chain should be the calibrated one. With the computer asleep, measure a photo: the phone should not say that the curve was delivered until the computer has it. *Lens* in Settings on a phone that isn't a Pro: 26 mm.
+- [ ] 7. **Storage** (built 2026-12-06; the steps and the expected answers are in [storage.md](storage.md), section 4). Safari clears a site's data after days without a tap on it, unless the site is on the Home Screen. Read Settings, Debug, Storage; tap **Keep this phone's data**; then do both again in the Home Screen app, and in the app try Scan, pairing, a chain card and a photo. The answers decide whether the page asks for storage by itself, whether the site recommends the Home Screen, and whether a paired phone whose computer has gone quiet says that the computer may have forgotten it (storage.md, section 3).
 
 ### Low light, on both phones
 
@@ -109,6 +109,10 @@ Built 2026-11-28 and 2026-12-11, simulated only ([experiments/colour_channel/REA
 ## Before launch: what the pages still need
 
 From the owner, unless it says otherwise. The pages are written as they will be at launch (web-build.md, D42); what they lack has a placeholder in the code (search for `PLACEHOLDER`), and nothing is made up to fill it. Also before launch, listed elsewhere: *Android, in one sitting*, and Onshape's feature (*The other programs*), whose instructions the desktop page shows when it is picked.
+
+**Trying it without a chain**
+
+- [ ] **On real screens** (built 2026-12-29, D48; [screen-chain.md](screen-chain.md)). In a private window on the computer, open the site and click **Try it without a chain**. Pair, scan, pose the chain by dragging it, scan again, then **Close**: are the test curves gone from both, and is the phone back at its setup card? Then once with **Keep the curve**. On a monitor and on a laptop, once with a lamp or a window reflected in the screen, and on an Android phone. The owner has scanned a picture of the chain off a screen ("scanned great", 2026-12-28), not yet the page itself.
 
 **Photographs**
 
@@ -156,7 +160,6 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 
 **Logo, legal and the iPhone app**
 
-- [ ] **Before the next deploy: the iPhone app and scaled chains** (2026-12-28). A chain card, a pairing code and the relay's `chain` message can now carry a pitch from 25% to 400% of the design's, where they were limited to ±2%. The form of the messages is the same. Check that the app accepts such a chain and scales the rims and the half width with it ([chain-link.md](chain-link.md), *A scaled chain*), or refuses it with a message.
 - [ ] **Legal questions for a lawyer** (2026-12-28; the wording of `models/LICENSE`, `TRADEMARKS.md` and *Remix it* on `/print/` is approved by the owner):
   - **Who owns the mark.** `TRADEMARKS.md` says "trademarks of splinelink", which works only if splinelink is a legal entity. If it isn't, the page needs the real owner's name, and so may the copyright line in `models/LICENSE`.
   - **Registering the name:** a search for similar names first, and no ® until it is registered. The logo later, once it is final (the next item).

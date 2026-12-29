@@ -12,16 +12,16 @@ The website, https://splinelink.com: what it is for, how it is put together, the
 
 ## Status
 
-As of 2026-12-28. The site is live, last deployed as build `1-6402956`, a commit of the public repository.
+As of 2026-12-29. The site is live, last deployed as build `3-0cc1b33`, a commit of the public repository.
 
 | Part | Where it stands |
 |---|---|
 | Measuring | The TypeScript engine, checked against Python with golden files. Characterized with the snap-fit chain on an iPhone ([real-world-tests.md](real-world-tests.md), phase 3). In simulation, detection recovers the whole chain in 135 of 161 deliberately difficult photos ([cv-robustness.md](cv-robustness.md)). The choice of the camera's tilt by the rims' outlines did better than the fit before it on the owner's test photos (2026-12-27) |
 | Phone page | Used on an iPhone in Safari. On Android the first readings were poor, and the changes made since have not been tried on a phone |
-| Desktop page | The tool, with setup and settings under it. Checked in Chromium, not in Safari or Firefox since it became one page |
+| Desktop page | The tool, with setup and settings under it. **Try it without a chain** (D48) is built, not deployed (2026-12-29), and not tried on a real screen. Checked in Chromium, not in Safari or Firefox since it became one page |
 | Pairing and relay | Works from the iPhone to the desktop page and to Fusion on Windows |
 | CAD add-ins | Fusion's is confirmed on Windows and untried on a Mac. FreeCAD's and Blender's are tested on Linux only, and Onshape's feature has never been run |
-| `/print/`, `/buy/`, `/privacy/`, `/support/` | `/about/` is built, not deployed (2026-12-28). The others are live with their launch text. Link previews and the specifications on `/buy/` are built, not deployed (2026-12-28). The life in the specifications is an estimate, and the weight has not been measured. Also built, not deployed: chains printed at another scale, and a calibration wizard that can be looked through before measuring. Buying is off until the Stripe payment link exists. The ready-to-print 3MF, some print settings and photographs are missing |
+| `/print/`, `/buy/`, `/about/`, `/privacy/`, `/support/` | Live with their launch text, with link previews, the specifications on `/buy/`, chains printed at another scale (the iPhone app takes them too: the owner, 2026-12-29), and a calibration wizard that can be looked through before measuring (published 2026-12-28). The life in the specifications is an estimate, and the weight has not been measured. Buying is off until the Stripe payment link exists. The ready-to-print 3MF, some print settings and photographs are missing |
 | Repositories | Work in the private `splinelink/splinelink-dev`, published to `splinelink/splinelink` and deployed from there (D46). First published and deployed on 2026-12-27; the live site is the public code, checked there and from another machine |
 
 What to do about each is in [open-items.md](open-items.md).
@@ -87,6 +87,7 @@ The decisions in force, as they are now. Code and documents cite them by number,
 | D45 | **Backward compatibility isn't kept for now** (the owner). While the owner is the only user, stored data, the messages between page versions and the files' schemas change without migrations or fallbacks. Old data must be dropped cleanly and never crash a page. Cards printed with a splinewire.com link are not supported either (D35). One rule for cards holds from now on: a preset named on one is never changed in place (D30). Revisit this when other people use the site, at launch. | It keeps the code lean. Nobody relies on the site yet, and the one user can pair and measure again. |
 | D46 | **A private repository for the work, a public one for finished versions** (the owner, 2026-12-27). Publish, started by hand in `splinelink/splinelink-dev`, puts the files on `splinelink/splinelink` as one commit, as a GitHub App; the full tests, Deploy and a daily comparison of the live site with the code run there (`web/README.md`, *Deploying*). | The public repository names no person. Deploying from it lets anyone check that the live site is the public code: the site is static and its build gives the same bytes each time, so building the commit again and comparing is enough. Actions are free in public repositories. |
 | D47 | **`/about/`, the opening on a page of its own** (the owner, 2026-12-28): the same words and demo, from the same code, linked from every footer, the phone page and the 404 page. The home page and the phone page still show the opening only to someone with nothing set up. The phone page's button under it says **Continue**. | After a phone was paired or setup was begun, there was no way back to the demo. |
+| D48 | **The site can be tried without a chain, from launch** (the owner, 2026-12-28): the computer's page shows a chain that can be posed, and the phone pairs and scans it off the screen ([screen-chain.md](screen-chain.md)). Its curve is deleted on leaving, unless the person keeps it. It replaces the sample photo agreed on 2026-12-07. | People can see that it works with their own phone before they buy or print a chain. A sample photo would show only the measuring, not the pairing or the scan. |
 
 ### The words on the site (D41)
 

@@ -91,6 +91,8 @@ interface PageState {
   draft: Draft | null;
   /** Whether the draft, rather than a curve, is on show. */
   showingDraft: boolean;
+  /** The chain on the screen is on show in the tool's place, to try the site without a chain (try.ts). */
+  trying: boolean;
   /** The curve whose name is being edited in its heading, if any. */
   renaming: string | null;
   /** The add-in, once adsk has appeared (Fusion mode). */
@@ -114,6 +116,7 @@ export const page: PageState = {
   flash: null,
   draft: null,
   showingDraft: false,
+  trying: false,
   renaming: null,
   bridge: null,
   fusionStatus: null,
@@ -146,9 +149,10 @@ export function ids(): string[] {
   return page.inbox.curves.map((c) => c.id);
 }
 
-/** The curve on show, as shown (its side swapped here, if it was); null when there is none, or the draft is on show. */
+/** The curve on show, as shown (its side swapped here, if it was); null when there is none, or something else is on
+ * show: the draft, or the chain on the screen. */
 export function current(): Curve | null {
-  if (page.showingDraft) return null;
+  if (page.showingDraft || page.trying) return null;
   const c = page.inbox.curves.find((x) => x.id === selection.id);
   return c ? shown(c) : null;
 }

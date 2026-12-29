@@ -30,9 +30,11 @@ function input(): SetupInput {
 export function renderSetup(): void {
   if (FUSION) return;
   const i = input(), all = cells(i);
-  const hello = showsHello({ paired: i.phone !== null, curves: page.inbox.curves.length, draft: page.draft !== null });
+  const hello = !page.trying && showsHello({ paired: i.phone !== null, curves: page.inbox.curves.length, draft: page.draft !== null });
   document.body.classList.toggle("first-visit", hello);
-  render(hello ? openingView() : nothing, $("hello"));
+  document.body.classList.toggle("trying", page.trying);
+  render(hello ? html`${openingView()}<p class="try-it"><a class="btn" href="#try">Try it without a chain</a><span>Scan a chain on this screen with your phone.</span></p>` : nothing,
+    $("hello"));
   runOpening(hello ? $("hello") : null);
   render(html`${all.map(cellView)}<button type="button" class="updown" data-act="updown" @click=${() => go(atSettings() ? 0 : settingsTop())}></button>`, $("strip"));
   flashChanged(all);
@@ -134,7 +136,7 @@ const rows = (all: readonly (readonly [string, string])[]) =>
   html`<table class="rows"><tbody>${all.map(([k, v]) => html`<tr data-row=${k}><th scope="row">${k}</th><td>${v}</td></tr>`)}</tbody></table>`;
 
 /** The pairing code, and its link for a phone that can't scan it: copied, or shown to copy by hand where copying fails. */
-function pairCode(): TemplateResult {
+export function pairCode(): TemplateResult {
   const url = pairUrl();
   return html`<div class="qr-row">${unsafeSVG(qrSvg(url, "QR code: the phone page, paired with this computer"))}
     <div><p>Scan this code with your phone's camera app, or with the <b>Scan</b> button on the phone page.</p>

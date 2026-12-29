@@ -7,6 +7,7 @@
 @import "../styles/base.css";
 @import "../opening/opening.css";
 @import "./setup.css";
+@import "./try.css";
 /* The shared tokens (tokens.css), and this page's own: the drawing's graticule and ink. */
 :root { --grat: #e2e2dd; --grat-2: #f0f0ec; --plot-ink: #3b3b3b; }
 @media (prefers-color-scheme: dark) {

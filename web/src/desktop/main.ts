@@ -27,6 +27,7 @@ import {
   selection, store, toast,
 } from "./state";
 import { renderSetup, scrollToTool, wireSetup } from "./setup-view";
+import { close as closeTry, wireTry } from "./try";
 import { renderChainMark, renderPairing, renderStatus, renderTestCard } from "./side-view";
 import { droppedText } from "./wording";
 
@@ -66,6 +67,7 @@ $("relay-name").textContent = relayUrl ? `relay ${new URL(relayUrl).host}` : "no
 
 wireFusion();
 await connect();
+wireTry();
 selection.keepIn(ids());
 draw();
 wireSetup();
@@ -94,6 +96,7 @@ async function measureHere(files: File[]): Promise<void> {
   if (files.length > 1) toast(`Only one photo can be measured at a time. Measuring ${file.name}.`);
   else if (page.draft) toast(`${page.draft.name} wasn't added. Measuring ${file.name} instead.`);
   page.draft?.close();
+  closeTry();
   page.draft = mod.openDraft(file, draftHost);
   page.showingDraft = true;
   refresh();

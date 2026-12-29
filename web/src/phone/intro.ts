@@ -69,6 +69,7 @@ function update(): void {
   box.hidden = !show;
   render(show ? html`${openingView()}
     <div class="ways"><a class="btn" href="../print/">Print a chain</a><a class="btn" href="../buy/">Buy a chain</a></div>
+    <p class="try-it">To try splinelink without a chain, open splinelink.com on a computer.</p>
     <button type="button" class="ck scan" id="intro-on" @click=${goOn}><b>Continue</b></button>` : nothing, box);
   runOpening(show ? box : null);
 }

@@ -91,6 +91,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .intro .hero p { font-size: 16px; line-height: 1.45; margin: 0 0 10px; }
 .intro .hero .lede { font-size: 17.5px; }
 .intro .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 8px; }
+.intro .try-it { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .intro .ways .btn { min-height: 48px; display: grid; place-items: center; text-decoration: none; }
 .intro .ck { width: 100%; min-height: 60px; padding: 0 14px 4px; display: grid; place-content: center; }
 html.intro-on .wrap > :not(.top, .intro, .settings, .engine-fail), html.intro-on .top .pins,

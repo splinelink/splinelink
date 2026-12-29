@@ -3,7 +3,8 @@
 // beside it (in Fusion, Insert): Copy points, the hints and exports of the CAD programs picked in the CAD column
 // (cad.ts shownExports), and More exports, with every one; else the photo being measured here (here.ts's draft),
 // the coach, or in Fusion the welcome with the pairing code, or waiting for a curve. With no phone, curve or photo
-// on the website the opening words take its place (setup-view.ts).
+// on the website the opening words take its place (setup-view.ts). With #try in the address it is the chain on the
+// screen, to try the site without one (try-view.ts).
 
 import { pointsTsv, type Curve } from "../relay/messages";
 import { unpack } from "../relay/files";
@@ -30,6 +31,7 @@ import {
   otherSide, page, pairUrl, paired, phoneChain, refresh, shapedOf, store, title,
 } from "./state";
 import { STAR_SVG, SWAP_SVG } from "./svg";
+import { tryView } from "./try-view";
 import { clockTime, exactTime } from "./when";
 import { FOCAL_SOURCE, FOCAL_SOURCE_HERE, plural, readRemark } from "./wording";
 
@@ -42,6 +44,12 @@ let draftOnShow: HTMLElement | null = null;
 export function renderMain(): void {
   const main = $("main");
   const draft = page.showingDraft ? page.draft : null;
+  if (page.trying && !draft) {
+    main.classList.remove("empty");
+    dropDownloads();
+    render(tryView(), main);
+    return;
+  }
   const c = draft ? null : current();
   main.classList.toggle("empty", !draft && !c);
   render(draft ? draft.root : c ? curveView(c) : FUSION ? (paired() ? waitingView() : welcomeView()) : paired() ? coachView() : nothing, main);
@@ -421,7 +429,8 @@ function coachView(): TemplateResult {
     <div><h2 id="welcome-title">Your first curve</h2>
       <ol class="steps">${steps.map((st) => html`<li class=${st.state} data-step=${st.key} aria-current=${st.state === "now" ? "step" : nothing}>
         <span class="mk" aria-hidden="true">${st.state === "done" ? "✓" : ""}</span><span class="lg">${st.label}</span><span class="tx">${st.text}</span></li>`)}</ol>
-      <p class="then">If you measure a curve while this page is closed, the curve arrives the next time you open the page.</p></div>
+      <p class="then">If you measure a curve while this page is closed, the curve arrives the next time you open the page.</p>
+      <p class="then">If you don't have a chain yet, <a href="#try">scan a chain on this screen</a> to try splinelink.</p></div>
   </section>`;
 }
 

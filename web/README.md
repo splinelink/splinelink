@@ -91,6 +91,7 @@ Its state is in one module; after every change `refresh()` draws the views again
 | `curve-edits.ts`, `undo.ts`, `swap.ts`, `corners.ts` | Changes to a curve: Undo and Reset, Swap side, sharp corners (D27). `wrap-sim.ts` simulates the chain on corners, for tests only |
 | `clipboard.ts`, `copy-as.ts`, `names.ts` | Copy points, Copy as SVG and OpenSCAD, the downloads' names |
 | `cad.ts`, `cad-pick.ts`, `help.ts` | The CAD programs and the exports each shows; picking them; each one's install and import steps |
+| `try.ts`, `try-view.ts`, `pose.ts` | Trying the site without a chain (D48): its state, the chain on the screen and the steps, posing and matching ([docs/screen-chain.md](../docs/screen-chain.md)) |
 | `setup.ts`, `setup-view.ts`, `fold.ts`, `coach.ts` | The strip and the settings under the tool (D38); folding headings; the steps from pairing to the first curve |
 | `here.ts`, `measure-settings.ts` | Measuring a photo on the computer (D9), loaded only then; its settings |
 | `fusion.ts`, `fusion-ui.ts` | The `?fusion` mode: the bridge to the add-in and its contract; its controls |
@@ -203,6 +204,7 @@ In Chromium, against native Python where something is measured (`native.py`).
 | Tests | Cover |
 |---|---|
 | `core`, `decode` | The engine's worker; decoding against Pillow |
+| `try` | Trying the site without a chain: the real phone page measures the chain on the desktop page |
 | `desktop`, `desktop-setup`, `desktop-paired`, `test-card`, `fusion` | The desktop page: measuring a photo, first visit and settings, paired with a test phone, the debug card, the `?fusion` mode |
 | `phone`, `phone-intro` | The phone page and its opening (`skip-intro.ts` takes the other tests past it) |
 | `camera`, `camera-snap`, `camera-qr` | The camera view, with Chromium's fake camera |
