@@ -37,7 +37,7 @@ welcome.
 | State | When | The tool's place |
 |---|---|---|
 | **Opening** | no phone, no curve, no photo | the opening words and the demo |
-| **Try it without a chain** | the address ends in `#try` | a chain on the screen to scan with the phone, and its three steps ([screen-chain.md](../docs/screen-chain.md)) |
+| **Try it with a virtual chain** | the address ends in `#try` | a chain on the screen to scan with the phone, and its three steps ([screen-chain.md](../docs/screen-chain.md)) |
 | **Coach** | paired, no curve yet | the phone's next step, live |
 | **Tool** | at least one curve | the curve |
 

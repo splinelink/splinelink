@@ -9,7 +9,7 @@ What should be done. What might be done later is in [future-work.md](future-work
 | | What | Needs | Where |
 |---|---|---|---|
 | 1 | **Android.** The first readings were poor: 1–2 frames a second on one phone, and no lock on a Galaxy until its lens was set. Changed since (2026-12-26), not tried on a phone | an Android phone | *Android, in one sitting* |
-| 2 | **What the pages need for launch:** Stripe, the 3MF, print settings, photographs; and trying the site without a chain on real screens | the owner | *Before launch* |
+| 2 | **What the pages need for launch:** Stripe, the 3MF, print settings, photographs | the owner | *Before launch* |
 | 3 | **What is new on the phone page since 2026-12-02,** mostly not tried on a phone | an iPhone | *iPhone: what is new* |
 | 4 | **The add-ins:** Onshape's feature has never been run, and nothing has been tried in Fusion on a Mac | Onshape, a Mac | *Workflow and CAD* |
 | 5 | **The rest of the move to splinelink.com:** add-ins | the owner | *The move to splinelink.com* |
@@ -110,9 +110,9 @@ Built 2026-11-28 and 2026-12-11, simulated only ([experiments/colour_channel/REA
 
 From the owner, unless it says otherwise. The pages are written as they will be at launch (web-build.md, D42); what they lack has a placeholder in the code (search for `PLACEHOLDER`), and nothing is made up to fill it. Also before launch, listed elsewhere: *Android, in one sitting*, and Onshape's feature (*The other programs*), whose instructions the desktop page shows when it is picked.
 
-**Trying it without a chain**
+**The virtual chain**
 
-- [ ] **On real screens** (built 2026-12-29, D48; [screen-chain.md](screen-chain.md)). In a private window on the computer, open the site and click **Try it without a chain**. Pair, scan, pose the chain by dragging it, scan again, then **Close**: are the test curves gone from both, and is the phone back at its setup card? Then once with **Keep the curve**. On a monitor and on a laptop, once with a lamp or a window reflected in the screen, and on an Android phone. The owner has scanned a picture of the chain off a screen ("scanned great", 2026-12-28), not yet the page itself.
+- [ ] **On an Android phone** (D48; [screen-chain.md](screen-chain.md)): open the site on the computer, **Try it with a virtual chain**, pair and scan. The owner's own test passed (2026-12-30): pairing, scanning, posing again, Close and Keep the curve.
 
 **Photographs**
 

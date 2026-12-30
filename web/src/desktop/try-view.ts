@@ -85,7 +85,7 @@ function chainView(done: ReturnType<typeof result>): TemplateResult {
   const line = (ps: readonly Point[]) => ps.map((p, i) => `${i ? "L" : "M"}${num(p[0])} ${num(p[1])}`).join("");
   const points = done?.curve.points_mm.map(done.on);
   // The drawing in mm, as the chain's is; the pins and the curve on it in pitches.
-  return html`<div class="try-pic"><svg class=${held ? "held" : nothing} viewBox="0 0 ${num(box.width)} ${num(box.height)}" role="group"
+  return html`<div class="try-pic"><p>Drag any pin to pose the chain.</p><svg class=${held ? "held" : nothing} viewBox="0 0 ${num(box.width)} ${num(box.height)}" role="group"
       aria-label="A chain that can be posed. Drag a pin, or move it with the arrow keys."
       @pointerdown=${(ev: PointerEvent) => take(ev, n)} @pointermove=${(ev: PointerEvent) => pull(ev, n)} @lostpointercapture=${release}
       @keydown=${(ev: KeyboardEvent) => onKey(ev, n)}>
@@ -95,7 +95,7 @@ function chainView(done: ReturnType<typeof result>): TemplateResult {
     ${pins.map((p, i) => svg`<circle class="pin" data-pin=${i} cx=${num(p[0])} cy=${num(p[1])} r=".5" role="button" tabindex=${i === tabPin ? 0 : -1}
       aria-label=${`Pin ${i + 1} of ${n}`} @focus=${() => void (tabPin = i)}/>`)}
   </svg></div>
-  <div class="try-poses"><span>Drag any pin to pose the chain.</span><span class="spacer"></span>${POSE_NAMES.map((name) =>
+  <div class="try-poses">${POSE_NAMES.map((name) =>
     html`<button type="button" class="btn small" data-pose=${name} @click=${() => set(name, n)}>${name}</button>`)}</div>`;
 }
 
@@ -109,7 +109,7 @@ export function tryView(): TemplateResult {
   const name = page.phoneHere?.device || lastPhone()?.device || "your phone";
   return html`<section class="try" aria-label="The chain on the screen">${chainView(done)}</section>
   <aside class="read try-side" aria-labelledby="try-title">
-    <div class="try-head"><h2 id="try-title">Try it without a chain</h2><button type="button" class="btn small" data-act="try-close" @click=${close}>Close</button></div>
+    <div class="try-head"><h2 id="try-title">Try it with a virtual chain</h2><button type="button" class="btn small" data-act="try-close" @click=${close}>Close</button></div>
     <div class="scroll">
     <p>Scan the chain on this screen to see how splinelink works with your phone.</p>
     <ol class="steps">

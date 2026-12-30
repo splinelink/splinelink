@@ -430,7 +430,7 @@ function coachView(): TemplateResult {
       <ol class="steps">${steps.map((st) => html`<li class=${st.state} data-step=${st.key} aria-current=${st.state === "now" ? "step" : nothing}>
         <span class="mk" aria-hidden="true">${st.state === "done" ? "✓" : ""}</span><span class="lg">${st.label}</span><span class="tx">${st.text}</span></li>`)}</ol>
       <p class="then">If you measure a curve while this page is closed, the curve arrives the next time you open the page.</p>
-      <p class="then">If you don't have a chain yet, <a href="#try">scan a chain on this screen</a> to try splinelink.</p></div>
+      <p class="then">If you don't have a chain yet, <a href="#try">try it with a virtual chain</a>.</p></div>
   </section>`;
 }
 

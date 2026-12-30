@@ -33,7 +33,7 @@ export function renderSetup(): void {
   const hello = !page.trying && showsHello({ paired: i.phone !== null, curves: page.inbox.curves.length, draft: page.draft !== null });
   document.body.classList.toggle("first-visit", hello);
   document.body.classList.toggle("trying", page.trying);
-  render(hello ? html`${openingView()}<p class="try-it"><a class="btn" href="#try">Try it without a chain</a><span>Scan a chain on this screen with your phone.</span></p>` : nothing,
+  render(hello ? html`${openingView()}<p class="try-it"><a class="btn" href="#try">Try it with a virtual chain</a><span>Scan a chain on this screen with your phone.</span></p>` : nothing,
     $("hello"));
   runOpening(hello ? $("hello") : null);
   render(html`${all.map(cellView)}<button type="button" class="updown" data-act="updown" @click=${() => go(atSettings() ? 0 : settingsTop())}></button>`, $("strip"));

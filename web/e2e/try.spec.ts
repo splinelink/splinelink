@@ -68,7 +68,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       const desktop = await deskCtx.newPage();
       desktop.on("pageerror", (e) => errors.push(e.message));
       await desktop.goto(`./?relay=${encodeURIComponent(relay.url)}`);
-      await desktop.getByRole("link", { name: "Try it without a chain" }).click();
+      await desktop.getByRole("link", { name: "Try it with a virtual chain" }).click();
       await expect(desktop.locator(".try-side svg.qr")).toBeInViewport({ ratio: 1 });
       await expect(desktop.locator(".try-pic .pin")).toHaveCount(13);
       await expect(step(desktop, "phone")).toHaveClass("now");
@@ -92,7 +92,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       // Posed again, the curve goes; the new pose is scanned, and moved before its curve arrives.
       const was = await pins(desktop);
       await dragPin(desktop, 12, -160, -130);
-      await dragPin(desktop, 0, 90, 60);
+      await dragPin(desktop, 0, 0, -290);                                      // over the words in the corner
       const posed = await pins(desktop);
       expect(posed).not.toEqual(was);
       await expect(desktop.locator(".try-pic .found")).toHaveCount(0);

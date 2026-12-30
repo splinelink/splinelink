@@ -12,13 +12,13 @@ The website, https://splinelink.com: what it is for, how it is put together, the
 
 ## Status
 
-As of 2026-12-29. The site is live, last deployed as build `3-0cc1b33`, a commit of the public repository.
+As of 2026-12-29. The site is live, last deployed as build `4-9739683`, a commit of the public repository.
 
 | Part | Where it stands |
 |---|---|
 | Measuring | The TypeScript engine, checked against Python with golden files. Characterized with the snap-fit chain on an iPhone ([real-world-tests.md](real-world-tests.md), phase 3). In simulation, detection recovers the whole chain in 135 of 161 deliberately difficult photos ([cv-robustness.md](cv-robustness.md)). The choice of the camera's tilt by the rims' outlines did better than the fit before it on the owner's test photos (2026-12-27) |
 | Phone page | Used on an iPhone in Safari. On Android the first readings were poor, and the changes made since have not been tried on a phone |
-| Desktop page | The tool, with setup and settings under it. **Try it without a chain** (D48) is built, not deployed (2026-12-29), and not tried on a real screen. Checked in Chromium, not in Safari or Firefox since it became one page |
+| Desktop page | The tool, with setup and settings under it. **Try it with a virtual chain** (D48) is live since 2026-12-29 and works with the owner's phone. Checked in Chromium, not in Safari or Firefox since it became one page |
 | Pairing and relay | Works from the iPhone to the desktop page and to Fusion on Windows |
 | CAD add-ins | Fusion's is confirmed on Windows and untried on a Mac. FreeCAD's and Blender's are tested on Linux only, and Onshape's feature has never been run |
 | `/print/`, `/buy/`, `/about/`, `/privacy/`, `/support/` | Live with their launch text, with link previews, the specifications on `/buy/`, chains printed at another scale (the iPhone app takes them too: the owner, 2026-12-29), and a calibration wizard that can be looked through before measuring (published 2026-12-28). The life in the specifications is an estimate, and the weight has not been measured. Buying is off until the Stripe payment link exists. The ready-to-print 3MF, some print settings and photographs are missing |

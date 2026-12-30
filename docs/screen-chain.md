@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-Built 2026-12-29, not deployed (the owner's idea; D48 in [web-build.md](web-build.md)). The computer's page shows a chain that can be posed with the mouse. The phone pairs, scans that chain off the screen, and the curve comes back beside the pose it was scanned from. A visitor sees the whole loop work before buying or printing anything, and so can someone reviewing the add-in or the iPhone app for a store.
+Built and deployed 2026-12-29 (the owner's idea; D48 in [web-build.md](web-build.md)). The computer's page shows a chain that can be posed with the mouse. The phone pairs, scans that chain off the screen, and the curve comes back beside the pose it was scanned from. A visitor sees the whole loop work before buying or printing anything, and so can someone reviewing the add-in or the iPhone app for a store.
 
 ## Does it work?
 
@@ -20,14 +20,15 @@ Not simulated, so to be seen on more screens: a lamp or window reflected in the 
 
 ```
 ┌───────────────────────────────────────────────┬──────────────────────────────┐
-│                                               │  Try it without a chain  [×] │
+│  Drag any pin to pose the chain.              │  Try it with a virtual   [×] │
+│                                               │  chain                       │
 │        o──o──o                                │                              │
 │                 \                             │  1 Pair your phone    [QR]   │
 │                  o                            │  2 Scan the chain on this    │
 │                   \                           │    screen                    │
 │                    o──o──o──o──o              │  3 See the curve             │
 │                                               │                              │
-│  Drag any pin.      [S-curve] [Arc] [Hook]    │                              │
+│                     [S-curve] [Arc] [Hook]    │                              │
 └───────────────────────────────────────────────┴──────────────────────────────┘
 ```
 
