@@ -10,7 +10,7 @@ import { nearestPins, PINS, readPins } from "../print/length";
 import { reducedMotion } from "../ui/dom";
 import { html, live, nothing, render, unsafeSVG, type TemplateResult } from "../ui/html";
 import { jawsSvg } from "./jaws";
-import { STEPS, back, countRims, goTo, halfSoFar, next, pitchSoFar, rimsOf, scaleSoFar, skip, startWizard, typeIn, type WizardState } from "./wizard";
+import { STEPS, back, countRims, goTo, next, pinSoFar, pitchSoFar, rimsOf, scaleSoFar, skip, startWizard, typeIn, type WizardState } from "./wizard";
 
 /** The pins in the chain, which the page keeps: /print/'s own picker, or what the phone starts from. */
 export interface PinCount {
@@ -122,8 +122,8 @@ export function runWizard(page: WizardPage): () => void {
           ${s.field === "outside" ? html`<div class="rims" role="group" aria-label="Rims between the jaws"><span>Rims between the jaws</span><b
             data-count>${rimsOf(w)}</b>${rims(1, "One rim more", "+")}${rims(-1, "One rim fewer", "−")}</div>` : nothing}
         </div>
-        <div class="read">${s.field === "widths" ? html`<span class="lg">Half width</span><b>${mm(halfSoFar(w, design))} mm</b><span
-          class="small">${widths.length ? "Half the average width." : "The design's half width, until you enter a measurement."}</span>` : pitchRead(pitchSoFar(w, design), scaleSoFar(w, design), design)}</div>
+        <div class="read">${s.field === "widths" ? html`<span class="lg">Average pin diameter</span><b>${mm(pinSoFar(w, design))} mm</b><span
+          class="small">${widths.length ? nothing : "The design's pin diameter, until you enter a measurement."}</span>` : pitchRead(pitchSoFar(w, design), scaleSoFar(w, design), design)}</div>
       </div>
       <div class="nav">
         ${w.step > 0 ? backKey() : nothing}
@@ -145,7 +145,7 @@ export const resultPitch = (r: Calibrated): TemplateResult =>
 export function resultNumbers(r: Calibrated, design: Design): TemplateResult {
   const off = (r.pitch_mm / design.pitch_mm - 1) * 100;
   return html`<table class="kv"><tbody>
-      <tr><th scope="row">Half width</th><td>${r.half_width_mm !== undefined ? `${mm(r.half_width_mm)} mm` : html`${mm(design.half_width_mm * r.scale)} mm<small>from the design</small>`}</td></tr>
+      <tr><th scope="row">Pin diameter</th><td>${r.half_width_mm !== undefined ? `${mm(2 * r.half_width_mm)} mm` : html`${mm(2 * design.half_width_mm * r.scale)} mm<small>from the design</small>`}</td></tr>
       ${r.scale === 1 ? html`<tr><th scope="row">Difference from the design pitch</th><td>${off < 0 ? "−" : off > 0 ? "+" : ""}${Math.abs(off).toFixed(1)}%</td></tr>`
         : html`<tr><th scope="row">Size</th><td>${Math.round(r.scale * 100)}%<small>of the model's size</small></td></tr>`}
     </tbody></table>

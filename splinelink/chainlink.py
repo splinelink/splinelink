@@ -9,7 +9,8 @@ test vectors (web/src/pipeline/chainlink-vectors.json). A change here is made
 there too, with the same messages.
 
 A link names its preset (`base`) and carries what differs from chain to chain
-within a run: the pitch, and optionally the half width, the fiducials' shade,
+within a run: the pitch, and optionally the half width (half the pin
+diameter, which is what people read and type), the fiducials' shade,
 the colour channel and the pin count. Everything else comes from the preset.
 """
 from __future__ import annotations
@@ -140,8 +141,8 @@ def _check_half_width(half: float, pitch: float, base: str, nominal: ChainSpec) 
     if not abs(half - design) <= HALF_WIDTH_BAND * design + 1e-9:
         at = "" if scale == 1.0 else " at this pitch"
         raise ChainLinkError(
-            "half_width", f"The half width, {fmt_mm(half)} mm, is more than {round(HALF_WIDTH_BAND * 100)}% from the {base} chain's "
-            f"{fmt_mm(design)} mm{at}: it must be between {fmt_mm(lo)} and {fmt_mm(hi)} mm. Check the number, or measure the chain again.")
+            "half_width", f"The pin diameter, {fmt_mm(2 * half)} mm, is more than {round(HALF_WIDTH_BAND * 100)}% from the {base} chain's "
+            f"{fmt_mm(2 * design)} mm{at}: it must be between {fmt_mm(2 * lo)} and {fmt_mm(2 * hi)} mm. Check the number, or measure the chain again.")
 
 
 def check_link(link: ChainLink, presets: Mapping[str, ChainSpec]) -> ChainLink:
@@ -165,7 +166,7 @@ def check_link(link: ChainLink, presets: Mapping[str, ChainSpec]) -> ChainLink:
 def link_value(link: ChainLink, presets: Mapping[str, ChainSpec]) -> str:
     """The `cal` parameter's value: "1;base=snap;p=12.987;h=4.39;k=7".
     Numbers are rounded to 3 decimals (half up) first, then checked."""
-    for what, x in (("pitch", link.pitch_mm), ("half width", link.half_width_mm)):
+    for what, x in (("pitch", link.pitch_mm), ("pin diameter", link.half_width_mm)):
         if x is not None and not math.isfinite(x):
             raise ChainLinkError("number", f"The {what} must be a number of millimetres, such as 12.987.")
     link = replace(link, pitch_mm=_thousandths(link.pitch_mm) / 1000)
@@ -268,7 +269,7 @@ def parse_link(text: str, presets: Mapping[str, ChainSpec]) -> ChainLink:
     link = ChainLink(
         base=given["base"],
         pitch_mm=_number("p", "pitch", given["p"]),
-        half_width_mm=_number("h", "half width", given["h"]) if "h" in given else None,
+        half_width_mm=_number("h", "pin radius", given["h"]) if "h" in given else None,
         fiducial_shade=given.get("shade"),
         gray_channel=given.get("ch"),
         n_pins=int(n) if n is not None else None,
@@ -322,7 +323,7 @@ def card_svg(link: ChainLink, url: str, presets: Mapping[str, ChainSpec]) -> str
     lines = [("splinelink", 4.2, True), (f"{link.base} chain", 3.4, True), ("", 2.0, False),
              (f"pitch {fmt_mm(link.pitch_mm)} mm", 3.4, False)]
     if link.half_width_mm is not None:
-        lines.append((f"half width {fmt_mm(link.half_width_mm)} mm", 3.4, False))
+        lines.append((f"pin diameter {fmt_mm(2 * link.half_width_mm)} mm", 3.4, False))
     if link.fiducial_shade is not None:
         lines.append((f"{link.fiducial_shade} fiducials", 3.4, False))
     if link.gray_channel is not None:

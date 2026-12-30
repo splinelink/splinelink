@@ -1,7 +1,7 @@
 // A chain card on the screen, for testing cards without a printer (debug mode
 // only: the desktop page with ?debug). The phone scans it off the monitor as
 // it would a printed card. The numbers start at the owner's chain (pitch 12.94,
-// half width 4.44: docs/snap-chain.md) and can be changed; the link is checked
+// pin diameter 8.88: docs/snap-chain.md) and can be changed; the link is checked
 // as a card's is. Under it, the phone page's debug link as a second code: the
 // Home Screen app opens at the phone page with nothing in its address, and its
 // Scan key reads this code to turn debug mode on (camera/qr.ts debugMeaning).
@@ -11,17 +11,17 @@ import { qrSvg } from "./qr";
 import { typedErrorText } from "../phone/card-error";
 import { html, type TemplateResult, unsafeSVG } from "../ui/html";
 
-export const TEST_CARD = { base: "snap", pitch: "12.94", halfWidth: "4.44" };
+export const TEST_CARD = { base: "snap", pitch: "12.94", pinDiameter: "8.88" };
 
 /** The card's link for typed numbers, or the reason it cannot be made. An empty
- * half width is left out of the link (the preset's is used). */
-export function testCardLink(base: string, pitch: string, halfWidth: string, presets: PresetNumbers):
+ * pin diameter is left out of the link (the preset's is used). */
+export function testCardLink(base: string, pitch: string, pinDiameter: string, presets: PresetNumbers):
     { url: string } | { error: string } {
   const p = Number(pitch.trim().replace(",", "."));
-  const h = halfWidth.trim() === "" ? undefined : Number(halfWidth.trim().replace(",", "."));
-  if (!Number.isFinite(p) || (h !== undefined && !Number.isFinite(h))) return { error: "Enter the pitch in millimeters, and the half width if you have it." };
+  const d = pinDiameter.trim() === "" ? undefined : Number(pinDiameter.trim().replace(",", "."));
+  if (!Number.isFinite(p) || (d !== undefined && !Number.isFinite(d))) return { error: "Enter the pitch in millimeters, and the pin diameter if you have it." };
   try {
-    return { url: linkUrl({ base, pitch_mm: p, ...(h === undefined ? {} : { half_width_mm: h }) }, presets) };
+    return { url: linkUrl({ base, pitch_mm: p, ...(d === undefined ? {} : { half_width_mm: d / 2 }) }, presets) };
   } catch (e) {
     if (e instanceof ChainLinkError) return { error: typedErrorText(e) };
     throw e;
@@ -29,8 +29,8 @@ export function testCardLink(base: string, pitch: string, halfWidth: string, pre
 }
 
 /** The QR code and its link, or why there is none: drawn again as the numbers are typed. */
-export function testCardCode(pitch: string, halfWidth: string, presets: PresetNumbers): TemplateResult {
-  const r = testCardLink(TEST_CARD.base, pitch, halfWidth, presets);
+export function testCardCode(pitch: string, pinDiameter: string, presets: PresetNumbers): TemplateResult {
+  const r = testCardLink(TEST_CARD.base, pitch, pinDiameter, presets);
   return "url" in r
     ? html`${unsafeSVG(qrSvg(r.url, `QR code: a chain card, snap-fit chain, pitch ${pitch} mm`))}<div class="url" data-card-link>${r.url}</div>`
     : html`<p class="card-error" role="alert">${r.error}</p>`;
@@ -44,20 +44,20 @@ export function phoneDebugUrl(siteRoot: string): string {
 /** The panel: the two numbers, the QR code and its link; then the phone page's debug code (phoneDebugUrl).
  * `typed` is called with both numbers as either is typed: draw the panel again with them (the fields keep
  * what is typed, and their focus). */
-export function testCardView(pitch: string, halfWidth: string, presets: PresetNumbers, debugUrl: string,
-    typed: (pitch: string, halfWidth: string) => void): TemplateResult {
+export function testCardView(pitch: string, pinDiameter: string, presets: PresetNumbers, debugUrl: string,
+    typed: (pitch: string, pinDiameter: string) => void): TemplateResult {
   const input = (ev: Event) => {
     const box = (ev.target as HTMLElement).closest(".card-nums")!;
-    typed(box.querySelector<HTMLInputElement>("#card-pitch")!.value, box.querySelector<HTMLInputElement>("#card-hw")!.value);
+    typed(box.querySelector<HTMLInputElement>("#card-pitch")!.value, box.querySelector<HTMLInputElement>("#card-pin")!.value);
   };
   return html`<details class="pair" open>
     <summary>Test chain card · debug</summary>
     <div class="body">
       <div class="row card-nums">
         <label>Pitch, mm <input id="card-pitch" class="mono" inputmode="decimal" size="6" value=${pitch} @input=${input}></label>
-        <label>Half width <input id="card-hw" class="mono" inputmode="decimal" size="6" value=${halfWidth} @input=${input}></label>
+        <label>Pin diameter, mm <input id="card-pin" class="mono" inputmode="decimal" size="6" value=${pinDiameter} @input=${input}></label>
       </div>
-      <div data-card-code>${testCardCode(pitch, halfWidth, presets)}</div>
+      <div data-card-code>${testCardCode(pitch, pinDiameter, presets)}</div>
       <p>Scan this code from the screen, as you would a printed card, with the phone's camera app or the Scan button on the phone page.</p>
       <div data-debug-code>
         <h3>Phone debug mode</h3>

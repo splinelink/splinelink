@@ -1,4 +1,4 @@
-// The calibration calculator: a chain's pitch and half width from calipers, and
+// The calibration calculator: a chain's pitch and pin diameter from calipers, and
 // the chain-card link they make (docs/chain-link.md). The method is the one in
 // docs/snap-chain.md (The owner's print, measured):
 //
@@ -12,7 +12,7 @@
 //   - A chain printed at another scale has rims of that scale too, so for one
 //     more than 2% off the design, the outside span alone gives pitch =
 //     design pitch x outside / (design pitch x (N - 1) + design rim).
-//   - Half width: the chain measured across at several joints, mean halved.
+//   - Pin diameter: the chain measured across at several pins, the mean. The link carries half of it (half_width_mm).
 //
 // Pure functions, for /print/ (src/print/main.ts) and later the phone page.
 // Errors for people are returned, not thrown: the form shows them beside the
@@ -36,7 +36,7 @@ export interface CalipersText {
   rims: string;
   outside: string;
   inside: string;
-  /** Widths across the chain at several joints, separated by spaces, new lines or ";". */
+  /** Widths across the chain at several pins (the pin diameter), separated by spaces, new lines or ";". */
   widths: string;
 }
 
@@ -55,7 +55,7 @@ export interface Calibrated {
   scale: number;
   /** What the person should know of a chain at another scale; in `notes` too. */
   scaleNote?: string;
-  /** Rounded to 0.01 mm; absent when no widths were given (the preset's is used). */
+  /** Half the pin diameter, which is rounded to 0.01 mm; absent when no widths were given (the preset's is used). */
   half_width_mm?: number;
   widths?: { n: number; mean_mm: number; spread_mm: number };
   /** Things worth a second look, in words; none stops the card. */
@@ -184,20 +184,20 @@ export function calibrate(typed: CalipersText, design: Design): Calibrated | Ref
   if (rim !== undefined) result.rim_mm = rim;
 
   const widths = readWidths(typed.widths);
-  if (widths.bad !== undefined) return refuse("widths", `"${widths.bad}" isn't a number of millimeters. Enter each width, such as 8.89, on its own line.`);
+  if (widths.bad !== undefined) return refuse("widths", `"${widths.bad}" isn't a number of millimeters. Enter each pin diameter, such as 8.89, on its own line.`);
   if (widths.values.length > 0) {
     const n = widths.values.length;
     const mean = widths.values.reduce((a, b) => a + b, 0) / n;
     const spread = Math.max(...widths.values) - Math.min(...widths.values);
-    const half = mean / 2, designHalf = design.half_width_mm * scale;
-    if (Math.abs(half - designHalf) > 0.1 * designHalf) {
-      return refuse("widths", `The widths average ${fmt(mean)} mm, which gives a half width of ${fmt(half)} mm. That is more than 10% off the design's `
-        + `${fmt(designHalf)} mm${scale === 1 ? "" : " at this size"}. Measure across the chain at its widest point with the large jaws.`);
+    const designPin = 2 * design.half_width_mm * scale;
+    if (Math.abs(mean - designPin) > 0.1 * designPin) {
+      return refuse("widths", `The average pin diameter is ${fmt(mean)} mm, which is more than 10% off the design's `
+        + `${fmt(designPin)} mm${scale === 1 ? "" : " at this size"}. Measure across the chain at its widest point with the large jaws.`);
     }
     if (n > 1 && spread > WIDTH_SPREAD_MM) {
-      notes.push(`The widths differ by ${fmt(spread)} mm. Measure each joint again at its widest point, or leave the widths out.`);
+      notes.push(`The pin diameters differ by ${fmt(spread)} mm. Measure each pin again at its widest point, or leave the pin diameters out.`);
     }
-    result.half_width_mm = hundredths(half);
+    result.half_width_mm = hundredths(mean) / 2;
     result.widths = { n, mean_mm: mean, spread_mm: spread };
   }
   return result;

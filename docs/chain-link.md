@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-A chain measured on its own gets a card whose QR code opens the phone page set up for that chain: its pitch and half width as measured with calipers, and its colours. The card holds a link; this page is its grammar. The decision behind it is D30 in [web-build.md](web-build.md).
+A chain measured on its own gets a card whose QR code opens the phone page set up for that chain: its pitch and pin diameter as measured with calipers, and its colours. The card holds a link; this page is its grammar. The decision behind it is D30 in [web-build.md](web-build.md).
 
 The link is built and read by `splinelink/chainlink.py` and its TypeScript port `web/src/pipeline/chainlink.ts`. Both are checked against one file of test vectors, `web/src/pipeline/chainlink-vectors.json` (good links, refused links with their messages, built links), so the two give the same answer and the same words. `splinelink chain-link` makes a chain's link and card.
 
@@ -28,7 +28,7 @@ check    = one of 0-9 a-z
 | `1` | the format version (first, no name) | `1` | required |
 | `base` | the chain's preset, `data/chain-<base>.yaml` (`oring` is `data/chain.yaml`) | a preset this site has | required |
 | `p` | pitch, mm | digits with up to 3 decimals; 25% to 400% of the preset's pitch | required |
-| `h` | half width (pin line to what touches the target), mm | digits with up to 3 decimals; within ±10% of the preset's at the chain's scale | the preset's at that scale |
+| `h` | half the pin diameter (the half width: pin line to what touches the target), mm. People read and type the whole diameter; the link keeps the half, because cards are permanent | digits with up to 3 decimals; within ±10% of the preset's at the chain's scale | the preset's at that scale |
 | `shade` | the fiducials' shade against the links | `light`, `dark` | the preset's |
 | `ch` | the colour channel detection reads (the spec's `gray_channel`, [experiments/colour_channel/](../experiments/colour_channel/README.md)) | `luma`, `r`, `g`, `b` | the preset's (`luma`) |
 | `n` | pins in the chain (the calibration wizard always gives it) | a whole number, 3 to 200, no leading zero | the preset's |
@@ -36,7 +36,7 @@ check    = one of 0-9 a-z
 
 Everything else about the chain (the fiducial's kind and size, the contact model, the bend limit) is the preset's design and comes from `base`. **A preset named on a printed card is never changed in place**: a revised design takes a new name, since cards are permanent and the site is not. The bend limit is the exception: it limits the reading software, not the chain, so it may be tuned in place.
 
-**A scaled chain** (2026-12-28). Up to 2% off the preset's pitch is the print's own error, and only the pitch differs. Past that the chain was printed at another scale: its half width (unless `h` gives it) and its rims are scaled with the pitch (`at_pitch` in `splinelink/chain.py`, `atPitch` in the port), and the pages say its size, for example "150% of the model's size". The rims matter because detection tells the chain by its pitch against their size. A chain k times as large, photographed from k times as far, makes the same photo, so scales can be simulated exactly: 9 photos (an S, a 30 mm pipe and a 40 mm cove, at tilts of 5°, 20° and 30°) all read whole at 25% to 400%, with the worst pin 0.0053 mm off times the scale, as at 100%. With the design's rims, 5 of the 9 failed at 150% and all of them at 200% and up and at 50% and under. This is the software alone: no scaled print has been tried, and whether the clip still snaps and grips is not known.
+**A scaled chain** (2026-12-28). Up to 2% off the preset's pitch is the print's own error, and only the pitch differs. Past that the chain was printed at another scale: its pin diameter (unless `h` gives it) and its rims are scaled with the pitch (`at_pitch` in `splinelink/chain.py`, `atPitch` in the port), and the pages say its size, for example "150% of the model's size". The rims matter because detection tells the chain by its pitch against their size. A chain k times as large, photographed from k times as far, makes the same photo, so scales can be simulated exactly: 9 photos (an S, a 30 mm pipe and a 40 mm cove, at tilts of 5°, 20° and 30°) all read whole at 25% to 400%, with the worst pin 0.0053 mm off times the scale, as at 100%. With the design's rims, 5 of the 9 failed at 150% and all of them at 200% and up and at 50% and under. This is the software alone: no scaled print has been tried, and whether the clip still snaps and grips is not known.
 
 Reading a link:
 
@@ -53,7 +53,7 @@ To make it: give each counted character its place in the alphabet (`0`–`9` are
 
 To check: append the check character and do the same with the doubling starting one place to the left (the check character itself is not doubled); the sum is a multiple of 36.
 
-What it catches (measured in `tests/test_chainlink.py` and `chainlink.test.ts`): every change of one counted character (665 of 665 on the example below) and every swap of two neighbouring counted characters except `0`↔`z` (1 pair of 630). It does not see a moved decimal point (`.` is not counted), but a moved point puts the pitch or the half width far outside its range, which is refused.
+What it catches (measured in `tests/test_chainlink.py` and `chainlink.test.ts`): every change of one counted character (665 of 665 on the example below) and every swap of two neighbouring counted characters except `0`↔`z` (1 pair of 630). It does not see a moved decimal point (`.` is not counted), but a moved point puts the pitch or the pin diameter far outside its range, which is refused.
 
 ### Worked example
 
@@ -83,21 +83,21 @@ The same algorithm over the alphabet `abcdef` gives `e` for `abcdef`, the exampl
 | Chain | `cal` value |
 |---|---|
 | snap-fit, pitch 13 mm | `1;base=snap;p=13;k=1` |
-| snap-fit, pitch 12.987, half width 4.39 | `1;base=snap;p=12.987;h=4.39;k=k` |
+| snap-fit, pitch 12.987, pin diameter 8.78 | `1;base=snap;p=12.987;h=4.39;k=k` |
 | snap-fit, pitch 12.98749 (rounded) | `1;base=snap;p=12.987;k=u` |
-| snap-fit, 13.2, 4.4, dark fiducials, blue channel, 40 pins | `1;base=snap;p=13.2;h=4.4;shade=dark;ch=b;n=40;k=g` |
-| O-ring chain, pitch 9.95, half width 4 | `1;base=oring;p=9.95;h=4;k=1` |
+| snap-fit, 13.2, 8.8, dark fiducials, blue channel, 40 pins | `1;base=snap;p=13.2;h=4.4;shade=dark;ch=b;n=40;k=g` |
+| O-ring chain, pitch 9.95, pin diameter 8 | `1;base=oring;p=9.95;h=4;k=1` |
 
 ## Making a card
 
 ```bash
-uv run splinelink chain-link --pitch 12.987 --half-width 4.39 --qr out/card.svg
+uv run splinelink chain-link --pitch 12.987 --pin-diameter 8.78 --qr out/card.svg
 # https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k
 ```
 
 `--shade dark`, `--channel b`, `--pins 20` and `--base` add the other fields; `--page` sets the phone page (the default is the live site's; until 2026-11-30 it carried `?debug`, and those cards still work). The card is 85.6 × 54 mm (a bank card): the QR code (error correction M, with its 4-module quiet zone), the numbers in words and the link in small type for a person to type. Print it at 100% scale.
 
-To measure with the numbers on a computer: `splinelink measure PHOTO --chain-link URL`, or `--pitch` and `--half-width` over the chain file's. `splinelink synth --pitch P` renders a chain off its nominal pitch, to test both.
+To measure with the numbers on a computer: `splinelink measure PHOTO --chain-link URL`, or `--pitch` and `--pin-diameter` over the chain file's. `splinelink synth --pitch P` renders a chain off its nominal pitch, to test both.
 
 ## On the pages
 

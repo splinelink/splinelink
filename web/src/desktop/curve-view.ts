@@ -1,6 +1,6 @@
 // The page's middle (#main): the curve on show, drawn in mm with its star, name, time, tag and Swap side in the
 // drawing's corners (as the phone's expanded view), Undo, Reset and Delete under it, and its readout and exports
-// beside it (in Fusion, Insert): Copy points, the hints and exports of the CAD programs picked in the CAD column
+// beside it (in Fusion, Insert): the hints and exports of the CAD programs picked in the CAD column
 // (cad.ts shownExports), and More exports, with every one; else the photo being measured here (here.ts's draft),
 // the coach, or in Fusion the welcome with the pairing code, or waiting for a curve. With no phone, curve or photo
 // on the website the opening words take its place (setup-view.ts). With #try in the address it is the chain on the
@@ -8,12 +8,13 @@
 
 import { pointsTsv, type Curve } from "../relay/messages";
 import { unpack } from "../relay/files";
+import { fmtMm } from "../pipeline/chainlink";
 import { dxfText } from "../pipeline/dxf";
 import { chainMarkSvg } from "../drawing/chain-art";
 import { loadSettings, presetKey } from "../phone/settings";
 import { $ } from "../ui/dom";
 import { html, nothing, ref, render, unsafeSVG, type TemplateResult } from "../ui/html";
-import { readPick, shownExports, type ExportKey } from "./cad";
+import { pointsLead, readPick, shownExports, type ExportKey } from "./cad";
 import { coachSteps } from "./coach";
 import { pieces } from "./corners";
 import { copyAs, copyPoints } from "./clipboard";
@@ -142,8 +143,7 @@ function curveView(c: Curve): TemplateResult {
     ["Focal length", html`${+d.focal_35mm.toFixed(1)}<small> mm</small>`, `35 mm equiv.${focalFrom ? ` · ${focalFrom}` : ""}`, d.focal_source === "estimated"],
     ["Chain", c.chain.name, "", false],
     ["Link length", html`${c.chain.pitch_mm}<small> mm</small>`, calibrated(c, "pitch_mm").replace(/^, /, ""), false],
-    ["Pin to edge", html`${c.chain.half_width_mm}<small> mm</small>`, calibrated(c, "half_width_mm").replace(/^, /, ""), false],
-    ["Photo", c.photo, "", false],
+    ["Pin diameter", html`${fmtMm(2 * c.chain.half_width_mm)}<small> mm</small>`, calibrated(c, "half_width_mm").replace(/^, /, ""), false],
     ["Measured", exactTime(t), mine ? "on this computer" : "", false],
     ...(DEBUG ? [["Id", c.id, "", false] as Row] : []),
   ];
@@ -210,24 +210,30 @@ const copyAsKey = (key: keyof typeof COPY_AS, short = false) => {
   return html`<button type="button" class="btn small" data-act=${key} title=${k.title} @click=${() => void copyAs(k.kind)}>${short ? k.short : k.label}</button>`;
 };
 
+const COPY_KEYS = IS_MAC ? "⌘ C" : "Ctrl C";
+
 /** Whether More exports is open: kept across redraws and curves, closed at first. */
 let moreOpen = false;
 
-/** Beside the curve, top to bottom: Into CAD at the first curve, Copy points, each picked program's hint, the other
- * exports the pick uses (the DXF and SVG always), and More exports with every one (D37). */
+/** Beside the curve, top to bottom: Into CAD at the first curve, Copy points as the main key if a picked program pastes
+ * the points, each picked program's hint, the other exports the pick uses as equal keys (the DXF, the SVG and Copy points
+ * always), and More exports with every one (D37). */
 function exportsView(c: Curve): TemplateResult {
   const pick = readPick(store.get(CAD_KEY));
   const links = madeFor(c)?.links ?? [];
   // A download not made yet (or not made at all: sharp corners drop the SVG) has no key.
   const key = (e: ExportKey) => {
+    if (e === "copy-points") return html`<button type="button" class="btn small" data-act="copy" title=${`The points as a table (${COPY_KEYS})`}
+      @click=${() => void copyPoints()}>Copy points</button>`;
     if (e === "copy-svg" || e === "copy-scad") return copyAsKey(e);
     const l = links.find((x) => x.kind === e);
     return l ? downloadLink(l) : nothing;
   };
-  const shown = shownExports(pick).filter((e) => e !== "copy-points").map(key).filter((k) => k !== nothing);
+  const lead = pointsLead(pick);
+  const shown = shownExports(pick).filter((e) => !(lead && e === "copy-points")).map(key).filter((k) => k !== nothing);
   return html`<div class="out">
     ${intoCadOpen() ? intoCad() : nothing}
-    <button type="button" class="copy" data-act="copy" @click=${() => void copyPoints()}><span>Copy points</span><kbd>${IS_MAC ? "⌘ C" : "Ctrl C"}</kbd></button>
+    ${lead ? html`<button type="button" class="copy" data-act="copy" @click=${() => void copyPoints()}><span>Copy points</span><kbd>${COPY_KEYS}</kbd></button>` : nothing}
     ${pick.length ? html`<ul class="hints">${pick.map((k) => html`<li data-hint=${k}>${programHint(k)}</li>`)}</ul>` : nothing}
     ${shown.length ? html`<div class="keys main-exp">${shown}</div>` : nothing}
     <details class="more-exp" .open=${moreOpen} @toggle=${(ev: Event) => (moreOpen = (ev.target as HTMLDetailsElement).open)}>

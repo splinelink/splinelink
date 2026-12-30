@@ -362,6 +362,7 @@ html.vt-bad::view-transition-group(x-frame) { border: 2px solid var(--bad); }
 #toast button { margin-left: 8px; background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; padding: 6px 2px; cursor: pointer; }
 .cal-type { display: flex; gap: 6px; align-items: center; }
 .cal-type input.num { width: min(72px, 20vw); padding-inline: 5px; }
+.cal-type input.num::placeholder { font-family: var(--f-ui); }        /* the mono face has no room for "diameter" */
 /* Over the camera view (a line about a code that came after its note had gone), above the coach's words. */
 html.cam-on #toast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 90px); }
 

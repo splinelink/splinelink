@@ -86,9 +86,9 @@ export async function renderChainMark(): Promise<void> {
 
 /** Debug mode only: a chain card on the screen, to scan without printing one (test-card.ts). Drawn once the
  * presets are in, and again as its numbers are typed. */
-export function renderTestCard(pitch = TEST_CARD.pitch, halfWidth = TEST_CARD.halfWidth): void {
+export function renderTestCard(pitch = TEST_CARD.pitch, pinDiameter = TEST_CARD.pinDiameter): void {
   if (FUSION || !DEBUG) return;
   const side = $("card-side");
-  render(testCardView(pitch, halfWidth, page.chains, phoneDebugUrl(SITE_ROOT), renderTestCard), side);
+  render(testCardView(pitch, pinDiameter, page.chains, phoneDebugUrl(SITE_ROOT), renderTestCard), side);
   side.hidden = false;
 }

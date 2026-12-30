@@ -71,6 +71,6 @@ body.on-phone .res .btn.plain { margin-top: 8px; }
   .card-only .print-card { display: flex; gap: 4mm; align-items: center; width: 85mm; height: 55mm; padding: 4mm; border: 0.2mm dashed #888;
     color: #000; background: #fff; font: 9pt/1.3 var(--f-ui); }
   .print-card svg.qr { width: 34mm; height: 34mm; flex: none; }
-  .print-card .num { font: 10pt/1.4 var(--f-data); }
+  .print-card .num { font: 8.5pt/1.5 var(--f-data); }
   .print-card .title { font-weight: 700; font-size: 10pt; }
 }

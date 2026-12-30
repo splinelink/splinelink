@@ -163,7 +163,7 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await expect(linkText).toHaveText("Phone connected · Test phone");
       await expect(cell("chain")).toHaveAttribute("aria-label", "Chain: 12.987 mm");
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · 26 mm lens");
-      await expect(row("Half width")).toHaveText("4.39 mm");
+      await expect(row("Pin diameter")).toHaveText("8.78 mm");
       await expect(row("Set by")).toHaveText("the phone");
       // Photos measured here use it too.
       await expect(desktop.locator('[data-set="chain"]')).toHaveValue(/^cal:/);
@@ -325,8 +325,8 @@ test("the chain calibrated on /print/ in another tab: the pairing code carries i
   const errors: string[] = [];
   const chains = { snap: { pitch_mm: 13, half_width_mm: 4.39 } };
   const value = (l: Omit<ChainLink, "base">) => linkValue({ base: "snap", ...l }, chains);
-  /** The wizard's chain below (pitch 12.94 mm, half width 4.44 mm), with the pins it always gives. */
-  const measured = value({ pitch_mm: 12.94, half_width_mm: 4.44, n_pins: 13 });
+  /** The wizard's chain below (pitch 12.94 mm, pin diameter 8.89 mm), with the pins it always gives. */
+  const measured = value({ pitch_mm: 12.94, half_width_mm: 4.445, n_pins: 13 });
   const other = value({ pitch_mm: 12.9, half_width_mm: 4.4 });
   const desktopCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const phoneCtx = await browser.newContext();
@@ -374,7 +374,7 @@ test("the chain calibrated on /print/ in another tab: the pairing code carries i
       // Measure a photo on this computer uses it too, in the page that was open already.
       const kept = JSON.parse((await stored("phone-settings"))!) as { chain: string; pins: number; chains: { pitch_mm: number; via: string }[] };
       expect([kept.chain, kept.pins]).toEqual(["snap", 13]);
-      expect(kept.chains[0]).toMatchObject({ pitch_mm: 12.94, half_width_mm: 4.44, via: "calibrated" });
+      expect(kept.chains[0]).toMatchObject({ pitch_mm: 12.94, half_width_mm: 4.445, via: "calibrated" });
       // A paired phone has to be given it: a step with the code.
       await expect(desktop.locator('[data-cell="chain"]')).toHaveAttribute("aria-label", "Chain: 12.94 mm · not on the phone");
       await expect(desktop.locator('[data-step="send"] svg.qr')).toBeVisible();

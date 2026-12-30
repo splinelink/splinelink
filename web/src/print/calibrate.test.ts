@@ -41,22 +41,22 @@ describe("calibrate: the owner's chain (docs/snap-chain.md, 2026-11-30)", () => 
     expect(r.pitch_raw_mm).toBeCloseTo(12.94, 6);
     expect(r.notes.join(" ")).toMatch(/0\.011 mm/);
   });
-  it("8 widths averaging 8.889 mm: half width 4.44", () => {
+  it("8 widths averaging 8.889 mm: pin diameter 8.89", () => {
     const widths = "8.84 8.86 8.88 8.89 8.90 8.91 8.93 8.90";   // mean 8.88875, spread 0.09
     const r = calibrate(typed({ outside: "125.16", inside: "107.74", widths }), SNAP);
     if (!r.ok) throw new Error(r.error);
     expect(r.widths?.n).toBe(8);
-    expect(r.half_width_mm).toBe(4.44);
+    expect(r.half_width_mm).toBe(4.445);
     expect(r.notes).toEqual([]);
   });
   it("makes the owner's card link", () => {
-    const r = calibrate(typed({ outside: "125.16", inside: "107.74", widths: "8.889" }), SNAP);
+    const r = calibrate(typed({ outside: "125.16", inside: "107.74", widths: "8.88" }), SNAP);
     if (!r.ok) throw new Error(r.error);
     expect(cardLink(r, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;h=4.44;k=l" });
     const link = parseLink("1;base=snap;p=12.94;h=4.44;k=l", PRESETS);
     expect([link.pitch_mm, link.half_width_mm]).toEqual([12.94, 4.44]);
   });
-  it("leaves the half width out of the link when no widths were given", () => {
+  it("leaves the pin diameter out of the link when no widths were given", () => {
     const r = calibrate(typed({ outside: "125.25" }), SNAP);
     if (!r.ok) throw new Error(r.error);
     expect(cardLink(r, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;k=m" });

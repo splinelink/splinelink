@@ -21,6 +21,7 @@ npx vite-node scripts/trace-golden.ts -- --out trace.json.gz [--all] [--options 
 npm run e2e         # Playwright: builds, serves dist/ and tests every page in Chromium, measuring
                     # synthetic photos against native Python (End-to-end tests, below; needs npm install
                     # in relay/). E2E_PREBUILT=1 serves the dist/ there is instead of building (CI does).
+npm run e2e:split   # all of them as two halves at once, in about half the time; prints only the totals and failures
 ```
 
 `npm run assets` (`scripts/assets.py`) must run before `dev`, `build` or `e2e`, and again after a
@@ -199,7 +200,9 @@ because a phone passes on `/phone/`. These addresses are absolute, unlike the re
 
 ### End-to-end tests, `e2e/`
 
-In Chromium, against native Python where something is measured (`native.py`).
+In Chromium, against native Python where something is measured (`native.py`). `npm run e2e:split`
+(`scripts/e2e-split.ts`) runs the `camera*` tests beside all the others, on two ports (`base.ts`) but with one
+`test-results/`: two tests in different halves must not write the same file there.
 
 | Tests | Cover |
 |---|---|
@@ -258,7 +261,10 @@ what (D46 in `docs/web-build.md`).
 4. `verify.yml` then compares the live site with the code (below).
 
 A push to the private repository runs only the quick checks, because its Actions minutes are limited (2,000 a month on
-the free plan; the public repository's are free). For all of them before publishing, start Web and Python there by hand.
+the free plan; the public repository's are free). Run the rest on the computer or in the Claude session where the
+change is made (the commands above and `CLAUDE.md`'s), not by starting Web or Python by hand on GitHub. A failed
+end-to-end run there keeps its screenshots for 3 days, without the fake camera's video, because artifact storage is
+limited too (0.5 GB).
 There is no staging address (D34). To undo a bad deploy, revert the change on the private `main` and publish again.
 
 **In the public repository, start, push and change nothing by hand:** GitHub shows there who did it. The publisher app

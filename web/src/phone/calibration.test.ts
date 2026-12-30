@@ -37,18 +37,18 @@ describe("the phone's calibrated chains", () => {
     expect(findChain(list, null, chains)).toBeUndefined();
   });
 
-  it("are called by their preset and numbers, the half width only when it is not the preset's", () => {
+  it("are called by their preset and numbers, the pin diameter only when it is not the preset's", () => {
     expect(calLabel(A, chains)).toBe("Calibrated snap-fit chain · pitch 12.987 mm");
-    expect(calLabel({ base: "snap", pitch_mm: 13.1, half_width_mm: 4.2 }, chains)).toBe("Calibrated snap-fit chain · pitch 13.1 mm · half width 4.2 mm");
+    expect(calLabel({ base: "snap", pitch_mm: 13.1, half_width_mm: 4.2 }, chains)).toBe("Calibrated snap-fit chain · pitch 13.1 mm · pin diameter 8.4 mm");
   });
 
-  it("can be typed: a pitch, and a half width if it was measured, checked as a card's", () => {
+  it("can be typed: a pitch, and a pin diameter if it was measured, checked as a card's", () => {
     expect(typedChain("snap", "12,98", "", chains, 5)).toEqual({ base: "snap", pitch_mm: 12.98, via: "typed", at: 5 });
-    expect(typedChain("snap", " 12.9874 ", "4.4", chains, 5)).toEqual({ base: "snap", pitch_mm: 12.987, half_width_mm: 4.4, via: "typed", at: 5 });
+    expect(typedChain("snap", " 12.9874 ", "8.8", chains, 5)).toEqual({ base: "snap", pitch_mm: 12.987, half_width_mm: 4.4, via: "typed", at: 5 });
     const refused = (p: string, h = "") => { try { typedChain("snap", p, h, chains, 0); } catch (e) { return (e as ChainLinkError).message; } return null; };
     expect(refused("")).toBe("Enter the chain's pitch in millimeters, measured over several links.");
     expect(refused("60")).toMatch(/^The pitch, 60 mm, is out of range for the snap chain/);
-    expect(refused("13", "5")).toMatch(/^The half width, 5 mm, is more than 10%/);
+    expect(refused("13", "4.4")).toMatch(/^The pin diameter, 4.4 mm, is more than 10%/);
     expect(refused("13 mm")).toBe("The pitch (13 mm) isn't a number of millimeters, such as 12.987.");
   });
 
@@ -81,7 +81,7 @@ describe("settings with a calibrated chain", () => {
     expect(photo).toEqual({ chain: "snap", cal: { key: s.cal, pitch_mm: 13.2, half_width_mm: 4.4 } });
     expect(chainSpec(chains, photo.chain, 40, "dark", "b", photo.cal)).toEqual({ ...chains.snap, pitch_mm: 13.2, half_width_mm: 4.4,
       n_pins: 40, fiducial_shade: "dark", gray_channel: "b" });
-    expect(settingsChainLabel(s, chains)).toBe("Calibrated snap-fit chain · pitch 13.2 mm · half width 4.4 mm · 40 pins");
+    expect(settingsChainLabel(s, chains)).toBe("Calibrated snap-fit chain · pitch 13.2 mm · pin diameter 8.8 mm · 40 pins");
   });
 
   it("leave the colours a card does not give, and bring the preset's pin count", () => {
@@ -121,7 +121,7 @@ describe("a chain from the computer's calibration (a pairing code's use=, D37)",
     const s = withComputerChain(own, measured, chains, 5)!;
     expect(activeChain(s, chains)).toEqual({ ...measured, via: "calibrated", at: 5 });
     expect(s.chains).toHaveLength(2);                                  // the card's chain stays listed
-    expect(settingsChainLabel(s, chains)).toBe("Calibrated snap-fit chain · pitch 12.94 mm · half width 4.44 mm");
+    expect(settingsChainLabel(s, chains)).toBe("Calibrated snap-fit chain · pitch 12.94 mm · pin diameter 8.88 mm");
   });
 
   it("changes nothing when it is the chain in use already, as calibrated; the same numbers from a card become calibrated", () => {

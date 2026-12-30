@@ -1,6 +1,6 @@
 // Into CAD: each picked program's steps in the CAD column (setup-view.ts), what to do once (the Fusion add-in for this
 // computer's system or the other's, and the other programs' add-ons) and with each curve (docs/cad-targets.md,
-// docs/cad-import.md); the Into CAD panel above Copy points at the first curve, offering the CAD pick while nothing is
+// docs/cad-import.md); the Into CAD panel above the exports at the first curve, offering the CAD pick while nothing is
 // picked (FLOW.md); and each picked program's line beside the exports (programHint), the same words as in its steps.
 
 import { html, type TemplateResult } from "../ui/html";
@@ -71,7 +71,7 @@ export function programHelp(key: ProgramKey): TemplateResult {
   return fold(`cad-${key}`, programName(key), once ? html`<h4 class="lg">Once</h4>${once()}<h4 class="lg">Each curve</h4>${each}` : each);
 }
 
-/** At the first curve, above Copy points, while nothing is picked: the CAD pick, as in the CAD column (FLOW.md). A
+/** At the first curve, above the exports, while nothing is picked: the CAD pick, as in the CAD column (FLOW.md). A
  * pick ends it; one with an add-on goes down to its install steps there (setup-view.ts). */
 export function intoCad(): TemplateResult {
   return html`<div class="into-cad" role="region" aria-labelledby="into-cad-title">

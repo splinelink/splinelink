@@ -32,7 +32,7 @@ describe("a chain card that can't be used", () => {
 it("a typed number out of range is named, with the range", () => {
   const typed = (pitch: string, half = "") => typedErrorText(refusal(() => typedChain("snap", pitch, half, PRESETS, 0)));
   expect(typed("60")).toBe("The pitch must be between 3.25 and 52 mm, because the design's pitch is 13 mm. Check the number, or measure the chain again.");
-  expect(typed("13", "5")).toMatch(/^The half width must be between 3\.951 and 4\.829 mm/);
-  expect(typed("26", "4.39")).toMatch(/^The half width must be between 7\.902 and 9\.658 mm, because the design's half width is 8\.78 mm\./);
+  expect(typed("13", "10")).toMatch(/^The pin diameter must be between 7\.902 and 9\.658 mm/);
+  expect(typed("26", "8.78")).toMatch(/^The pin diameter must be between 15\.804 and 19\.316 mm, because the design's pin diameter is 17\.56 mm\./);
   expect(typed("abc")).toBe("The pitch (abc) isn't a number of millimeters, such as 12.987.");
 });

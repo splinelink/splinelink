@@ -154,5 +154,5 @@ def test_card_qr_code_decodes_to_the_link():
     assert cv2.QRCodeDetector().detectAndDecode(image)[0] == url
     svg = card_svg(parse_link(url, PRESETS), url, PRESETS)
     assert svg.count("<rect") == 1 + int(m.sum())       # the card's outline and every dark module
-    assert 'width="85.6mm"' in svg and "pitch 12.987 mm" in svg and "half width 4.39 mm" in svg
+    assert 'width="85.6mm"' in svg and "pitch 12.987 mm" in svg and "pin diameter 8.78 mm" in svg
     assert "cal=1;base=snap;p=12.987;h=4.39;shade=dark;ch=b;k=" in svg

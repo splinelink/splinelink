@@ -24,7 +24,7 @@ export interface Step {
 export const STEPS: readonly Step[] = [
   { field: "outside", tab: "Outside", label: "Outside span", hint: "Use the large jaws to measure across the outer edges of the first and last rims.", skippable: false },
   { field: "inside", tab: "Inside", label: "Inside span", hint: "Use the small jaws to measure the space between the same two rims.", skippable: true },
-  { field: "widths", tab: "Width", label: "Width at the joints", hint: "Measure across the chain at its widest point, at a few different joints. Enter one measurement per line.",
+  { field: "widths", tab: "Pin diameter", label: "Pin diameter", hint: "Measure across the chain at its widest point, at a few different pins. Enter one measurement per line.",
     skippable: true, multiline: true },
 ];
 
@@ -88,10 +88,10 @@ export function scaleSoFar(w: WizardState, design: Design): string | null {
   return r.ok ? r.scaleNote ?? null : null;
 }
 
-/** The half width the widths typed so far give, else the design's. */
-export function halfSoFar(w: WizardState, design: Design): number {
+/** The pin diameter the widths typed so far give, else the design's. */
+export function pinSoFar(w: WizardState, design: Design): number {
   const { values } = readWidths(w.typed.widths);
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length / 2 : design.half_width_mm * scaleOf(pitchSoFar(w, design) ?? design.pitch_mm, design.pitch_mm);
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 2 * design.half_width_mm * scaleOf(pitchSoFar(w, design) ?? design.pitch_mm, design.pitch_mm);
 }
 
 /** Next: on, if what is typed so far holds; else the problem, on the step it is about (an earlier one is gone back

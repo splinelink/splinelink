@@ -292,9 +292,9 @@ test("Add to the list: marked as measured here, Python's table on the clipboard,
   await expect(page.locator(".view .nm")).toHaveCount(0);
   await expect(page.locator(".view .tag")).toHaveText("OK");
   await expect(page.locator(".read .spec")).toContainText("on this computer");
-  await expect(page.locator(".read .spec")).toContainText("pipe.jpg");
-  // One list, nothing in it twice: no object side, no points count, no "from the photo".
+  // One list, nothing in it twice: no object side, no points count, no "from the photo"; and no photo's name.
   await expect(page.locator(".read .spec th")).not.toContainText(["Object", "Points"]);
+  await expect(page.locator(".read .spec")).not.toContainText("pipe.jpg");
   await page.locator('[data-act="copy"]').click();
   await expect(page.locator("#toast")).toContainText("Copied");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -306,11 +306,12 @@ test("Add to the list: marked as measured here, Python's table on the clipboard,
     return Math.max(Math.abs(a[0]! - b[0]!), Math.abs(a[1]! - b[1]!));
   }));
   expect(worst).toBeLessThan(MM_TOLERANCE);
-  // Every download in More exports (closed); with no CAD program picked, the DXF and SVG beside Copy points.
+  // Every download in More exports (closed); with no CAD program picked, the DXF, the SVG and Copy points as equal keys.
   await expect(page.locator("#exp a[data-kind]")).toHaveCount(6);
   await expect(page.locator(".more-exp")).not.toHaveAttribute("open", "");
   await expect(page.locator(".out .hints")).toHaveCount(0);
-  await expect(page.locator(".main-exp .btn")).toHaveText(["DXF", "SVG 1:1"]);
+  await expect(page.locator(".main-exp .btn")).toHaveText(["DXF", "SVG 1:1", "Copy points"]);
+  await expect(page.locator(".out .copy")).toHaveCount(0);
   const download = page.waitForEvent("download");
   await page.locator('.main-exp a[data-kind="dxf"]').click();
   const dxf = await download;
@@ -342,7 +343,9 @@ test("Into CAD at the first curve while nothing is picked: the CAD pick; Done en
   await panel.locator('.chip[data-prog="solidworks"]').click();
   await expect(panel).toHaveCount(0);
   await expect(page.locator('[data-cell="cad"]')).toHaveAttribute("aria-label", "CAD: SOLIDWORKS");
-  await expect(page.locator(".copy")).toBeInViewport();
+  await expect(page.locator(".main-exp")).toBeInViewport();
+  await expect(page.locator(".out .copy")).toHaveCount(0);        // SOLIDWORKS takes the DXF: Copy points stays one of the equal keys
+  await page.screenshot({ path: path.join(SHOTS, "exports-solidworks-light.png") });
   // Unpicked in the column: the panel is back.
   await expect(chip("solidworks")).toHaveAttribute("aria-pressed", "true");
   await chip("solidworks").click();
@@ -488,15 +491,19 @@ test("a sharp corner marked on the drawing: the SVG and DXF have it, there is no
 
 test("the CAD programs picked choose the hints and exports beside Copy points; More exports has every one", async () => {
   const hints = page.locator(".out .hints li"), main = page.locator(".main-exp .btn"), more = page.locator(".more-exp");
+  const big = page.locator('.out .copy[data-act="copy"]');
   const toggle = async (...progs: string[]) => {
     for (const p of progs) await chip(p).click();
   };
-  // Nothing picked: no hints, the DXF and SVG beside Copy points. More exports, opened, stays open as the pick changes.
+  // Nothing picked: no hints, the DXF, the SVG and Copy points as equal keys. More exports, opened, stays open as the pick changes.
   await expect(hints).toHaveCount(0);
-  await expect(main).toHaveText(["DXF", "SVG 1:1"]);
+  await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy points"]);
+  await expect(big).toHaveCount(0);
   await more.locator("summary").click();
   await toggle("fusion", "openscad");
   await expect(more).toHaveAttribute("open", "");
+  // Fusion pastes the points: Copy points is the big key.
+  await expect(big).toContainText("Copy points");
   // Fusion and OpenSCAD: their hints, in the programs' order, and Copy as OpenSCAD beside the DXF and SVG (not Copy as SVG).
   await expect(hints).toHaveCount(2);
   await expect(page.locator('.out .hints li[data-hint="fusion"]')).toHaveText("Click Copy points. In Fusion, choose Insert → Paste from splinelink. "
@@ -515,7 +522,8 @@ test("the CAD programs picked choose the hints and exports beside Copy points; M
   // Nothing picked again, for the tests after.
   await toggle("fusion", "openscad");
   await expect(hints).toHaveCount(0);
-  await expect(main).toHaveText(["DXF", "SVG 1:1"]);
+  await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy points"]);
+  await expect(big).toHaveCount(0);
 });
 
 test("the CAD column: the Onshape feature, and the FreeCAD and Blender add-ons as their programs want them", async () => {

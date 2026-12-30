@@ -64,6 +64,13 @@ test("the wizard's code pairs a phone that has another chain and makes the measu
   // The computer hears the phone's chain: the wizard's is delivered, so the code carries the phone's (chain=).
   await expect.poll(() => tool.evaluate(() => localStorage.getItem("splinelink-desktop:use-chain")), { timeout: 20_000 }).toBeNull();
   await expect(tool.locator("[data-pair-link]").first()).toHaveText(code.replace("&use=", "&chain="));
+  // The wizard's main key leads there too, the relay kept: the phone is paired and the chain is the measured one.
+  await wizard.locator('a[data-act="done"]').click();
+  await expect(wizard).toHaveURL(/\/\?relay=[^#/]+$/);
+  await expect(wizard.locator('[data-cell="chain"]')).toContainText("12.94 mm");
+  await expect(wizard.locator('[data-cell="phone"]')).toHaveClass(/done|half/);
+  await expect(wizard.locator("body")).not.toHaveClass(/first-visit/);
+  await wizard.screenshot({ path: path.join(SHOTS, "back-to-the-tool.png") });
   await desk.close();
   await phoneCtx.close();
 });

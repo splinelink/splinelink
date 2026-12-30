@@ -22,7 +22,7 @@ reference and not built; `phone/` has the mockup and the sketch that the phone p
 | **Chain known** | the phone's `localStorage` | the card's code (`#cal=`), the calibration wizard, a typed pitch, or the design's 13 mm by default | No: the default reads a slightly-off print slightly large or small |
 | **Paired** | both pages' `localStorage` | the computer's code scanned by the phone's camera app or by **Scan** | No: the phone alone has Copy points and the downloads |
 | **Lens known** | the phone's `localStorage` | a photo from the phone's own camera app, or learned from the first still that names it | No: without it the focal length is estimated from the chain, which is less accurate |
-| **CAD picked** | the computer's `localStorage` | the CAD column, or the Into CAD panel at the first curve | No: Copy points, DXF and SVG are always there |
+| **CAD picked** | the computer's `localStorage` | the CAD column, or the Into CAD panel at the first curve | No: DXF, SVG and Copy points are always there |
 | **First curve** | the phone's history; the computer's list | a photo measured | Yes: this is the success |
 
 ## First-run setup
@@ -44,10 +44,11 @@ welcome.
 Setup and settings are under the tool in three columns, **Chain, Phone** and **CAD**, each with its next step at the top until
 it is done. The strip between the tool and the columns says how each stands (D38; `web/src/desktop/setup.ts`).
 
-**The CAD pick** decides which export hints the tool shows beside Copy points, DXF and SVG, which are always there. Each picked
-program adds its hint, and one with an add-on (Fusion, Onshape, FreeCAD, Blender) opens its install steps at once, in the CAD
-column. Other exports show only when a picked program uses them; a **More exports** fold has every one, and CSV, JSON, Fusion
-CSV and TSV are only there (`web/src/desktop/cad.ts`, `help.ts`).
+**The CAD pick** decides which export hints the tool shows beside DXF, SVG and Copy points, which are always there. Copy
+points is the big button only while a picked program pastes the points (Fusion, Onshape, FreeCAD, Blender); otherwise it is
+one of the equal buttons. Each picked program adds its hint, and one with an add-on (Fusion, Onshape, FreeCAD, Blender)
+opens its install steps at once, in the CAD column. Other exports show only when a picked program uses them; a **More
+exports** fold has every one, and CSV, JSON, Fusion CSV and TSV are only there (`web/src/desktop/cad.ts`, `help.ts`).
 
 | Program picked | Hint on the tool page |
 |---|---|
@@ -60,7 +61,7 @@ CSV and TSV are only there (`web/src/desktop/cad.ts`, `help.ts`).
 | Inkscape | Copy as SVG, then Edit → Paste |
 | OpenSCAD | Copy as OpenSCAD, then paste into your file |
 
-The **Into CAD** panel shows above Copy points at the first curve only if nothing is picked, and offers the same pick. A pick,
+The **Into CAD** panel shows above the exports at the first curve only if nothing is picked, and offers the same pick. A pick,
 Done, or a first Copy points or download ends the panel for good.
 
 ### Phone: the setup card
@@ -85,14 +86,14 @@ show it.
 ### The calibration wizard
 
 Camera-free, three steps, one caliper reading a step, each with a drawing of where the jaws go: the outside span (with
-the number of rims between the jaws, 10 to start with), the inside span, and the width at a few joints. The chain is
+the number of rims between the jaws, 10 to start with), the inside span, and the pin diameter at a few pins. The chain is
 pushed against a straight edge thinner than itself, which the jaws reach over. The last two can be skipped. The steps'
 names are keys, and Next goes past a blank step, so a visitor can look through all three before measuring; the outside
 span is asked for at the end. A pitch more than 2% off the design is taken for a chain printed at another scale and said
 ("This chain is 150% of the model's size"), with a count of rims that would fit the design if there is one. With both
 spans, rims of the design's size give a miscount away, and it is refused. The pins in the chain are shown throughout and
 can be changed. On a computer it is on `/print/`, and ends in a QR code that pairs the phone and sends it the chain in
-one scan, and in Print a card. On a phone it is `/phone/calibrate/`, linked from the setup card's Chain row; it saves
+one scan, in Go to your curves, back to the tool, and in Print a card. On a phone it is `/phone/calibrate/`, linked from the setup card's Chain row; it saves
 the chain, makes it active, and Done goes back to the phone page (`web/src/calibrate/`).
 
 ### Handoff: one QR pairs and sends the chain

@@ -23,11 +23,11 @@ import { fileURLToPath } from "node:url";
 import { chromium, devices, expect, test, type Browser, type Page } from "@playwright/test";
 import qrcode from "qrcode-generator";
 import type { CameraStats } from "../src/phone/camera-view";
+import { BASE } from "./base";
 import { skipIntro } from "./skip-intro";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.resolve(ROOT, "web/test-results/camera-qr");
-const BASE = "http://127.0.0.1:4173/";
 const SECRET = "UkypDe-UM7GtIrxg48MQHw";
 
 /** A one-frame YUV4MPEG2 file (4:2:0, gray) of the pairing code `text`. */

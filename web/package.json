@@ -16,6 +16,7 @@
     "test": "vitest run",
     "assets": "uv run python scripts/assets.py",
     "e2e": "playwright test --trace off",
+    "e2e:split": "vite-node scripts/e2e-split.ts",
     "golden": "uv run python scripts/golden.py",
     "icons": "vite-node scripts/icons.ts",
     "link-preview": "vite-node scripts/link-preview.ts"

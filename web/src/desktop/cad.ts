@@ -57,8 +57,8 @@ export function hasAddon(key: ProgramKey): boolean {
 /** An export beside a curve: Copy points, a Copy as, or a download (names.ts DOWNLOADS' kinds). */
 export type ExportKey = "copy-points" | "copy-svg" | "copy-scad" | "dxf" | "svg" | "csv" | "json" | "fusion_csv" | "tsv";
 
-/** Always beside the curve, whatever is picked: Copy points (the point table), the DXF and the SVG. */
-export const ALWAYS_SHOWN: readonly ExportKey[] = ["copy-points", "dxf", "svg"];
+/** Always beside the curve, whatever is picked: the DXF, the SVG and Copy points (the point table). */
+export const ALWAYS_SHOWN: readonly ExportKey[] = ["dxf", "svg", "copy-points"];
 
 /** The export each program's hint starts from (help.ts programHint has its words). */
 export const HINT_USES: Record<ProgramKey, ExportKey> = {
@@ -80,6 +80,12 @@ const PASTE_STEP: Partial<Record<ProgramKey, string>> = {
   blender: "In Blender, choose Add → Curve → splinelink curve.",
   onshape: "In Onshape, choose Custom features → splinelink curve, and paste the points into Points.",
 };
+
+/** Whether Copy points is the main export, the big key: only while a picked program pastes the points. Otherwise it is
+ * one of the equal keys. */
+export function pointsLead(pick: readonly ProgramKey[]): boolean {
+  return pick.some((k) => HINT_USES[k] === "copy-points");
+}
 
 /** The exports shown beside the curve for this pick: the ones always shown, then each other one a picked program
  * uses (Copy as SVG with Inkscape, Copy as OpenSCAD with OpenSCAD). The rest are only in the More exports fold,

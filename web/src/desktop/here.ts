@@ -574,7 +574,7 @@ export class Draft {
     <div class="out">
       <button type="button" class="copy" data-here="add" ?disabled=${!ok || busy || this.adding} @click=${act(() => void this.add())}><span>Add to the list</span></button>
       ${pick.length ? html`<p class="then">After you add the curve to the list:</p><ul class="hints">${pick.map((k) => html`<li data-hint=${k}>${programHint(k)}</li>`)}</ul>`
-        : html`<p class="then">After you add the curve to the list, click <b>Copy points</b> or save the <b>DXF</b>.</p>`}
+        : html`<p class="then">After you add the curve to the list, save the <b>DXF</b> or click <b>Copy points</b>.</p>`}
     </div>
   </aside>`;
   }

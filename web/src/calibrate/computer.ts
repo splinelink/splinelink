@@ -1,7 +1,7 @@
 // The wizard on a computer, on /print/ (D37, D39; /calibrate/ leads there): it ends in a QR code that pairs the phone
 // with this computer and sends it the measured chain in one scan (the pairing code's `use=`, relay/pairing.ts), and
 // Print a card (a chain card's own `#cal=` code, which sets the chain without pairing: a printed card must not carry
-// this computer's pairing). Both codes carry the pins in the chain. It reads and writes the desktop page's storage (same origin), so its code pairs with this
+// this computer's pairing). Both codes carry the pins in the chain. The main key goes on to the tool page. It reads and writes the desktop page's storage (same origin), so its code pairs with this
 // computer's tool page, and the tool page's own code carries the chain too until the phone reports it. The tool page's
 // Measure a photo uses the chain from then on as well.
 
@@ -69,10 +69,11 @@ function result(r: Calibrated, design: Design, back: TemplateResult, pins: numbe
       <div data-pair-link hidden>${pair}</div></div>
     <div>${resultPitch(r)}
       <h2 tabindex="-1">Scan this code with your phone</h2>
-      <p>The code pairs the phone with this computer and loads your chain's measurements and pin count.</p>
+      <p>The code pairs the phone with this computer and loads your chain's measurements and pin count. After you scan the code, go to your curves.
+        Each curve you measure with the phone appears there.</p>
       ${resultNumbers(r, design)}
-      ${store ? nothing : html`<p class="small">This browser isn't saving anything for this site, so the pairing is lost when you close this page.</p>`}
-      <div class="keys"><button type="button" class="btn" data-act="print" @click=${printNow}>Print a card</button>${back}</div>
+      ${store ? nothing : html`<p class="small">This browser isn't saving anything for this site, so the pairing is lost when you leave this page.</p>`}
+      <div class="keys"><a class="btn cap" href=${`../${location.search}`} data-act="done">Go to your curves</a><button type="button" class="btn" data-act="print" @click=${printNow}>Print a card</button>${back}</div>
       <p class="small">Keep the card with the chain so you can set up another phone later.</p></div>
   </div>`;
 }
@@ -90,7 +91,7 @@ function printCard(r: Calibrated, design: Design, card: string, pins: number): v
   render(html`${unsafeSVG(qrSvg(card, `QR code: a chain card, snap-fit chain, pitch ${r.pitch_mm.toFixed(2)} mm`))}<div>
     <div class="title">Snap-fit chain, ${pins} pins</div>
     <div class="num">pitch ${r.pitch_mm.toFixed(2)} mm</div>
-    <div class="num">half width ${(r.half_width_mm ?? design.half_width_mm * r.scale).toFixed(2)} mm</div>
+    <div class="num">pin diameter ${(2 * (r.half_width_mm ?? design.half_width_mm * r.scale)).toFixed(2)} mm</div>
     <p>Scan this code with your phone's camera to open splinelink with this chain's measurements.</p></div>`, $("print-card"));
 }
 

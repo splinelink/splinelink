@@ -18,7 +18,7 @@ export function cardErrorText(e: ChainLinkError, debug = false): string {
 /** Numbers typed or measured that no card may carry: which one is out, and what it may be. */
 export function typedErrorText(e: ChainLinkError): string {
   if (!e.range) return e.message;
-  const { lo, hi, design } = e.range, what = e.code === "pitch" ? "pitch" : "half width";
+  const { lo, hi, design } = e.range, what = e.code === "pitch" ? "pitch" : "pin diameter";
   return `The ${what} must be between ${fmtMm(lo)} and ${fmtMm(hi)} mm, because the design's ${what} is ${fmtMm(design)} mm. `
     + "Check the number, or measure the chain again.";
 }

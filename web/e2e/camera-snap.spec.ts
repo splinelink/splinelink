@@ -21,10 +21,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, devices, expect, test, type Browser, type Page } from "@playwright/test";
 import type { CameraStats } from "../src/phone/camera-view";
+import { BASE } from "./base";
 import { skipIntro } from "./skip-intro";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const BASE = "http://127.0.0.1:4173/";
 const log = (...a: unknown[]) => console.log("[camera-snap]", ...a);
 const med = (v: number[]) => (v.length ? [...v].sort((a, b) => a - b)[v.length >> 1]! : NaN);
 

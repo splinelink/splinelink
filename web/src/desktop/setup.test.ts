@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pasteStep, PROGRAMS, readPick, shownExports, togglePick, writePick } from "./cad";
+import { pasteStep, pointsLead, PROGRAMS, readPick, shownExports, togglePick, writePick } from "./cad";
 import { cells, chainStep, firstToDo, phoneStep, showsHello, type ChainNow, type SetupInput } from "./setup";
 
 const base: SetupInput = { chain: null, phone: null, lens: undefined, cad: [] };
@@ -88,10 +88,16 @@ describe("the CAD pick", () => {
     for (const p of PROGRAMS) expect(pasteStep([p.key]) !== "", p.key).toBe(p.addon);
   });
 
-  it("shows Copy points, DXF and SVG always; a Copy as only with the program that pastes it", () => {
-    expect(shownExports([])).toEqual(["copy-points", "dxf", "svg"]);
-    expect(shownExports(["fusion", "solidworks"])).toEqual(["copy-points", "dxf", "svg"]);
-    expect(shownExports(["openscad", "fusion"])).toEqual(["copy-points", "dxf", "svg", "copy-scad"]);
-    expect(shownExports(["openscad", "inkscape"])).toEqual(["copy-points", "dxf", "svg", "copy-svg", "copy-scad"]);
+  it("shows DXF, SVG and Copy points always; a Copy as only with the program that pastes it", () => {
+    expect(shownExports([])).toEqual(["dxf", "svg", "copy-points"]);
+    expect(shownExports(["fusion", "solidworks"])).toEqual(["dxf", "svg", "copy-points"]);
+    expect(shownExports(["openscad", "fusion"])).toEqual(["dxf", "svg", "copy-points", "copy-scad"]);
+    expect(shownExports(["openscad", "inkscape"])).toEqual(["dxf", "svg", "copy-points", "copy-svg", "copy-scad"]);
+  });
+
+  it("makes Copy points the main key only with a program that pastes the points", () => {
+    expect(pointsLead([])).toBe(false);
+    expect(pointsLead(["solidworks", "inkscape", "openscad"])).toBe(false);
+    for (const p of PROGRAMS) expect(pointsLead(["autocad", p.key]), p.key).toBe(p.addon);
   });
 });

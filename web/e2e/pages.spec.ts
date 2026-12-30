@@ -14,11 +14,11 @@ import { devices, expect, test } from "@playwright/test";
 
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-results/pages");
 
-test("/print/: the print file, the reference and the license; the wizard on the page", async ({ page, request }) => {
+test("/print/: the print file and the license; the wizard on the page", async ({ page, request }) => {
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.goto("./print/");
   await expect(page.locator('[data-size="plate"]')).toHaveText(/^ · \d+ KB$/);
-  for (const name of ["Download the print file", "Download the reference link", "full license"]) {
+  for (const name of ["Download the print file", "full license"]) {
     const href = await page.getByRole("link", { name }).getAttribute("href");
     expect((await request.get(new URL(href!, page.url()).href)).status(), name).toBe(200);
   }
@@ -133,23 +133,25 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   await expect(result.locator("[data-result-pitch]")).toHaveText("12.94 mm");
   await expect(result.locator("h2")).toHaveText("Scan this code with your phone");
   await expect(result.locator("h2")).toBeFocused();
-  await expect(result).toContainText("4.44 mm");
+  await expect(result).toContainText("8.89 mm");
   await expect(result.locator("svg.qr")).toBeVisible();
   // The code pairs with this computer's tool page and carries the chain as use=, not chain=; its address isn't shown.
   await expect(result.locator("[data-pair-link]")).toBeHidden();
   const pair = await result.locator("[data-pair-link]").textContent();
-  expect(pair).toMatch(/\/phone\/#pair=[A-Za-z0-9_-]{22}&use=1;base=snap;p=12\.94;h=4\.44;n=13;k=.$/);
+  expect(pair).toMatch(/\/phone\/#pair=[A-Za-z0-9_-]{22}&use=1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
   const stored = await page.evaluate(() => [localStorage.getItem("splinelink-desktop:use-chain"),
     localStorage.getItem("splinelink-desktop:pairing")]);
-  expect(stored[0]).toMatch(/^1;base=snap;p=12\.94;h=4\.44;n=13;k=.$/);
+  expect(stored[0]).toMatch(/^1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
   expect(pair).toContain(`#pair=${stored[1]}&`);
+  // The way on, to the tool page.
+  await expect(result.locator('a[data-act="done"]')).toHaveText("Go to your curves");
   // Another count picked at the top of the page: the wizard has it, and the code and the card carry it, at once.
   const pins = page.locator("#w-pins");
   await expect(pins).toHaveValue("13");
   await expect(page.locator("#print-card")).toContainText("Snap-fit chain, 13 pins");
   await page.locator("#pins").fill("20");
   await expect(pins).toHaveValue("20");
-  await expect(result.locator("[data-pair-link]")).toHaveText(/&use=1;base=snap;p=12\.94;h=4\.44;n=20;k=.$/);
+  await expect(result.locator("[data-pair-link]")).toHaveText(/&use=1;base=snap;p=12\.94;h=4\.445;n=20;k=.$/);
   await expect(page.locator("#print-card")).toContainText("Snap-fit chain, 20 pins");
   // Or in the wizard, whose count is the page's: it stays where it is on the screen as the parts above it change.
   const top = async () => Math.round((await pins.boundingBox())!.y);

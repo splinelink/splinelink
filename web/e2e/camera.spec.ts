@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, devices, expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import type { Point } from "../src/core/types";
 import type { CameraStats, CameraView } from "../src/phone/camera-view";
+import { BASE } from "./base";
 import { skipIntro } from "./skip-intro";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -31,7 +32,6 @@ const SHOTS = process.env.CAMERA_SHOTS ?? path.resolve(ROOT, "web/test-results/c
 const PHONE = devices["Pixel 7"];
 /** As e2e/phone.spec.ts: the browser's OpenCV against native, pins drawn rounded to 0.01 px. */
 const PX_TOLERANCE = 0.06;
-const BASE = "http://127.0.0.1:4173/";
 
 interface Scene { size: [number, number]; pins_px: Point[]; focal_35mm: number; chain: Record<string, unknown> }
 interface PhoneWindow {

@@ -40,7 +40,7 @@ The site, the relay, the redirects from the old addresses, email and the guards 
 
 ## Snap-fit chain hardware
 
-The launch chain is frozen: `models/3DP_Link_Ver_MF_deskew.step` with its start link and end pin, and its bend stops as they are. Its measured pitch and half width are in [snap-chain.md](snap-chain.md), *The owner's print, measured*. Still to learn from real chains:
+The launch chain is frozen: `models/3DP_Link_Ver_MF_deskew.step` with its start link and end pin, and its bend stops as they are. Its measured pitch and pin diameter are in [snap-chain.md](snap-chain.md), *The owner's print, measured*. Still to learn from real chains:
 
 - [ ] **Flat or cup-shaped heads, under an overhead light** (2026-12-28; needs a chain of each). The cups are on trial against glare and are not in `models/`; what the simulation says of them is in [snap-chain.md](snap-chain.md), *Cup-shaped heads*. Lay a flat-head and a cup-head chain side by side under a ceiling light and take one photo from straight above and one at about 25°: how many pins does each give? If another cup is printed, give it a floor of 1–2 mm. The photos also decide whether the coach gets a message for an overhead light's glare (holes that turn bright: "move the phone to one side"), and set its limit.
 - **Pitch from link to link.** How even is it, and does it drift with wear? An error in the pitch goes straight into the curve's size.
@@ -79,7 +79,7 @@ Worth having: a Pixel in Chrome and in Firefox, and a Galaxy in Chrome.
 - [ ] 2. **Private tabs** (built 2026-12-09; [storage.md](storage.md), section 5), in the same tab: does the page say that it looks like a private tab, and does Settings, Photos, Stored say "This visit only"? Are three Scans in a row all measured, and can one be deleted? In a new private tab, does pairing alone bring the chain back? Is the live view slower than in an ordinary tab in the same light (`frame X+Y ms`, with `?debug`)?
 - [ ] 3. **QR codes in Scan** (built 2026-12-15): point it at the desktop page's pairing code, a chain card, the *Phone debug mode* code (the desktop page with `?debug`, Test chain card) and any code that isn't ours. Each should be outlined where it is and get a note saying what it did. Take a code away for 5 seconds and bring it back: "QR code read again". Report an outline off its code, or a note in the way of the chain. With `?debug`, the `qr` row should say `page` 0–1 ms.
 - [ ] 4. **A pairing link opened by the Camera app** asks before it pairs (Pair or Cancel). Scan inside the page pairs without asking.
-- [ ] 5. **The calibration wizard** (built 2026-12-14; its drawings are from 2026-12-23): calibrate on the computer from `/print/`, scan the code it shows, and check that the phone is paired, its chain says Calibrated and its Pins are the wizard's; once more with another number of pins than 13. Do the drawings read well on a phone? Then once on the phone itself (`/phone/calibrate/`, from `/print/` with another number of pins picked).
+- [ ] 5. **The calibration wizard** (built 2026-12-14; its drawings are from 2026-12-23): calibrate on the computer from `/print/`, scan the code it shows, and check that the phone is paired, its chain says Calibrated and its Pins are the wizard's. Then **Go to your curves** on the computer (2026-12-30): Phone and Chain should be ticked there. Once more with another number of pins than 13. Do the drawings read well on a phone? Then once on the phone itself (`/phone/calibrate/`, from `/print/` with another number of pins picked).
 - [ ] 6. **What the launch audit changed** (2026-12-26). Calibrate a chain on the phone while the phone page is open in another tab, then go back to that tab: its chain should be the calibrated one. With the computer asleep, measure a photo: the phone should not say that the curve was delivered until the computer has it. *Lens* in Settings on a phone that isn't a Pro: 26 mm.
 - [ ] 7. **Storage** (built 2026-12-06; the steps and the expected answers are in [storage.md](storage.md), section 4). Safari clears a site's data after days without a tap on it, unless the site is on the Home Screen. Read Settings, Debug, Storage; tap **Keep this phone's data**; then do both again in the Home Screen app, and in the app try Scan, pairing, a chain card and a photo. The answers decide whether the page asks for storage by itself, whether the site recommends the Home Screen, and whether a paired phone whose computer has gone quiet says that the computer may have forgotten it (storage.md, section 3).
 
@@ -109,6 +109,10 @@ Built 2026-11-28 and 2026-12-11, simulated only ([experiments/colour_channel/REA
 ## Before launch: what the pages still need
 
 From the owner, unless it says otherwise. The pages are written as they will be at launch (web-build.md, D42); what they lack has a placeholder in the code (search for `PLACEHOLDER`), and nothing is made up to fill it. Also before launch, listed elsewhere: *Android, in one sitting*, and Onshape's feature (*The other programs*), whose instructions the desktop page shows when it is picked.
+
+**The object's name**
+
+- [ ] **Call the physical object a "splinelink" as well** (the owner, 2026-12-30; noted only, nothing is changed yet). Today the pages say "the chain", and *splinelink* means the website. To settle first: where the new name replaces "the chain" and where "chain" stays, and how a sentence tells the object from the website; then the terms in web-build.md, *The words on the site (D41)*. Using the name as an ordinary noun ("a splinelink") may weaken it as a trademark: ask with *Legal questions for a lawyer*, below.
 
 **The virtual chain**
 
@@ -160,7 +164,7 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 
 **Logo, legal and the iPhone app**
 
-- [ ] **Legal questions for a lawyer** (2026-12-28; the wording of `models/LICENSE`, `TRADEMARKS.md` and *Remix it* on `/print/` is approved by the owner):
+- [ ] **Legal questions for a lawyer** (2026-12-28; the wording of `models/LICENSE`, `TRADEMARKS.md` and *License* on `/print/` is approved by the owner):
   - **Who owns the mark.** `TRADEMARKS.md` says "trademarks of splinelink", which works only if splinelink is a legal entity. If it isn't, the page needs the real owner's name, and so may the copyright line in `models/LICENSE`.
   - **Registering the name:** a search for similar names first, and no ® until it is registered. The logo later, once it is final (the next item).
   - **The license note:** whether the additional permission and the way to give credit are sound beside CC BY-NC-SA 4.0, whose text already leaves trademarks out (section 2(b)(2)) and asks for credit (section 3(a)).

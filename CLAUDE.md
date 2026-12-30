@@ -4,7 +4,7 @@
 
 A ruler for curves. A person wraps a stiff chain around a real object (a pipe, a molding), lifts it off, lays it flat and photographs it with a phone; the website https://splinelink.com turns the photo into points and a curve in CAD, Autodesk Fusion first. It aims to be sub-millimeter and fast, with few steps between the chain and the sketch.
 
-The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlabeled round **fiducial** on one face: a thin white **rim** on the default snap-fit chain. Classical computer vision finds the fiducials (`detect`), geometry puts them in chain order (`order`), and the equal pitch with the photo's focal length gives the plane they lie on, which removes the perspective without a reference object (`rectify`). The object touches the chain's edge, not its pin line, so the curve is offset by the **half width** (`contact`). The phone page measures in the browser; only the curve goes, end-to-end encrypted through a relay, to the paired computer page or Fusion palette.
+The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlabeled round **fiducial** on one face: a thin white **rim** on the default snap-fit chain. Classical computer vision finds the fiducials (`detect`), geometry puts them in chain order (`order`), and the equal pitch with the photo's focal length gives the plane they lie on, which removes the perspective without a reference object (`rectify`). The object touches the chain's edge, not its pin line, so the curve is offset by half the **pin diameter**, the chain's width across a pin (`contact`; `half_width_mm` in the code, the presets and a card's `h=`). The phone page measures in the browser; only the curve goes, end-to-end encrypted through a relay, to the paired computer page or Fusion palette.
 
 ## Start and end of a session
 
@@ -26,7 +26,7 @@ The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlab
 - **User-facing features go on the ordinary pages,** even before they are fully tried (D34). `?debug` holds only data capture for testing and its controls. When it is unclear whether something is user-facing, ask.
 - **Shipping:** work happens in the private repository, `splinelink/splinelink-dev`, and everything goes to its `main` once the Web workflow passes. The owner starts Publish there, which puts the files on the public repository, `splinelink/splinelink`, as one commit, and deploys from it (D46; `web/README.md`, *Deploying*). There is no staging. To undo a bad deploy, revert on `main` and publish again.
 - **Never push to the public repository, or start anything there, except through Publish:** GitHub shows who did it. Everything in this repository but its history is published, so write no personal names in files.
-- **A push here runs only the quick checks;** the full Web and Python run in the public repository, before Deploy. So run what a change touches before finishing, and start Web by hand on the branch for a change to the pages.
+- **A push here runs only the quick checks;** the full Web and Python run in the public repository, before Deploy. So run what a change touches in the session before finishing, and for a change to the pages all of the end-to-end tests (`npm run e2e:split`). Don't start Web or Python by hand on GitHub for it: the private repository's Actions minutes and storage are limited.
 - **The build must give the same bytes every time** (`web/scripts/verify_live.py` compares it with the live site): no dates, random numbers or machine paths in it.
 - **Privacy and secrets:** a photo never leaves the device that measures it, and the relay can't read what it forwards. Keys, prices and the iPhone app's code stay out of the repository.
 
@@ -78,7 +78,7 @@ The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlab
 ```bash
 uv sync                                   # install
 uv run splinelink synth --shape pipe      # synthetic photo + truth -> out/synth/ (--env shadow: a realistic scene)
-uv run splinelink measure out/synth/pipe.jpg --truth out/synth/pipe-truth.json    # a calibrated chain: --pitch, --half-width
+uv run splinelink measure out/synth/pipe.jpg --truth out/synth/pipe-truth.json    # a calibrated chain: --pitch, --pin-diameter
 uv run splinelink score PHOTO... --target plaque-s    # test photos against a plaque or gauge (or --report FILE)
 uv run splinelink fixed-chain --pose plaque-s         # test prints; also test-gauges, test-plaque, test-part
 uv run splinelink chain-link --pitch 12.987 --qr out/card.svg       # a chain card
@@ -94,7 +94,7 @@ Before finishing, run what the change touches; CI runs all of it:
 ```bash
 uv run ruff check . && uv run pytest      # Python (~2 min); lint only, never `ruff format`
 cd web && npm run typecheck && npm run lint && npm run knip && npm test    # the website
-cd web && npm run assets && npm run e2e   # the pages in Chromium, against Python (needs relay/'s packages)
+cd web && npm run assets && npm run e2e:split   # the pages in Chromium, against Python (needs relay/'s packages; one test file: npm run e2e -- phone.spec)
 cd web/relay && npm run typecheck && npm test && npm run test:worker    # after a change to the relay
 ```
 

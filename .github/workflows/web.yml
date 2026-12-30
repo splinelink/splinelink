@@ -10,7 +10,8 @@ name: Web
 # Nothing is deployed here: deploy.yml does that.
 #
 # In the private repository, whose minutes are limited, a push runs the quick part only (about 3 minutes:
-# no Worker, no Chromium); started by hand there, or in the public repository, it runs everything.
+# no Worker, no Chromium), and the rest is run where the work is done (CLAUDE.md, Commands); in the public
+# repository, or started by hand, it runs everything.
 
 on:
   push:
@@ -129,5 +130,11 @@ jobs:
         if: failure()
         with:
           name: playwright-results
-          path: web/test-results/
+          # Without the fake camera's video and the raw pixels, which the tests make again, and for a few
+          # days only: the private repository's artifact storage is limited (0.5 GB on the free plan).
+          path: |
+            web/test-results/
+            !web/test-results/**/*.y4m
+            !web/test-results/**/*.gray
+          retention-days: 3
           if-no-files-found: ignore

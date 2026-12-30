@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_RIMS, type Design } from "../print/calibrate";
 import { jawsAt, jawsSvg } from "./jaws";
-import { STEPS, back, countRims, goTo, halfSoFar, next, pitchSoFar, rimsOf, scaleSoFar, skip, startWizard, stepOf, typeIn, type Reading } from "./wizard";
+import { STEPS, back, countRims, goTo, pinSoFar, next, pitchSoFar, rimsOf, scaleSoFar, skip, startWizard, stepOf, typeIn, type Reading } from "./wizard";
 
 /** The snap-fit preset's numbers, as calibrate.test.ts has them. */
 const SNAP: Design = { base: "snap", pitch_mm: 13, half_width_mm: 4.39, rim_mm: 8.79 };
@@ -21,7 +21,7 @@ describe("the calibration wizard", () => {
     w = next(typeIn(w, "107.74"), SNAP);
     w = next(typeIn(w, "8.89\n8.91\n8.87"), SNAP);
     expect(w.step).toBe(3);
-    expect(w.result).toMatchObject({ ok: true, pitch_mm: 12.94, method: "spans", half_width_mm: 4.45 });
+    expect(w.result).toMatchObject({ ok: true, pitch_mm: 12.94, method: "spans", half_width_mm: 4.445 });
     expect(back(w)).toMatchObject({ step: 2, result: null });
   });
 
@@ -89,11 +89,11 @@ describe("the calibration wizard", () => {
     w = next(w, SNAP);
     expect(pitchSoFar(w, SNAP)).toBeCloseTo((125.16 - 8.79) / 9, 9);      // from the outside span until the inside one is typed
     expect(pitchSoFar(typeIn(w, "107.74"), SNAP)).toBeCloseTo(12.9389, 4);
-    expect(halfSoFar(w, SNAP)).toBe(4.39);
-    expect(halfSoFar({ ...w, typed: { ...w.typed, widths: "8.8\n9.0" } }, SNAP)).toBeCloseTo(4.45, 9);
+    expect(pinSoFar(w, SNAP)).toBe(8.78);
+    expect(pinSoFar({ ...w, typed: { ...w.typed, widths: "8.8\n9.0" } }, SNAP)).toBeCloseTo(8.9, 9);
   });
 
-  it("Skip clears the inside span and the widths: the result from the outside span alone, the design's half width", () => {
+  it("Skip clears the inside span and the widths: the result from the outside span alone, the design's pin diameter", () => {
     let w = next(typeIn(startWizard(13), "125.16"), SNAP);
     w = typeIn(w, "999");                                        // typed, then skipped
     w = skip(w, SNAP);

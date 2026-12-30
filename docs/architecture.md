@@ -7,7 +7,7 @@ The system is a pipeline: physical curve → posed chain → phone photo → pin
 ## 1. Chain (hardware)
 
 - Rigid links of fixed **pitch** `p` (pin-to-pin distance): 13 mm in the default snap-fit chain (`data/chain-snap.yaml`, 13 pins, about 16.5 cm long), 10 mm in the O-ring dot chain (`data/chain.yaml`).
-- Links are bars of **half-width** `w` (pin line to contact edge; 4.39 mm in the snap-fit chain's preset, 4 mm in the O-ring chain's) with semicircular ends centered on the pins. This shape is what the contact model in stage 5 assumes. The snap-fit chain (`data/chain-snap.yaml`, `docs/snap-chain.md`) touches with a round sleeve and head about each pin instead (`contact: round`), and its fiducial is a thin white rim round each head's top edge.
+- Links are bars of **half-width** `w` (pin line to contact edge, half of what the pages call the pin diameter; 4.39 mm in the snap-fit chain's preset, 4 mm in the O-ring chain's) with semicircular ends centered on the pins. This shape is what the contact model in stage 5 assumes. The snap-fit chain (`data/chain-snap.yaml`, `docs/snap-chain.md`) touches with a round sleeve and head about each pin instead (`contact: round`), and its fiducial is a thin white rim round each head's top edge.
 - Joint friction holds the pose under gravity and handling but allows posing by hand.
 - Planar: no out-of-plane twist.
 - **One fiducial centered on every pin**, on one face only: a light 5 mm dot on the dark link (`fiducial: dot` in `data/chain.yaml`; or a dark one on a light link, `fiducial_shade: dark`, a person's setting), chosen because it is the simplest to make; a ring (`fiducial: ring`) is also supported and slightly more robust (`docs/cv-robustness.md` §5). There are no labels or IDs, and no separate skew/end marker.

@@ -1,8 +1,8 @@
 /* The desktop page in the phone page's look (docs/web-build.md, The look of the pages), sized for a mouse and a wide
    window: a near-white page, white panels on hairline rules, small labels and mono readouts,
    flat grey keys, one colour per job (orange is the one main action, blue is the curve, green is the link, yellow a
-   star; amber Check and red Failed kept apart from them). Copy points is a grey key like the others, only bigger
-   (as on the phone since 2026-11-28: no ink key). Corners 2-3 px; no shadows but the keys' bottom edge. */
+   star; amber Check and red Failed kept apart from them). Copy points is a grey key like the others, bigger only
+   while a picked CAD program pastes the points (cad.ts pointsLead). Corners 2-3 px; no shadows but the keys' bottom edge. */
 @import "../styles/tokens.css";
 @import "../styles/base.css";
 @import "../opening/opening.css";
@@ -153,7 +153,7 @@ h1.mark span { color: var(--muted); font-weight: 400; }
 .welcome.coach li.now .mk::after { content: ""; width: 8px; height: 8px; background: var(--cap); border-radius: 1px; }
 .welcome.coach li.now .lg { color: var(--cap); }
 .welcome.coach .then { color: var(--muted); font-size: 13px; }
-/* Into CAD, above Copy points at the first curve while no CAD program is picked (never in Fusion): the pick's
+/* Into CAD, above the exports at the first curve while no CAD program is picked (never in Fusion): the pick's
    chips (setup.css). */
 .into-cad { border: 1px solid var(--rule-2); border-top: 2px solid var(--link); background: var(--card); padding: 10px 12px; font-size: 13.5px; }
 .into-cad .head { display: flex; align-items: center; justify-content: space-between; }
@@ -241,15 +241,18 @@ h1.mark span { color: var(--muted); font-weight: 400; }
 .copy:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--key-2); filter: brightness(.9); }
 .then { font-size: 12.5px; color: var(--muted); }
 .then b { color: var(--ink); }
-/* Each picked CAD program's hint under Copy points (D37), small as .then. */
+/* Each picked CAD program's hint above the equal keys (D37), small as .then. */
 .hints { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .hints b { color: var(--ink); font-weight: 600; }
 .exp { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--rule); }
-/* The downloads, and the exports the pick uses beside Copy points: a row of equal grey keys in mono, as in the
+/* The downloads, and the exports beside the curve: a row of equal grey keys in mono, as in the
  * phone's This curve. */
 .exp .keys, .main-exp { display: flex; gap: 6px; }
 .exp .btn, .main-exp .btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 4px 4px; min-height: 34px; font: 500 12px/1.1 var(--f-data); color: var(--ink);
   text-align: center; white-space: normal; }
+/* Five (Inkscape and OpenSCAD both picked): three and two, as five in a row leave no room for "OpenSCAD". */
+.main-exp:has(> :nth-child(5)) { flex-wrap: wrap; }
+.main-exp:has(> :nth-child(5)) .btn { flex-basis: 30%; }
 .exp > span:not(.lg) { font: 12px/1.35 var(--f-ui); color: var(--muted); }
 /* More exports: every export, folded. */
 .more-exp { font-size: 12.5px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--rule); }

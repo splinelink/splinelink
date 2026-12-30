@@ -168,12 +168,12 @@
   {
    "link": "1;base=snap;p=13;h=5;k=a",
    "error": "half_width",
-   "message": "The half width, 5 mm, is more than 10% from the snap chain's 4.39 mm: it must be between 3.951 and 4.829 mm. Check the number, or measure the chain again."
+   "message": "The pin diameter, 10 mm, is more than 10% from the snap chain's 8.78 mm: it must be between 7.902 and 9.658 mm. Check the number, or measure the chain again."
   },
   {
    "link": "1;base=snap;p=26;h=4.39;k=k",
    "error": "half_width",
-   "message": "The half width, 4.39 mm, is more than 10% from the snap chain's 8.78 mm at this pitch: it must be between 7.902 and 9.658 mm. Check the number, or measure the chain again."
+   "message": "The pin diameter, 8.78 mm, is more than 10% from the snap chain's 17.56 mm at this pitch: it must be between 15.804 and 19.316 mm. Check the number, or measure the chain again."
   },
   {
    "link": "2;base=snap;p=13;zz=1;k=v",
@@ -410,7 +410,7 @@
     "half_width_mm": 3.9
    },
    "error": "half_width",
-   "message": "The half width, 3.9 mm, is more than 10% from the snap chain's 4.39 mm: it must be between 3.951 and 4.829 mm. Check the number, or measure the chain again."
+   "message": "The pin diameter, 7.8 mm, is more than 10% from the snap chain's 8.78 mm: it must be between 7.902 and 9.658 mm. Check the number, or measure the chain again."
   },
   {
    "fields": {

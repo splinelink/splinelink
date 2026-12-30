@@ -8,7 +8,7 @@
 // and all. A change here is made there too.
 //
 // A link names its preset (`base`) and carries what differs from chain to chain
-// within a run: the pitch, and optionally the half width, the fiducials' shade,
+// within a run: the pitch, and optionally the half width (half the pin diameter, which is what people read and type), the fiducials' shade,
 // the colour channel and the pin count. Everything else comes from the preset.
 
 import { atPitch, GRAY_CHANNELS, makeSpec, scaleOf } from "./chain";
@@ -47,7 +47,7 @@ export type ChainLinkErrorCode =
  * `code` says which check failed; the test vectors name it. */
 export class ChainLinkError extends PipelineError {
   override name = "ChainLinkError";
-  /** `range`: for a pitch or a half width out of range, what it may be, and the design's at the chain's scale, mm. */
+  /** `range`: for a pitch or a pin diameter out of range, what it may be, and the design's at the chain's scale, mm. */
   constructor(readonly code: ChainLinkErrorCode, message: string, readonly range?: { lo: number; hi: number; design: number }) {
     super(message);
   }
@@ -137,8 +137,8 @@ function checkHalfWidth(half: number, link: ChainLink, presets: PresetNumbers): 
   if (!(Math.abs(half - design) <= HALF_WIDTH_BAND * design + 1e-9)) {
     const at = chainScale(link, presets) === 1 ? "" : " at this pitch";
     throw new ChainLinkError("half_width",
-      `The half width, ${fmtMm(half)} mm, is more than ${Math.round(HALF_WIDTH_BAND * 100)}% from the ${link.base} chain's ${fmtMm(design)} mm${at}: `
-      + `it must be between ${fmtMm(lo)} and ${fmtMm(hi)} mm. Check the number, or measure the chain again.`, { lo, hi, design });
+      `The pin diameter, ${fmtMm(2 * half)} mm, is more than ${Math.round(HALF_WIDTH_BAND * 100)}% from the ${link.base} chain's ${fmtMm(2 * design)} mm${at}: `
+      + `it must be between ${fmtMm(2 * lo)} and ${fmtMm(2 * hi)} mm. Check the number, or measure the chain again.`, { lo: 2 * lo, hi: 2 * hi, design: 2 * design });
   }
 }
 
@@ -175,7 +175,7 @@ export function checkLink(link: ChainLink, presets: PresetNumbers): ChainLink {
 /** The `cal` parameter's value, "1;base=snap;p=12.987;h=4.39;k=k". Numbers are rounded to
  * 3 decimals (half up) first, then checked. */
 export function linkValue(link: ChainLink, presets: PresetNumbers): string {
-  for (const [what, x] of [["pitch", link.pitch_mm], ["half width", link.half_width_mm]] as const) {
+  for (const [what, x] of [["pitch", link.pitch_mm], ["pin diameter", link.half_width_mm]] as const) {
     if (x !== undefined && !Number.isFinite(x)) {
       throw new ChainLinkError("number", `The ${what} must be a number of millimetres, such as 12.987.`);
     }
@@ -280,7 +280,7 @@ export function parseLink(text: string, presets: PresetNumbers): ChainLink {
   }
   const link: ChainLink = { base, pitch_mm: number("p", "pitch", p) };
   const h = given.get("h"), shade = given.get("shade"), ch = given.get("ch");
-  if (h !== undefined) link.half_width_mm = number("h", "half width", h);
+  if (h !== undefined) link.half_width_mm = number("h", "pin radius", h);
   if (shade !== undefined) link.fiducial_shade = shade as ChainLink["fiducial_shade"];
   if (ch !== undefined) link.gray_channel = ch as GrayChannel;
   if (n !== undefined) link.n_pins = Number(n);

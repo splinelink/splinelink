@@ -9,8 +9,7 @@
   -> public/splinelink-blender-extension.zip, onshape/splinelink.fs
   -> public/splinelink-onshape.fs
 - the chain's model files and their license (models/) -> public/models/: the default chain
-  laid out to print, each part alone (both made by step_parts.py) and the reference link,
-  with public/models/files.json listing them for the /print/ page
+  laid out to print and each part alone (both made by step_parts.py), with public/models/files.json listing them for the /print/ page
 
 First it checks that web/package.json's version (what the pages show) is
 splinelink's __version__: one product, one number.
@@ -60,21 +59,19 @@ def addin_zip(dest: Path, src: Path = ROOT / "fusion" / "splinelink", folder: st
 
 # The models /print/ offers (models/README.md says which file is which). The file to print, whose
 # three parts lie in one place, goes out as the default chain's plate and each part alone (step_parts.py);
-# the reference link goes out as it is. The mesh models/snap-link.stl.gz is for fixed-chain, not offered.
+# the untilted link, for changing the design, is only in the repository (README.md, Remix the chain), and so is the mesh.
 PRINT_FILE = "3DP_Link_Ver_MF_deskew.step"
-REFERENCE_FILE = "3DP_Link_Ver_MF.step"
 
 
 def models(dest: Path, pins: int) -> list[dict]:
     """The model files and their license in dest, and their list (files.json). `pins`: the default chain's."""
-    # PLACEHOLDER: the ready-to-print 3MF (docs/open-items.md, Before launch) isn't in models/ yet. Once it is, copy it here as the
-    # reference is, list it, and point print/index.html's download at it.
+    # PLACEHOLDER: the ready-to-print 3MF (docs/open-items.md, Before launch) isn't in models/ yet. Once it is, copy it here,
+    # list it, and point print/index.html's download at it.
     src = ROOT / "models"
     if dest.is_dir():
         shutil.rmtree(dest)
     dest.mkdir()
-    shutil.copyfile(src / REFERENCE_FILE, dest / REFERENCE_FILE)
-    made = [*write_parts(src / PRINT_FILE, dest, pins), (REFERENCE_FILE, "The reference link, untilted: for CAD and remixes")]
+    made = write_parts(src / PRINT_FILE, dest, pins)
     listed = [{"file": name, "bytes": (dest / name).stat().st_size, "what": what} for name, what in made]
     shutil.copyfile(src / "LICENSE", dest / "LICENSE.txt")
     (dest / "files.json").write_text(json.dumps({"files": listed, "license": "LICENSE.txt"}, indent=2) + "\n", encoding="utf-8")

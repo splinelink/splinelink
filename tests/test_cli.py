@@ -117,7 +117,7 @@ def test_plaque_command_writes_its_files(tmp_path, capsys):
 
 def test_chain_link_command_makes_the_link_and_card(tmp_path, capsys):
     card = tmp_path / "card.svg"
-    assert main(["chain-link", "--pitch", "12.987", "--half-width", "4.39", "--qr", str(card)]) == 0
+    assert main(["chain-link", "--pitch", "12.987", "--pin-diameter", "8.78", "--qr", str(card)]) == 0
     out = capsys.readouterr().out
     assert out.splitlines()[0] == "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k"
     assert card.read_text().startswith("<?xml") and "pitch 12.987 mm" in card.read_text()
@@ -152,7 +152,7 @@ def test_a_chain_off_its_pitch_measured_with_its_card(tmp_path, capsys):
     card = "https://splinelink.com/phone/#cal=1;base=snap;p=13.2;k=" + check_character("1;base=snap;p=13.2")
     by_card = measured("--chain-link", card)
     assert by_card["truth_comparison"] == by_pitch["truth_comparison"]
-    assert "pitch 13.2 mm, half width 4.39 mm (calibrated, from the chain card)" in capsys.readouterr().out
+    assert "pitch 13.2 mm, pin diameter 8.78 mm (calibrated, from the chain card)" in capsys.readouterr().out
 
 
 def test_chain_link_on_measure_is_checked(tmp_path, capsys):
@@ -165,7 +165,7 @@ def test_chain_link_on_measure_is_checked(tmp_path, capsys):
     assert "not both" in capsys.readouterr().err
     assert main(["measure", photo, "--out", str(tmp_path / "res"),
                  "--chain-link", "#cal=1;base=snap;p=13;ch=b;k=" + check_character("1;base=snap;p=13;ch=b")]) == 0
-    assert "pitch 13 mm, half width 4.39 mm, channel b (calibrated, from the chain card)" in capsys.readouterr().out
+    assert "pitch 13 mm, pin diameter 8.78 mm, channel b (calibrated, from the chain card)" in capsys.readouterr().out
     assert main(["measure", photo, "--out", str(tmp_path / "res"), "--channel", "luma",       # --channel wins
                  "--chain-link", "#cal=1;base=snap;p=13;ch=b;k=" + check_character("1;base=snap;p=13;ch=b")]) == 0
-    assert "half width 4.39 mm (calibrated" in capsys.readouterr().out
+    assert "pin diameter 8.78 mm (calibrated" in capsys.readouterr().out

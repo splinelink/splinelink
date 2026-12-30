@@ -61,8 +61,8 @@ def main(argv: list[str] | None = None) -> int:
                         "calibrated numbers, instead of --chain (docs/chain-link.md)")
     p.add_argument("--pitch", type=float, help="the chain's pitch, mm, measured over several links "
                                                "(default: the chain file's or the card's)")
-    p.add_argument("--half-width", type=float, help="pin line to the contact edge, mm "
-                                                    "(default: the chain file's or the card's)")
+    p.add_argument("--pin-diameter", type=float, help="the chain's width across a pin, mm "
+                                                      "(default: the chain file's or the card's)")
     p.add_argument("--out", type=Path, default=Path("out"))
     p.add_argument("--focal-35mm", type=float,
                    help="35 mm-equivalent focal length; overrides EXIF")
@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("chain-link", help="make a chain card's link and QR code from the chain's measured numbers")
     p.add_argument("--pitch", type=float, required=True, help="pitch measured over several links, mm (up to 3 decimals)")
-    p.add_argument("--half-width", type=float, help="half the sleeve's width across, mm (default: the preset's)")
+    p.add_argument("--pin-diameter", type=float, help="the chain's width across a pin, mm (default: the preset's)")
     p.add_argument("--shade", choices=SHADES, help="the fiducials' shade (default: the preset's, light)")
     p.add_argument("--channel", choices=GRAY_CHANNELS, help="the colour channel detection reads (default: the "
                                                        "preset's, luma)")
@@ -239,14 +239,14 @@ def _measure(args, spec: ChainSpec) -> int:
         spec = replace(spec, n_pins=args.pins)
     if args.pitch is not None:
         spec = at_pitch(spec, args.pitch)
-    if args.half_width is not None:
-        spec = replace(spec, half_width_mm=args.half_width)
+    if args.pin_diameter is not None:
+        spec = replace(spec, half_width_mm=args.pin_diameter / 2)
     link = getattr(args, "link", None)
-    if link is not None or args.pitch is not None or args.half_width is not None:
+    if link is not None or args.pitch is not None or args.pin_diameter is not None:
         source = "the chain card" if link is not None else "the command line"
         name = link.base if link is not None else args.chain.name
         channel = "" if spec.gray_channel == "luma" else f", channel {spec.gray_channel}"
-        print(f"chain: {name}, pitch {spec.pitch_mm:g} mm, half width {spec.half_width_mm:g} mm{channel} "
+        print(f"chain: {name}, pitch {spec.pitch_mm:g} mm, pin diameter {2 * spec.half_width_mm:g} mm{channel} "
               f"(calibrated, from {source})")
     result = process_photo(args.photo, spec, args.out, focal_35mm=args.focal_35mm,
                            side=args.side, truth_path=args.truth, compare_truth=True)
@@ -301,7 +301,7 @@ def _synth(args, spec: ChainSpec) -> int:
 def _chain_link(args) -> int:
     from splinelink.chainlink import ChainLink, card_svg, link_url, preset_specs
     presets = preset_specs()
-    link = ChainLink(base=args.base, pitch_mm=args.pitch, half_width_mm=args.half_width,
+    link = ChainLink(base=args.base, pitch_mm=args.pitch, half_width_mm=None if args.pin_diameter is None else args.pin_diameter / 2,
                      fiducial_shade=args.shade, gray_channel=args.channel, n_pins=args.pins)
     url = link_url(link, presets, args.page)
     print(url)

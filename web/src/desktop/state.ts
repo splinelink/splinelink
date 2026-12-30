@@ -196,7 +196,7 @@ function presetOf(c: Curve): string | undefined {
   return Object.keys(page.chains).find((k) => chainLabel(k) === c.chain.name);
 }
 
-/** ", calibrated" after a curve's pitch or half width when it is not its preset's (a calibrated chain, D30). */
+/** ", calibrated" after a curve's pitch or pin diameter when it is not its preset's (a calibrated chain, D30). */
 export function calibrated(c: Curve, field: "pitch_mm" | "half_width_mm"): string {
   const key = presetOf(c);
   return key && fmtMm(page.chains[key]![field]) !== fmtMm(c.chain[field]) ? ", calibrated" : "";
@@ -266,7 +266,7 @@ export function pairUrl(): string {
     store.get(PHONE_CHAIN_KEY) || null, store.get(USE_CHAIN_KEY) || null);
 }
 
-/** The Into CAD panel above Copy points, until it is done with, and only while no CAD program is picked (it offers
+/** The Into CAD panel above the exports, until it is done with, and only while no CAD program is picked (it offers
  * the pick; a pick shows its hints there instead). */
 export function intoCadOpen(): boolean {
   return !FUSION && !store.get(INTO_CAD_KEY) && readPick(store.get(CAD_KEY)).length === 0;

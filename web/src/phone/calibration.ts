@@ -71,7 +71,7 @@ export function findChain(list: readonly Calibration[], key: string | null | und
   return key ? list.find((x) => calKey(x, presets) === key) : undefined;
 }
 
-/** "Calibrated snap-fit chain · pitch 12.987 mm", and the half width and the pins when they differ from the preset's
+/** "Calibrated snap-fit chain · pitch 12.987 mm", and the pin diameter and the pins when they differ from the preset's
  * (two chains from one printer have the same pitch). */
 export function calLabel(c: { base: string; pitch_mm: number; half_width_mm?: number; n_pins?: number; via?: Calibration["via"] }, presets: PresetNumbers): string {
   const name = chainLabel(c.base);
@@ -79,7 +79,7 @@ export function calLabel(c: { base: string; pitch_mm: number; half_width_mm?: nu
   const nominal = designHalf(c, presets), scale = scaleText(c, presets);
   if (scale) parts.push(scale);
   if (c.half_width_mm !== undefined && (nominal === undefined || fmtMm(c.half_width_mm) !== fmtMm(nominal))) {
-    parts.push(`half width ${fmtMm(c.half_width_mm)} mm`);
+    parts.push(`pin diameter ${fmtMm(2 * c.half_width_mm)} mm`);
   }
   const pins = otherPins(c, presets);
   if (pins !== undefined) parts.push(`${pins} pins`);
@@ -117,13 +117,13 @@ function typedNumber(text: string, what: string): number | null {
   return Math.floor(Number(t) * 1000 + 0.5) / 1000;
 }
 
-/** An entry from Settings' Type a pitch: the pitch (required) and the half width (optional), checked
+/** An entry from Settings' Type a pitch: the pitch (required) and the pin diameter (optional), checked
  * as a card's are. Throws ChainLinkError with a message for the person. */
-export function typedChain(base: string, pitchText: string, halfWidthText: string, presets: PresetNumbers, now: number): Calibration {
+export function typedChain(base: string, pitchText: string, pinDiameterText: string, presets: PresetNumbers, now: number): Calibration {
   const pitch = typedNumber(pitchText, "pitch");
   if (pitch === null) throw new ChainLinkError("missing", "Enter the chain's pitch in millimeters, measured over several links.");
-  const half = typedNumber(halfWidthText, "half width");
-  const link: ChainLink = { base, pitch_mm: pitch, ...(half !== null ? { half_width_mm: half } : {}) };
+  const pin = typedNumber(pinDiameterText, "pin diameter");
+  const link: ChainLink = { base, pitch_mm: pitch, ...(pin !== null ? { half_width_mm: Math.floor(pin * 500 + 0.5) / 1000 } : {}) };
   checkLink(link, presets);
   return { ...link, via: "typed", at: now };
 }

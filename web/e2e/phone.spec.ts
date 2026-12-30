@@ -106,7 +106,7 @@ function acceptPairing(p: Page): void {
 /** A chain measured with the computer's calibration wizard, as its pairing code's `use=` carries it (its check character
  * as linkValue writes it: src/phone/calibration.test.ts), and what the phone calls it. */
 const USE_VALUE = "1;base=snap;p=12.94;h=4.44;k=l";
-const USE_LABEL = "Calibrated snap-fit chain · pitch 12.94 mm · half width 4.44 mm";
+const USE_LABEL = "Calibrated snap-fit chain · pitch 12.94 mm · pin diameter 8.88 mm";
 let photoId: string;
 /** The engine's files for photoId as last measured (the Copy points test). */
 let photoFiles: Record<string, string>;
@@ -853,11 +853,11 @@ test.describe("paired with a computer", () => {
     await page.locator("#x-nm input.rename").press("Escape");
     await expect(page.locator("#x-nm")).toHaveText("Pipe 1.5in, left");
     await expect(phoneItem(photoId)).toHaveAttribute("aria-label", /^Open Pipe 1\.5in, left,/);
-    // On the computer: beside the star and over the tile, the view named after it, the photo's name in the readout.
+    // On the computer: beside the star and over the tile, the view named after it, the photo's name in the tile's tooltip.
     await expect(row.locator(".tl")).toHaveText("Pipe 1.5in, left", PACED);
     await expect(desktop.locator(".view .nm")).toHaveText("Pipe 1.5in, left");
     await expect(desktop.locator(".view")).toHaveAttribute("aria-label", "Pipe 1.5in, left");
-    await expect(desktop.locator(".read .spec")).toContainText("pipe.jpg");          // the photo's name, for reference
+    await expect(row).toHaveAttribute("title", /^pipe\.jpg · /);
     await expect(desktop.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in, left-curve.dxf");
     // Renamed on the computer by clicking the name: Enter keeps it.
     await desktop.getByRole("button", { name: "Rename Pipe 1.5in, left" }).click();

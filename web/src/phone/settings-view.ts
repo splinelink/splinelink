@@ -348,12 +348,12 @@ export function mountSettings(): void {
     sayChain(before);
   };
   $("s-cal-add").onclick = () => {
-    const pitch = $<HTMLInputElement>("s-cal-pitch"), half = $<HTMLInputElement>("s-cal-half");
+    const pitch = $<HTMLInputElement>("s-cal-pitch"), pin = $<HTMLInputElement>("s-cal-pin");
     try {
-      const before = s(), c = typedChain(presetKey(state.chains, s().chain), pitch.value, half.value, state.chains, Date.now());
+      const before = s(), c = typedChain(presetKey(state.chains, s().chain), pitch.value, pin.value, state.chains, Date.now());
       // A typed pitch is this chain's, measured: it says nothing of how many pins the chain has.
       setSettings({ ...useChain(before, c, state.chains), pins: before.pins });
-      pitch.value = half.value = "";
+      pitch.value = pin.value = "";
       sayChain(before);
     } catch (err) {
       if (!(err instanceof ChainLinkError)) throw err;
