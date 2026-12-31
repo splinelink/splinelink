@@ -196,6 +196,8 @@ test("a picked photo: the pins as native Python finds them", async () => {
   await expect(page.locator(".here [data-out=status]")).toHaveText(/^Measured \d+ points\.$/);
   await expect(page.locator(".here .nums")).toContainText("13 of 13");
   await expect(page.locator(".here [data-here=add]")).toBeEnabled();
+  // No chain is set in this browser: the design's pitch, and the page says so (D51).
+  await expect(page.locator(".here .note.warn", { hasText: "This chain isn't calibrated" })).toContainText("the design pitch of 13 mm");
   const js = await scripts();
   const later = js.filter((s) => !jsAtOpen.has(s.name));
   log(`photo to pins: ${(t.sinceDrop / 1000).toFixed(1)} s from the pick (engine load included; ${(wall / 1000).toFixed(1)} s in the test),`,
@@ -600,7 +602,7 @@ test("Colours: orange rims on off-white links are not found in gray; Find colour
   await expect(colours).toHaveValue("light");
   await expect(page.locator(".here [data-out=colours-other]")).toBeHidden();
   await colours.selectOption("dark");
-  await expect(page.locator(".here .problem .raw")).toContainText("found 2 fiducials", { timeout: 120_000 });     // gray: two rims of 13
+  await expect(page.locator(".here .problem .raw")).toContainText("found 2 rim(s)", { timeout: 120_000 });     // gray: two rims of 13
   await page.locator(".here .read [data-here=find]").click();
   await expect(pins()).toHaveCount(13, { timeout: 180_000 });
   await expect(page.locator(".here .nums")).toContainText("13 of 13");

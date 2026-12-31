@@ -58,7 +58,7 @@ describe("setup card", () => {
     expect(row({}, "focal")).toMatchObject({
       label: "Lens", done: false, action: { id: "teach", label: "Choose photo" },
       text: "Take any photo with your phone's camera app, then choose that photo here. splinelink reads the lens's focal length from the photo, "
-        + "which makes measurements more accurate. You only need to do this once per phone.",
+        + "which makes measurements more accurate. The phone keeps the lens until its browser's data is cleared.",
     });
   });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Remark } from "../core/remarks";
 import type { MeasurementResult } from "../core/types";
-import { errorAdvice, errorTitle, failureText, focalStatus, measurementRows, numbers, photoFocalText, keptText, readRemark, spaceText, visitNote, visitToast } from "./wording";
+import { errorAdvice, errorTitle, failureText, focalStatus, measurementRows, numbers, photoFocalText, keptText, readRemark, spaceText, uncalibratedText, visitNote, visitToast } from "./wording";
 
 describe("wording", () => {
   it("puts the core's warnings in plain words", () => {
@@ -80,6 +80,17 @@ describe("a focal length the page supplied", () => {
     expect(photoFocalText({ why: "lens", lens: "Pixel 7 Pro back camera 6.81mm f/1.85" })).toMatch(/^remembered for Pixel 7 Pro/);
     expect(photoFocalText({ why: "frame", lens: null })).toMatch(/focal length in Settings.*video frame/);
     expect(photoFocalText({ why: "frame", lens: "Back Camera" })).toMatch(/camera's last photo/);
+  });
+});
+
+describe("a curve measured without its chain's calibration", () => {
+  it("says what was used and what to do, or that the phone has the calibration now", () => {
+    expect(uncalibratedText("13", false)).toEqual({ title: "This chain isn't calibrated",
+      text: "splinelink used the design pitch of 13 mm, so the curve can be slightly too large or too small. Scan the code on the chain's card, or "
+        + "calibrate the chain. The virtual chain on a computer screen doesn't need a calibration." });
+    expect(uncalibratedText("13", false, "mouse").text).toMatch(/Pair the phone that has the chain's calibration, or calibrate the chain on the print page\.$/);
+    expect(uncalibratedText("13", true, "mouse").text).toMatch(/Choose your chain under Chain style\.$/);
+    expect(uncalibratedText("13", true).text).toBe("splinelink used the design pitch of 13 mm, so the curve can be slightly too large or too small.");
   });
 });
 

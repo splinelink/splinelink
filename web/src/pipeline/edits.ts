@@ -148,7 +148,7 @@ function likeAt(p: Vec2, refs: readonly Fiducial[]): Fiducial {
  * says (edits._from_spacing). */
 function fromSpacing(pts: readonly Vec2[], spec: ChainSpec): Fiducial {
   if (pts.length < 2) {
-    throw new PipelineError("no fiducial was detected to compare with; click at least two pins to say how big they are");
+    throw new PipelineError("no rim was detected to compare with; click at least two pins to say how big they are");
   }
   const nearest = pts.map((p, i) => Math.min(...pts.map((q, j) => (i === j ? Infinity : norm2(p[0] - q[0], p[1] - q[1])))));
   const d = (median(nearest) * spec.fiducial_mm) / spec.pitch_mm;

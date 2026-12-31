@@ -71,6 +71,7 @@ const CHAIN_VIA: Record<Calibration["via"], string> = {
   typed: "Entered by hand",
   calibrated: "Calibrated",
   phone: "From the phone",
+  computer: "From your computer",
 };
 
 /** The calibration wizard, from the phone page (inside the Home Screen app's scope). */
@@ -91,7 +92,7 @@ function chainRow({ cal }: SetupInput, next: boolean): SetupRow {
 
 const LENS_HOW = "Take any photo with your phone's camera app, then choose that photo here";
 const LENS_WHY = "splinelink reads the lens's focal length from the photo, which makes measurements more accurate. "
-  + "You only need to do this once per phone.";
+  + "The phone keeps the lens until its browser's data is cleared.";
 
 function focalRow({ focal }: SetupInput, next: boolean): SetupRow {
   const row = { key: "focal", label: "Lens", next } as const;

@@ -145,7 +145,7 @@ export function measureDetections(
 }
 
 function fewRims(found: number): PipelineError {
-  return new PipelineError(`found ${found} fiducials; need the whole chain in view`, { code: "few_rims", found });
+  return new PipelineError(`found ${found} rim(s); need the whole chain in view`, { code: "few_rims", found });
 }
 
 function canOrder(fids: readonly Fiducial[]): boolean {

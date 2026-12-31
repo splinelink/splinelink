@@ -146,6 +146,8 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 - [ ] 7. **Check one purchase from start to end:** the button opens the checkout, the order arrives in Stripe, and the count falls by one within about a minute.
 - [ ] **To confirm: a payment link turned off by hand with chains left.** `/buy/` then shows no count and leaves the button on, and Stripe's own page says that the link is closed. It doesn't say "Sold out", because that would not be true (`chainsLeft` in `web/stock/worker.ts`).
 
+- [ ] 8. **Email each buyer the chain's calibration when it ships** (D50; `/buy/` and the FAQ say so, so this has to be in place when buying opens). `uv run splinelink chain-link --pitch 12.94 --pin-diameter 8.88 --qr out/card.svg` prints the link and draws the card. Send the link as text, with the QR code as a PNG or PDF, because many email programs don't show an SVG. The sent emails are then also the record from which a lost card can be replaced.
+
 **Link previews**
 
 - [ ] **See them where links are shared,** after the next deploy (built 2026-12-28; messengers read only the live site). Send `https://splinelink.com` and `https://splinelink.com/buy/` to yourself in Messages and in one other messenger or forum: each should show the ukulele picture and the page's title. Then share the phone page from the phone's browser and open that link on a computer. The preview should be the home page's. Where the link itself opens `/phone/` on the computer, is that good enough? Optional: give `https://splinelink.com/sitemap.xml` to Google's Search Console.
@@ -161,6 +163,21 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 
 - [ ] **Turn off Cloudflare's Web Analytics for `splinelink.com`** (in the dashboard). Cloudflare adds its script to every page (still there on 2026-12-27); the security policy blocks it, so nothing is sent, but each page logs an error, and turning it off keeps the "no analytics" line simple.
 - [ ] **Read *The iPhone app* on `/privacy/` and `/support/` against the build that goes to Apple** (D44). Both describe the app as it will be: in the App Store, with iCloud on.
+- [ ] **Read *The Android app* on both pages against the build that goes to Google Play** (D44), and follow the refund link.
+
+**FAQ** (`/faq/`, built 2026-12-31; D49)
+
+- [ ] **Two answers to read again.** The owner reads *What does the iPhone app add?* after publishing and will revise *Which phones work?* (it says less tested on Android) after *Android, in one sitting*.
+- [ ] **When the Android app is released,** change *What does the iPhone app add?* ("An Android app is in development") and *What is free, and what costs money?*. `/privacy/` and `/support/` already describe that app as released. Its curves don't sync between phones, as the iPhone app's do.
+- [ ] **Add when known:** shipping, returns and a broken link (once checkout has them), and that splinelink can replace a lost card, if it will.
+- [ ] **What the walk through the site as a newcomer found** (2026-12-31, in Chromium):
+  - The home page's Chain step says to scan the card, but nothing changes on the computer until the phone is paired. The text says so and is easy to miss.
+  - One number has several names: *Pitch* in setup is *Link length* beside a curve, and the error is *Links*, *Link error* or *Link length error*.
+  - The retired O-ring chain is still in the chain menus, and a newcomer can't tell what it is.
+  - `/buy/`'s button is off with no reason given, while the page sends people to the checkout page for price, shipping and returns. Stripe settles it (above).
+  - `/print/` says "as long as you need", but its picker stops at 100 pins and only 13 has been tried on a real chain. Its print file is a STEP until the 3MF is there (*Print page*, above).
+- [ ] **Email the card, on real devices** (D50; checked only as far as the link in Chromium). At the end of the calibration on the iPhone, and on a computer: does the email open filled in? Send it, then tap its link on the phone, in Mail and in Gmail: is the whole link tappable, to the last character, and is the chain set?
+- [ ] **Recommend Add to Home Screen** in *How do I avoid losing my chain's calibration?*, if the iPhone checks pass (*iPhone: what is new*, 7).
 
 **Logo, legal and the iPhone app**
 

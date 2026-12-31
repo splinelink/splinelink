@@ -77,7 +77,7 @@ def test_what_goes_wrong_is_said_in_a_line(tmp_path, capsys):
     spec = load_chain_spec(default_chain_path())           # measure's default: the snap-fit chain
     write_synthetic_photo(tmp_path / "chain.jpg", s_curve_pins(spec), spec, (2000, 1500))
     runs = {
-        "found 0 fiducials": ["measure", str(tmp_path / "blank.jpg")],
+        "found 0 rim(s)": ["measure", str(tmp_path / "blank.jpg")],
         "is not a photo this program can read": ["measure", str(tmp_path / "notes.jpg")],
         "No such file": ["measure", str(tmp_path / "missing.jpg")],
         "n_pins must be >= 3": ["measure", str(tmp_path / "chain.jpg"), "--pins", "2"],

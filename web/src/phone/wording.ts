@@ -150,6 +150,19 @@ export function measurementRows(r: MeasurementResult, expectedPins: number, foca
   ];
 }
 
+/** Under a curve measured with the design's pitch, because the phone had no calibration for the chain (a browser that has
+ * cleared its data, or a chain never calibrated). `has`: it has one now; on the computer (`mouse`), one to choose. */
+export function uncalibratedText(pitch: string, has: boolean, input: Input = "touch"): Reading {
+  const why = `splinelink used the design pitch of ${pitch} mm, so the curve can be slightly too large or too small.`;
+  if (input === "mouse") {
+    return { title: "This chain isn't calibrated", text: `${why} ${has ? "Choose your chain under Chain style."
+      : "Pair the phone that has the chain's calibration, or calibrate the chain on the print page."}` };
+  }
+  return has ? { title: "This curve was measured without your chain's calibration", text: why }
+    : { title: "This chain isn't calibrated",
+      text: `${why} Scan the code on the chain's card, or calibrate the chain. The virtual chain on a computer screen doesn't need a calibration.` };
+}
+
 /** What the phone keeps (the list of photos): photos with their size, curves whose photo is gone, and the limit. */
 export function spaceText(photos: number, bytes: number, curvesOnly: number): string {
   const mb = bytes / 1e6;

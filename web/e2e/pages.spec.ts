@@ -1,6 +1,6 @@
 // The small pages beside the tool: /print/ (how many pins, the files, the guide and the calibration wizard, its pairing code and
 // its card), /phone/calibrate/ (the wizard on a phone), /buy/ (the checkout's button, off when the build has none), /about/ (the opening
-// and its demo), /privacy/ and /support/;
+// and its demo), /faq/, /privacy/ and /support/;
 // the header and footer they share; the addresses that lead on (/start/, /calibrate/, and / on a phone); and the desktop
 // page's links to them (never in Fusion).
 //
@@ -189,6 +189,17 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   await expect(page.locator("#print-card")).toBeHidden();
   await expect(page.locator("main")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
+  // Email the card: the card's own link, never the pairing; and the same link copied, for email in a browser.
+  const mail = new URL((await result.locator('[data-act="email"]').getAttribute("href"))!);
+  const cardLink = mail.searchParams.get("body")!.split("\r\n")[1]!;
+  expect(mail.pathname).toBe("");
+  expect(cardLink).toMatch(/^https:\/\/splinelink\.com\/phone\/#cal=1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
+  expect(mail.href).not.toContain("pair");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await result.locator('[data-act="copy-card"]').click();
+  await expect(result.locator('[data-act="copy-card"]')).toHaveText("Link copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(cardLink);
+  await expect(result.locator('[data-act="copy-card"]')).toHaveText("Copy the card's link");
   // Back to the steps, then Skip clears each step's field: the outside span alone still makes a chain.
   await result.locator('[data-act="back"]').click();
   await expect(wiz).toHaveAttribute("data-step", "3");
@@ -217,6 +228,7 @@ test.describe("on a phone", () => {
     await expect(result.locator("[data-result-pitch]")).toHaveText("12.94 mm");
     await expect(result.locator("h2")).toHaveText("Saved on this phone");
     await page.screenshot({ path: path.join(SHOTS, "calibrate-phone.png"), fullPage: true });
+    const mail = new URL((await result.locator('[data-act="email"]').getAttribute("href"))!);
     // Done, the way back, is as wide as the screen allows.
     const done = result.getByRole("link", { name: "Done" });
     expect((await done.boundingBox())!.width).toBeGreaterThan(300);
@@ -225,6 +237,12 @@ test.describe("on a phone", () => {
     const chain = page.locator('#setup [data-row="chain"]');
     await expect(chain).toHaveClass("done");
     await expect(chain.locator(".tx")).toHaveText("Calibrated · pitch 12.94 mm");
+    // The emailed link brings the chain back to a phone whose browser has cleared it.
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("about:blank");
+    await page.goto(`./phone/${new URL(mail.searchParams.get("body")!.split("\r\n")[1]!).hash}`);
+    await expect(chain).toHaveClass("done");
+    await expect(chain.locator(".tx")).toContainText("pitch 12.94 mm");
   });
 
   test("a longer chain: the count picked on /print/ is the wizard's, can be changed in it, and is saved with the chain", async ({ page }) => {
@@ -343,7 +361,7 @@ test("the small pages: their header and footer lead to each other, and nothing l
   // The privacy page says every page loads only from this site.
   const origin = new URL(baseURL!).origin, elsewhere: string[] = [];
   page.on("request", (r) => { if (new URL(r.url()).origin !== origin) elsewhere.push(r.url()); });
-  const PAGES = [["print", "Print your own chain"], ["buy", "Buy a calibrated chain"], ["about", "A ruler for curves."], ["privacy", "Privacy"], ["support", "Support"]] as const;
+  const PAGES = [["print", "Print your own chain"], ["buy", "Buy a calibrated chain"], ["about", "A ruler for curves."], ["faq", "Frequently asked questions"], ["privacy", "Privacy"], ["support", "Support"]] as const;
   for (const [from, title] of PAGES) {
     await page.goto(`./${from}/`, { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toHaveText(title);
@@ -363,6 +381,34 @@ test("the small pages: their header and footer lead to each other, and nothing l
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("./print/");
   for (const a of await page.locator("footer a, .top nav a").all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+test("the FAQ: each question has an address of its own, and every link in it and to it leads somewhere", async ({ page, request }) => {
+  await page.goto("./faq/");
+  const ids = await page.locator("main h2, main h3").evaluateAll((hs) => hs.map((h) => h.id));
+  expect(ids).not.toContain("");
+  expect(new Set(ids).size).toBe(ids.length);
+  // The site's own links on the page, and the links to its questions from the other pages.
+  const hrefs = (at: string) => page.locator(at).evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+  const to = await hrefs("main a:not([href^='http']):not([href^='mailto:'])");
+  for (const from of ["buy", "support"]) {
+    await page.goto(`./${from}/`);
+    const found = await hrefs("main a[href*='/faq/']");
+    expect(found, from).toHaveLength(1);
+    to.push(...found);
+  }
+  for (const at of new Set(to)) {
+    const { hash } = new URL(at), res = await request.get(at);
+    expect(res.status(), at).toBe(200);
+    // #try isn't a place on the home page: it opens the virtual chain (src/desktop/try.ts).
+    if (hash && hash !== "#try") expect(await res.text(), at).toContain(`id="${hash.slice(1)}"`);
+  }
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("./faq/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: path.join(SHOTS, `faq-${width}.png`), fullPage: true });
+  }
 });
 
 test("the old addresses lead on: /start/ to the tool, /calibrate/ to the wizard on /print/", async ({ page }) => {
@@ -395,14 +441,14 @@ test("the desktop page's links to the other pages: in its columns and its last l
     await expect(page).toHaveURL(new RegExp(`/${at.includes("#") ? at : `${at}/`}$`));
   }
   await page.goto("./");
-  await expect(page.locator("#foot-links a")).toHaveText(["About", "Support", "Source", "Privacy"]);
+  await expect(page.locator("#foot-links a")).toHaveText(["About", "FAQ", "Support", "Source", "Privacy"]);
   await page.locator("#foot-links").getByRole("link", { name: "Privacy" }).click();
   await expect(page).toHaveURL(/\/privacy\/$/);
 });
 
 test("every page links the logo's icons (brand/, npm run icons), and each is served", async ({ request, baseURL }) => {
   const TYPES: Record<string, RegExp> = { ico: /image\/(x-icon|vnd\.microsoft\.icon)/, svg: /image\/svg\+xml/, png: /image\/png/ };
-  for (const at of ["", "phone/", "print/", "calibrate/", "phone/calibrate/", "buy/", "start/", "about/", "privacy/", "support/"]) {
+  for (const at of ["", "phone/", "print/", "calibrate/", "phone/calibrate/", "buy/", "start/", "about/", "faq/", "privacy/", "support/"]) {
     const url = new URL(at, baseURL).href;
     const html = await (await request.get(url)).text();
     const links = [...html.matchAll(/<link rel="(icon|apple-touch-icon)" href="([^"]+)"/g)].map((m): [string, string] => [m[1]!, m[2]!]);

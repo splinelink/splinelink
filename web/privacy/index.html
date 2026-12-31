@@ -12,7 +12,7 @@
 <meta property="og:description" content="Your photos never leave the device they're taken on. No accounts, no cookies and no analytics.">
 <meta property="og:url" content="https://splinelink.com/privacy/">
 <!-- Privacy (/privacy/, D39, D44): what goes where, kept in step with what the pages do (relay/messages.ts lists what
-     the phone sends) and with the iPhone app, whose privacy policy this is too: the App Store and the app's Settings
+     the phone sends) and with the iPhone and Android apps, whose privacy policy this is too: the stores and the apps
      link here. The header and footer: src/pages/shell.ts. -->
 <link rel="stylesheet" href="../src/pages/pages.css">
 <link rel="stylesheet" href="../src/pages/privacy.css">
@@ -22,15 +22,16 @@
 <main class="doc">
   <h1>Privacy</h1>
   <p class="lede">Your photos never leave the device they're taken on. The phone that takes the photo also measures the curve. If you open a
-    photo on your computer instead, the photo is measured there and isn't sent anywhere. The website and the iPhone app have no
+    photo on your computer instead, the photo is measured there and isn't sent anywhere. The website and the apps have no
     accounts and no analytics, and the website has no cookies.</p>
   <table class="go">
     <thead><tr><th scope="col">What</th><th scope="col">Where it goes</th><th scope="col">Who can read it</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Photo</th><td>Nowhere. The photo is measured in your browser or in the iPhone app, and is never sent.</td><td>You</td></tr>
+      <tr><th scope="row">Photo</th><td>Nowhere. The photo is measured in your browser or in the iPhone or Android app, and is never sent.</td><td>You</td></tr>
       <tr><th scope="row">Curve</th><td>The curve's coordinates go from the phone to the computer you paired. They are encrypted and pass through a relay that doesn't store them.</td><td>You</td></tr>
-      <tr><th scope="row">Settings, pairing</th><td>Kept in each browser and in the iPhone app. The chain's measurements and the lens's focal length are also sent to your computer.</td><td>You</td></tr>
+      <tr><th scope="row">Settings, pairing</th><td>Kept in each browser and in the iPhone and Android apps. The chain's measurements and the lens's focal length are also sent to your computer.</td><td>You</td></tr>
       <tr><th scope="row">iCloud, for the iPhone app</th><td>If iCloud is on, curves and chains also sync through your own iCloud account. Photos don't.</td><td>You. Apple stores the data.</td></tr>
+      <tr><th scope="row">Backup, for the Android app</th><td>If the phone's backup is on, curves, chains and settings are in it, in your own Google account. Photos and pairings aren't.</td><td>You. Google stores the data.</td></tr>
       <tr><th scope="row">Your visit</th><td>Cloudflare, the web host</td><td>Cloudflare</td></tr>
     </tbody>
   </table>
@@ -44,7 +45,8 @@
     <li>the chain's measurements, and details of the curve's measurement, such as the camera's tilt and focal length</li>
     <li>the photo's file name, so you can tell the curves apart</li>
     <li>whether the phone's lens is set and whether the camera is open, so the computer can show the next step</li>
-    <li>the kind of phone and browser, such as "iPhone, Safari", or that the phone uses the iPhone app</li>
+    <li>the kind of phone and browser, such as "iPhone, Safari", or that the phone uses one of the apps, with an Android phone's
+      model, such as "Pixel 8"</li>
   </ul>
 
   <h2 id="encrypted">How it's encrypted</h2>
@@ -75,6 +77,15 @@
   <p>Apple handles the purchase of the iPhone app, under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>. Apple also
     gives app developers usage totals and crash reports from people who have chosen to share them.</p>
 
+  <h2 id="android">The Android app</h2>
+  <p>The splinelink Android app measures photos on the phone, and never sends the photos to splinelink or to the paired computer. The paired
+    computer gets the same details as from the website, with the same encryption.</p>
+  <p>Curves and photos are kept on the phone. If backup is on in the phone's settings, Android copies curves, chains and settings to your own
+    Google account. Google stores them there, and splinelink can't read them. The app leaves photos and pairings out of the backup, so a phone
+    that is set up from a backup has the curves without the photos. Curves don't sync between phones.</p>
+  <p>To delete photos or curves, open Settings in the Android app.</p>
+  <p>Google handles the purchase of the Android app, under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. Google also
+    gives app developers usage totals and crash reports from people who have chosen to share them.</p>
   <h2 id="fusion">The add-ins</h2>
   <p>The Fusion add-in shows this same website, with the same pairing and encryption. The add-ins don't send anything themselves. They only
     draw the curves you give them. splinelink doesn't control what Fusion or Onshape collect. Onshape stores the curve's points in your document.</p>
@@ -83,13 +94,14 @@
   <p>Cloudflare hosts the website and the relay. Like any web host, Cloudflare sees your IP address, your browser and the page you request. For
     the relay, Cloudflare also sees when you connect and the size of the encrypted messages. Cloudflare may keep records under
     <a href="https://www.cloudflare.com/privacypolicy/">its own policy</a>. splinelink doesn't use those records to track anyone. Chain purchases
-    are handled on Stripe's checkout page, under Stripe's privacy policy.</p>
+    are handled on Stripe's checkout page, under Stripe's privacy policy. The email address from the checkout is used to
+    send the calibration of your chain.</p>
 
   <h2 id="contact">Check it yourself</h2>
   <p>The code of the website, the relay and the add-ins is open:
-    <a href="https://github.com/splinelink/splinelink">github.com/splinelink/splinelink</a>. The code of the iPhone app isn't. Send questions about
+    <a href="https://github.com/splinelink/splinelink">github.com/splinelink/splinelink</a>. The code of the apps isn't. Send questions about
     privacy to <a href="mailto:support@splinelink.com">support@splinelink.com</a>.</p>
-  <p class="small">Updated 2026-12-23.</p>
+  <p class="small">Updated 2026-12-31.</p>
 </main>
 <!--footer-->
 </body>

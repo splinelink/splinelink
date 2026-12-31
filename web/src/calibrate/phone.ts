@@ -11,7 +11,8 @@ import { readPins } from "../print/length";
 import { LocalStore } from "../relay/store";
 import { PHONE_PREFIX } from "../relay/stores";
 import { $ } from "../ui/dom";
-import { html, type TemplateResult } from "../ui/html";
+import { html, nothing, type TemplateResult } from "../ui/html";
+import { measuredMail } from "./card-mail";
 import { loadPresets, measuredLink, type Presets } from "./design";
 import { resultNumbers, resultPitch, runWizard } from "./view";
 
@@ -31,12 +32,15 @@ function result(r: Calibrated, design: Design, back: TemplateResult): TemplateRe
     const kept = saveSettings(store, useChain({ ...s, chains }, { ...measuredLink(r, pins), via: "calibrated", at: now }, presets!.chains, now));
     saved = { r, pins, chains, kept };
   }
+  const mail = measuredMail(r, design, pins, presets!);
   return html`<div class="res"><div>${resultPitch(r)}
     ${saved.kept ? html`<h2 tabindex="-1">Saved on this phone</h2>
     <p>New photos use this calibration and pin count.</p>` : html`<h2 tabindex="-1">The calibration couldn't be saved</h2>
     <p>This browser isn't saving anything for this site, possibly because this is a private window. Open this page in a normal
       window and calibrate the chain again, or note the pitch and enter it in Settings on the phone page.</p>`}
     ${resultNumbers(r, design)}
+    ${mail ? html`<p>Email the chain's card to yourself. The link in the email restores the chain if the browser forgets it, and sets up another phone.</p>
+    <a class="btn" href=${mail} data-act="email">Email the card</a>` : nothing}
     <a class="btn cap" href="../" data-act="done">Done</a>${back}</div></div>`;
 }
 

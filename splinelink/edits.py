@@ -172,7 +172,7 @@ def _from_spacing(points, spec: ChainSpec) -> Fiducial:
     fraction of that."""
     pts = np.asarray(points, dtype=float)
     if len(pts) < 2:
-        raise ValueError("no fiducial was detected to compare with; "
+        raise ValueError("no rim was detected to compare with; "
                          "click at least two pins to say how big they are")
     dist = np.linalg.norm(pts[:, None] - pts[None], axis=2)
     np.fill_diagonal(dist, np.inf)

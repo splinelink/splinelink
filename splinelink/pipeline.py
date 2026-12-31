@@ -344,7 +344,7 @@ def _order(fiducials: list[Fiducial], spec: ChainSpec, excluded: set[int]) -> Ch
 
 
 def _few_rims(found: int) -> MeasureError:
-    return MeasureError("few_rims", f"found {found} fiducials; need the whole chain in view", found=found)
+    return MeasureError("few_rims", f"found {found} rim(s); need the whole chain in view", found=found)
 
 
 def _misfits(fiducials: list[Fiducial], order: ChainOrder, rect: Rectification, spec: ChainSpec,

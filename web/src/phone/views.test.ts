@@ -61,6 +61,8 @@ describe("a tile of the history", () => {
 describe("the computer pill", () => {
   it("says how each pairing is", () => {
     expect(pairingState(undefined, false)[1]).toBe("No relay");
+    // The computer isn't there: closed, or its browser has forgotten this phone, which the phone can't tell.
+    expect(pairingState(pairing({ state: "open", peers: 0, other: false }))[2]).toMatch(/isn't open on the computer\..* that browser has forgotten this one\. Scan the code/);
     expect(pairingState(undefined)[1]).toBe("Connecting…");
     expect(pairingState(pairing({ state: "open", peers: 1, other: true }))[0]).toBe("ok");
     expect(pairingState(pairing({ state: "open", peers: 1 }))[1]).toBe("Off");      // a second tab of the phone page, no computer

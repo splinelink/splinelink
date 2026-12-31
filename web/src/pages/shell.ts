@@ -1,4 +1,4 @@
-// The header and footer every small page has (/print/, /buy/, /about/, /privacy/, /support/, the phone's /phone/calibrate/): the tool's
+// The header and footer every small page has (/print/, /buy/, /about/, /faq/, /privacy/, /support/, the phone's /phone/calibrate/): the tool's
 // name and its chain, the way to the other pages, and the key back to the curves. Written into the pages when they
 // are built (vite.config.ts pageShell puts them where a page says <!--header--> and <!--footer-->), so there is one
 // source and nothing to wait for. public/404.html, served as it is, repeats them with absolute addresses
@@ -10,7 +10,7 @@ import { HERO_CHAIN, HERO_PINS } from "../opening/motion";
 
 export const SOURCE = "https://github.com/splinelink/splinelink";
 
-export type SmallPage = "print" | "buy" | "about" | "privacy" | "support" | "phone/calibrate";
+export type SmallPage = "print" | "buy" | "about" | "faq" | "privacy" | "support" | "phone/calibrate";
 
 /** The whole chain, laid straight. */
 function strip(): string {
@@ -35,6 +35,6 @@ export function pageHeader(here: SmallPage): string {
 
 export function pageFooter(here: SmallPage, build: string): string {
   const links = here === "phone/calibrate" ? "" : `<nav aria-label="splinelink pages">${link(here, "print", "Print your own")}${
-    link(here, "buy", "Buy a chain")}${link(here, "about", "About")}${link(here, "privacy", "Privacy")}${link(here, "support", "Support")}<a href="${SOURCE}">Source</a></nav>`;
+    link(here, "buy", "Buy a chain")}${link(here, "about", "About")}${link(here, "faq", "FAQ")}${link(here, "privacy", "Privacy")}${link(here, "support", "Support")}<a href="${SOURCE}">Source</a></nav>`;
   return `<footer class="foot">${links}<span id="build">${build}</span></footer>`;
 }

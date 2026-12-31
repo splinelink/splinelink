@@ -1,0 +1,7 @@
+/* /faq/, on the small pages' look (pages.css, privacy.css): the topics to jump to, and each question over its answer. */
+.faq .to { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 14px; }
+.faq .to a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+.faq h3 { font: 700 18px/1.25 var(--f-ui); margin: 26px 0 0; max-width: 40em; scroll-margin-top: 16px; text-wrap: balance; }
+.faq h3 + p { margin-top: 6px; }
+.faq h3:target { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.faq .last { margin-top: 44px; }

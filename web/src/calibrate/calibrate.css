@@ -51,6 +51,8 @@
 .res .notes { color: var(--chk-text); padding-left: 1.2em; font-size: 15px; margin: 0 0 14px; }
 body.on-phone .res .btn { width: 100%; }
 body.on-phone .res .btn.plain { margin-top: 8px; }
+.res .btn[data-act="email"]:not(.keys *) { margin: 10px 0 16px; }
+.res .small + .keys { margin-top: 10px; }
 @media (max-width: 760px) {
   .bar button { padding: 3px 8px 0; font-size: 14px; }
   .wizard .in { grid-template-columns: minmax(0, 1fr); padding: 14px; }

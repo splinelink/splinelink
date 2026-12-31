@@ -20,7 +20,7 @@ describe("curve from a Python measurement", () => {
   });
 
   it("has nothing to send for a failed measurement", () => {
-    expect(curveFrom({ ...doc, ok: false, result: null, curve: null, error: { message: "found 0 fiducials", problem: { code: "few_rims", found: 0 } } }, ctx)).toBeNull();
+    expect(curveFrom({ ...doc, ok: false, result: null, curve: null, error: { message: "found 0 rim(s)", problem: { code: "few_rims", found: 0 } } }, ctx)).toBeNull();
   });
 });
 

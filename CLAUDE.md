@@ -19,7 +19,7 @@ The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlab
 - **Errors for people are `ValueError`s** whose message says what to do. Any other exception is a bug and is shown with its type.
 - **The pages word warnings, notes and errors by code, never by matching text.** The codes are in `splinelink/remarks.py` and `web/src/core/remarks.ts`, the pages' words in `web/src/phone/wording.ts` and `web/src/desktop/wording.ts`.
 - **A contract changes on both sides at once:** page ↔ worker, Python ↔ TypeScript, phone ↔ desktop, page ↔ relay, page ↔ Fusion add-in. The files are listed in `web/README.md`, *Rules of the road*.
-- **Tell the owner before a change to the relay's messages is deployed.** The owner's iPhone app, whose code is not in this repository, uses the same relay, encryption and messages (D44). That is `web/src/relay/messages.ts` (and the remark codes in it), `web/src/relay/crypto.ts` and `web/relay/rules.ts`.
+- **Tell the owner before a change to the relay's messages is deployed.** The owner's iPhone and Android apps, whose code is not in this repository, use the same relay, encryption and messages (D44). That is `web/src/relay/messages.ts` (and the remark codes in it), `web/src/relay/crypto.ts` and `web/relay/rules.ts`.
 - **No backward compatibility for now** (D45): the owner is the only user, so stored data, messages between page versions and schemas change without migrations. Old data must be dropped cleanly and never crash a page.
 - **Never change a chain preset in place once a printed card names it** (`data/chain-snap.yaml`; D30), its bend limit aside. Cards are permanent and rely on the preset for what they leave out. A revised design gets a preset of its own.
 - **The snap-fit chain (`snap`) is the default everywhere** (D23), also for tests by hand. `oring` (`data/chain.yaml`) is an earlier chain that some tests still use.
@@ -28,7 +28,7 @@ The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlab
 - **Never push to the public repository, or start anything there, except through Publish:** GitHub shows who did it. Everything in this repository but its history is published, so write no personal names in files.
 - **A push here runs only the quick checks;** the full Web and Python run in the public repository, before Deploy. So run what a change touches in the session before finishing, and for a change to the pages all of the end-to-end tests (`npm run e2e:split`). Don't start Web or Python by hand on GitHub for it: the private repository's Actions minutes and storage are limited.
 - **The build must give the same bytes every time** (`web/scripts/verify_live.py` compares it with the live site): no dates, random numbers or machine paths in it.
-- **Privacy and secrets:** a photo never leaves the device that measures it, and the relay can't read what it forwards. Keys, prices and the iPhone app's code stay out of the repository.
+- **Privacy and secrets:** a photo never leaves the device that measures it, and the relay can't read what it forwards. Keys, prices and the apps' code stay out of the repository.
 
 **Made or copied files; change the source instead:**
 

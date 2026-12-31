@@ -89,7 +89,6 @@
     <div class="pic" id="card-pic"></div>
     <div class="frame" aria-hidden="true"></div>
     <div class="status mono" id="r-status" role="status" aria-live="polite"></div>
-    <div class="problem" id="r-problem" hidden></div>
     <div class="fl tl"></div>
     <div class="fl tr"></div>
     <div class="fl bl"></div>
@@ -99,6 +98,15 @@
       </button>
     </div>
   </section>
+
+  <!-- What went wrong with a photo, under its card, so that all of it can be read (result-view.ts). -->
+  <div class="problem" id="r-problem" role="status" hidden></div>
+
+  <!-- Which side of the chain the curve is on, under the first few curves (result-view.ts). -->
+  <p class="side-note" id="side-note" hidden>Check that the blue curve is on the side of the chain that touched the object. If it isn't, tap <b>Swap side</b>.</p>
+
+  <!-- Under a curve measured without its chain's calibration, which the photo's OK can't tell (result-view.ts, D51). -->
+  <div class="cal-note" id="cal-note" role="status" hidden></div>
 
   <section id="photos-box" hidden aria-label="Past curves">
     <p class="small visit-note" id="visit-note" role="status" hidden></p>
@@ -213,7 +221,7 @@
           the most problems.</li>
       </ul>
     </div>
-    <nav class="site" aria-label="splinelink pages"><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../support/">Support</a></nav>
+    <nav class="site" aria-label="splinelink pages"><a href="../about/">About</a><a href="../faq/">FAQ</a><a href="../privacy/">Privacy</a><a href="../support/">Support</a></nav>
     <footer class="foot mono" id="build"></footer>
   </section>
 </main>
@@ -297,7 +305,7 @@
     <div class="cam-nudge" id="cam-nudge" role="alertdialog" aria-labelledby="cam-nudge-title" aria-describedby="cam-nudge-text" hidden>
       <b id="cam-nudge-title">Set your phone's lens for faster detection</b>
       <p id="cam-nudge-text">splinelink doesn't know this lens yet, so the camera view reads a larger picture and is slower.
-        Take any photo with your phone's camera app, then choose that photo here. You only need to do this once per phone.</p>
+        Take any photo with your phone's camera app, then choose that photo here. The phone keeps the lens until its browser's data is cleared.</p>
       <div class="cam-nudge-keys">
         <button type="button" id="cam-nudge-later">Not now</button>
         <button type="button" id="cam-nudge-teach">Choose photo</button>

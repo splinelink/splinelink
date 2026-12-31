@@ -11,12 +11,12 @@ function head(at: string) {
 }
 /** Every page of the site, by its address: the folders with an index.html. */
 const PAGES = readdirSync(new URL("../../", import.meta.url), { recursive: true, encoding: "utf8" })
-  .map((f) => f.replaceAll("\\", "/")).filter((f) => /^((about|buy|calibrate|phone|phone\/calibrate|print|privacy|start|support)\/)?index\.html$/.test(f));
+  .map((f) => f.replaceAll("\\", "/")).filter((f) => /^((about|buy|calibrate|faq|phone|phone\/calibrate|print|privacy|start|support)\/)?index\.html$/.test(f));
 const shared = PAGES.filter((at) => shareTags(read(at)).length);
 
 describe("a link to a page", () => {
   it("shows words and a picture, on every page that isn't kept from the search engines", () => {
-    expect(PAGES).toHaveLength(10);
+    expect(PAGES).toHaveLength(11);
     for (const at of PAGES) expect(shared.includes(at), at).toBe(!head(at).meta.get("robots")?.includes("noindex"));
     for (const at of shared) {
       const { title, meta } = head(at), of = at === "phone/index.html" ? head("index.html") : { title, meta };

@@ -67,7 +67,7 @@ camera ─▶ overlay ─▶ still      relay/outbox ══ relay ══▶ rela
 | `src/editor/`, `src/photo/` | The photo with its pins, as both pages show it for correcting |
 | `src/opening/` | The opening words and the demo of a first visit, on both pages, and on `/about/` |
 | `src/drawing/`, `src/ui/`, `src/styles/`, `src/fonts/` | What the pages share: the drawn chain, DOM helpers, tokens and base CSS, IBM Plex |
-| `print/`, `buy/`, `about/`, `privacy/`, `support/`, `phone/calibrate/`; `src/print/`, `src/calibrate/`, `src/buy/`, `src/about/`, `src/pages/` | The small pages and the calibration wizard |
+| `print/`, `buy/`, `about/`, `faq/`, `privacy/`, `support/`, `phone/calibrate/`; `src/print/`, `src/calibrate/`, `src/buy/`, `src/about/`, `src/pages/` | The small pages and the calibration wizard |
 | `calibrate/`, `start/` | Old addresses that lead on (`src/pages/moved.ts`) |
 | `spikes/`, `src/testbench/` | Test pages for real phones and for Fusion, on the live site too |
 | `relay/`, `stock/` | The two Workers: the relay ([README](relay/README.md)) and the stock count beside `/buy/`'s button ([README](stock/README.md)) |
@@ -184,10 +184,10 @@ because a phone passes on `/phone/`. These addresses are absolute, unlike the re
 | Page | Code |
 |---|---|
 | `/print/` | `src/print/`: `length.ts` the pin count and the length it makes (D40), `calibrate.ts` the calibration's arithmetic. The model files come from `models/`, by `scripts/step_parts.py` in `npm run assets` |
-| The calibration wizard, on `/print/` and `/phone/calibrate/` | `src/calibrate/`: `wizard.ts` the steps, `view.ts` their drawing, `jaws.ts` and `calipers.ts` the pictures; `computer.ts` ends in a pairing code and a card to print, `phone.ts` saves the chain on the phone |
+| The calibration wizard, on `/print/` and `/phone/calibrate/` | `src/calibrate/`: `wizard.ts` the steps, `view.ts` their drawing, `jaws.ts` and `calipers.ts` the pictures; `computer.ts` ends in a pairing code and a card to print, `phone.ts` saves the chain on the phone; `card-mail.ts` the card as an email (D50) |
 | `/buy/` | `src/buy/`: `buy.ts` the checkout's button, from `VITE_BUY_URL`; `stock.ts` the count. There is no price in the code |
 | `/about/` | `src/about/`: the opening's words and demo, from `src/opening/` |
-| `/privacy/`, `/support/` | Text only. `/privacy/` is kept in step with what the pages and the iPhone app do (D44) |
+| `/faq/`, `/privacy/`, `/support/` | Text only. `/faq/` repeats facts from the other pages and from `docs/storage.md`, so a change to one of them may change an answer (D49). `/privacy/` is kept in step with what the pages and the iPhone and Android apps do (D44) |
 
 ### Test pages
 
@@ -227,7 +227,7 @@ In Chromium, against native Python where something is measured (`native.py`). `n
   | `src/core/types.ts` | ↔ `splinelink/session.py`: the measurement's document |
   | `src/core/remarks.ts` | ↔ `splinelink/remarks.py`: the codes of warnings, notes and errors; both are tested against `remarks-vectors.json` |
   | `relay/rules.ts` | page ↔ relay |
-  | `src/relay/messages.ts` | phone ↔ desktop. The iPhone app uses these messages too, with `crypto.ts` and `relay/rules.ts` (D44): tell the owner before a change to them is deployed |
+  | `src/relay/messages.ts` | phone ↔ desktop. The iPhone and Android apps use these messages too, with `crypto.ts` and `relay/rules.ts` (D44): tell the owner before a change to them is deployed |
   | `src/desktop/fusion.ts` | page ↔ `fusion/splinelink/palette.py` |
   | `src/pipeline/chainlink.ts` | ↔ `splinelink/chainlink.py`: a chain card's link; both are tested against `chainlink-vectors.json` |
 
@@ -284,7 +284,7 @@ bytes each time, which is what makes this work: keep dates, random numbers and t
   `gh attestation verify splinelink-fusion-addin.zip --repo splinelink/splinelink`.
 - **What can't be checked from outside:** what the site serves to somebody else or at another time, and what the relay
   runs. The Deploy runs show the relay's code being deployed, and the pages, which can be checked, encrypt everything
-  before it reaches the relay. The iPhone app's code isn't here.
+  before it reaches the relay. The apps' code isn't here.
 - GitHub turns the daily check off after 60 days without a commit. Publish turns it on again.
 
 ### Setting up

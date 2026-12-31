@@ -416,7 +416,7 @@ function welcomeView(): TemplateResult {
       <ol><li>Scan this code with your phone's camera app and open the page.</li>
         <li>Open a sketch in Fusion, then photograph the chain with the phone.</li>
         <li>The curve goes into the sketch as one undo step.</li></ol>
-      <p class="then">You only need to pair each phone once. If the phone is also paired with the splinelink website, each curve goes to both places.</p>
+      <p class="then">The pairing is kept until the phone's browser data is cleared. If the phone is also paired with the splinelink website, each curve goes to both places.</p>
       <div class="url" data-pair-link>${link}</div>
     </div>
   </section>`;

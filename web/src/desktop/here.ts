@@ -28,7 +28,8 @@ import { NAMED, OTHER, OTHER_LABEL, coloursText, findColours, named, namedKey, t
 import { CHANNEL_TEXT, GRAY_CHANNELS, SHADE_TEXT, chainLabel, chainSpec, defaultPins, loadSettings,
   newPhotoChain, parseFocal, parsePins, SharedSettings, type GrayChannel, type Settings, type Shade } from "../phone/settings";
 import type { PhotoCalibration } from "../phone/calibration";
-import { CONTACT, FOCAL_ERROR, errorAdvice, errorTitle, failureText, numbers, readRemark } from "../phone/wording";
+import { fmtMm } from "../pipeline/chainlink";
+import { CONTACT, FOCAL_ERROR, errorAdvice, errorTitle, failureText, numbers, readRemark, uncalibratedText } from "../phone/wording";
 import { greyCopy, previews, type Previews } from "../photo/preview";
 import { PhotoEditor } from "../photo/view";
 import { pack } from "../relay/files";
@@ -500,7 +501,10 @@ export class Draft {
     const pick = cadPick();
     const chain = this.cal ? `cal:${this.cal.key}` : this.chain;
     const option = (value: string, label: string, chosen: string) => html`<option value=${value} .selected=${live(value === chosen)}>${label}</option>`;
-    const notes = [...(res?.warnings ?? []).map((w) => ({ level: "warn", ...readRemark(w, "mouse") })),
+    const design = this.chains[this.chain];
+    // Measured with the design's pitch (D51): the page's own note, not the measurement's.
+    const uncalibrated = ok && !this.cal && design ? [{ level: "warn", ...uncalibratedText(fmtMm(design.pitch_mm), this.settings.chains.length > 0, "mouse") }] : [];
+    const notes = [...uncalibrated, ...(res?.warnings ?? []).map((w) => ({ level: "warn", ...readRemark(w, "mouse") })),
       ...(res?.notes ?? []).map((n) => ({ level: "info", ...readRemark(n, "mouse") }))];
     const act = (fn: () => void) => () => fn.call(this);
     const value = (fn: (v: string) => void) => (ev: Event) => fn.call(this, (ev.target as HTMLInputElement | HTMLSelectElement).value);

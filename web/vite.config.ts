@@ -104,7 +104,7 @@ function buildRecord(): Plugin {
 
 // Two pages, no framework: the desktop page at / and the phone page at /phone/; beside them the small
 // pages /print/ (print your own and calibrate it; /phone/calibrate/ on a phone, D37), /buy/ (a calibrated
-// chain), /about/ (the opening, always there: D47), /privacy/ and /support/ (D44), and two old addresses that lead on, /calibrate/ and /start/ (D39).
+// chain), /about/ (the opening, always there: D47), /faq/ (D49), /privacy/ and /support/ (D44), and two old addresses that lead on, /calibrate/ and /start/ (D39).
 // base "./" keeps every URL relative, so the site works under any path.
 export default defineConfig({
   base: "./",
@@ -114,7 +114,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         desktop: "index.html", phone: "phone/index.html",
-        print: "print/index.html", calibrate: "calibrate/index.html", phoneCalibrate: "phone/calibrate/index.html", buy: "buy/index.html", start: "start/index.html", about: "about/index.html", privacy: "privacy/index.html", support: "support/index.html",
+        print: "print/index.html", calibrate: "calibrate/index.html", phoneCalibrate: "phone/calibrate/index.html", buy: "buy/index.html", start: "start/index.html", about: "about/index.html", faq: "faq/index.html", privacy: "privacy/index.html", support: "support/index.html",
         // The S2/S3 test page, for the owner to open on a phone at spikes/phone-capabilities/.
         capabilities: "spikes/phone-capabilities/index.html",
         // The decoding check (spikes/decode-check/README.md): the TypeScript engine on a phone.

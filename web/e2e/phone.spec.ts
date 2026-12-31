@@ -540,6 +540,11 @@ test("an error is shown as is, and the photo can still be fixed by hand", async 
   await expect(item).toHaveAttribute("data-status", "error", { timeout: 120_000 });
   await expect(page.locator("#r-problem")).toContainText("pins in a row");
   await expect(page.locator("#r-problem .raw")).toContainText("taking the perspective out needs at least");
+  // All of it can be read: under the card, not scrolling inside it.
+  const problem = page.locator("#r-problem"), below = (await problem.boundingBox())!, picture = (await page.locator("#result").boundingBox())!;
+  expect(below.y).toBeGreaterThanOrEqual(picture.y + picture.height);
+  expect(await problem.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  await expect(page.locator("#side-note")).toBeHidden();
   await expect(page.locator("#r-tag")).toHaveText("Failed");
   await expect(page.locator("#result")).toHaveClass(/\bbad\b/);
   await expect(page.locator("#swap")).toBeHidden();       // nothing to swap on a failed curve
@@ -972,6 +977,7 @@ test.describe("paired with a computer", () => {
       await expect(p).toHaveURL(/\/phone\/\?relay=[^#]*$/);
       await expect(p.locator("#s-chain option:checked")).toHaveText("Calibrated snap-fit chain · pitch 13.2 mm");
       await expect(p.locator("#link-text")).toHaveText(/^Linked/);
+      await expect(p.locator('#setup [data-row="chain"] .tx')).toHaveText("From your computer · pitch 13.2 mm");
       await p.close();
     } finally {
       await wiped.close();
@@ -1407,7 +1413,7 @@ test("before the first photo the page says what is missing, the next step marked
   await expect(computer.locator(".tx")).toHaveText("Open splinelink.com on your computer and scan the code shown there.");
   await expect(focal).toHaveClass("todo");
   await expect(focal.locator(".lg")).toHaveText("Lens");
-  await expect(focal.locator(".tx")).toHaveText(/^Take any photo with your phone's camera app, then choose that photo here\. .* You only need to do this once per phone\.$/);
+  await expect(focal.locator(".tx")).toHaveText(/^Take any photo with your phone's camera app, then choose that photo here\. .* The phone keeps the lens until its browser's data is cleared\.$/);
   await expect(setup.locator("#setup-next")).toBeHidden();                // how to measure: once there is a chain
   await p.screenshot({ path: path.join(SHOTS, "setup-card.png") });
   await p.emulateMedia({ colorScheme: "dark" });
@@ -1456,12 +1462,53 @@ test("before the first photo the page says what is missing, the next step marked
   await expect(chains.getByRole("link", { name: "Buy a chain" })).toHaveAttribute("href", "../buy/");
   await expect(chains.getByRole("link", { name: "Print a chain" })).toHaveAttribute("href", "../print/");
   const site = p.locator("nav.site a");
-  await expect(site).toHaveText(["About", "Privacy", "Support"]);
+  await expect(site).toHaveText(["About", "FAQ", "Privacy", "Support"]);
   for (const a of await site.all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(p.getByRole("heading", { name: "For a good photo" })).toBeVisible();
   await expect(p.locator(".tips li")).toHaveCount(4);
   await expect(p.locator(".tips li").first()).toBeVisible();
   await ctx.close();
+});
+
+test("a curve measured without its chain's calibration says so, and is measured again once the chain is set (D51)", async ({ browser }) => {
+  const ctx = await skipIntro(await browser.newContext({ ...PHONE }));
+  try {
+    const p = await ctx.newPage();
+    await p.goto("phone/");
+    const note = p.locator("#cal-note"), tag = p.locator("#r-tag");
+    await expect(note).toBeHidden();
+    await p.setInputFiles("#choose", offPitch.photo);
+    await expect(tag).toHaveText("OK", { timeout: 60_000 });
+    await expect(note).toContainText("This chain isn't calibrated");
+    await expect(note).toContainText("the design pitch of 13 mm");
+    await expect(note.getByRole("link", { name: "Calibrate the chain" })).toHaveAttribute("href", "calibrate/");
+    await expect(note.getByRole("link", { name: "Why a chain is forgotten" })).toHaveAttribute("href", "../faq/#forgot");
+    await expect(note.getByRole("button")).toHaveCount(0);
+    for (const a of await note.locator("a").all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await p.screenshot({ path: path.join(SHOTS, "uncalibrated.png") });
+    // The card scanned: this curve still has the design's numbers, and the note offers the chain's.
+    await p.evaluate((hash) => { location.hash = hash; }, offPitch.card);
+    await expect(p.locator("#toast")).toContainText("The chain is set. Pitch 13.2 mm.");
+    await expect(note).toContainText("This curve was measured without your chain's calibration");
+    await p.screenshot({ path: path.join(SHOTS, "uncalibrated-again.png") });
+    await note.getByRole("button", { name: "Measure again with your chain" }).tap();
+    await expect(note).toBeHidden();
+    await expect(tag).toHaveText("OK", { timeout: 60_000 });
+    await expect(note).toBeHidden();
+    await expect(p.locator("#r-chain option:checked")).toHaveText("Calibrated snap-fit chain · pitch 13.2 mm");
+    // Which side the curve is on: said under the first three curves.
+    await expect(p.locator("#side-note")).toBeVisible();
+    // A new photo has the chain's numbers from the start.
+    await p.setInputFiles("#choose", pipe.photo);
+    await expect(p.locator("#photos .tile")).toHaveCount(2);
+    await expect(tag).toHaveText(/OK|Check/, { timeout: 60_000 });
+    await expect(note).toBeHidden();
+    await p.setInputFiles("#choose", [offPitch.photo, pipe.photo]);
+    await expect(p.locator('#photos .tile[data-status="done"]')).toHaveCount(4, { timeout: 60_000 });
+    await expect(p.locator("#side-note")).toBeHidden();
+  } finally {
+    await ctx.close();
+  }
 });
 
 test("in a private tab photos are kept for the visit, and the page says so", async ({ browser }) => {

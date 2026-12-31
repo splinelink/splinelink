@@ -44,7 +44,7 @@ describe("measureAndScore", () => {
     expect(r.focal.estimated).toBeUndefined();
     expect(r.focal.fitted).toBeUndefined();
     const blank = { width: 400, height: 300, data: new Uint8Array(400 * 300).fill(200) };
-    expect(() => measureAndScore(blank, spec, "plaque-s", { source: "exif", f35: 26 })).toThrow(/fiducials/);
+    expect(() => measureAndScore(blank, spec, "plaque-s", { source: "exif", f35: 26 })).toThrow(/rim\(s\)/);
   });
 });
 

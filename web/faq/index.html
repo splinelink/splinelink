@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>FAQ · splinelink</title>
+<meta name="description" content="Answers about splinelink: accounts, saved chains and curves, calibration, phones, accuracy, CAD programs and licensing.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="splinelink">
+<meta property="og:title" content="FAQ · splinelink">
+<meta property="og:description" content="Answers about splinelink: accounts, saved chains and curves, calibration, phones, accuracy, CAD programs and licensing.">
+<meta property="og:url" content="https://splinelink.com/faq/">
+<!-- FAQ (/faq/, D49): why things are as they are, where /support/ is what to do when something fails. Each question has
+     an address of its own (#forgot), for the other pages and for emails: keep the ids. No prices, dates or versions
+     here. What the browser loses, and when: docs/storage.md. The header and footer: src/pages/shell.ts. -->
+<link rel="stylesheet" href="../src/pages/pages.css">
+<link rel="stylesheet" href="../src/pages/privacy.css">
+<link rel="stylesheet" href="../src/pages/faq.css">
+</head>
+<body>
+<!--header-->
+<main class="doc faq">
+  <h1>Frequently asked questions</h1>
+  <p class="lede">If something isn't working, start with the <a href="../support/">support page</a>.</p>
+  <nav class="to" aria-label="Topics"><a href="#start">Before you get a chain</a><a href="#saved">Accounts and saved data</a><a
+    href="#calibration">Calibration</a><a href="#phone">Phone and computer</a><a href="#cad">Curves and CAD</a><a href="#license">Licensing</a></nav>
+
+  <h2 id="start">Before you get a chain</h2>
+
+  <h3 id="need">What do I need?</h3>
+  <p>You need a chain and a phone. The phone measures the curve and can save it as a file. A computer is optional, but it makes CAD easier,
+    because a paired phone sends each curve to the computer.</p>
+
+  <h3 id="free">What is free, and what costs money?</h3>
+  <p>The website, the CAD add-ins and the files for <a href="../print/">printing a chain</a> are free. <a href="../buy/">Ready-made chains</a>
+    and the iPhone app cost money. The website doesn't need the iPhone app.</p>
+
+  <h3 id="why-chain">Why use a chain instead of calipers, a profile gauge or a 3D scan?</h3>
+  <p>Calipers measure one distance at a time. A profile gauge only reaches into shallow shapes, and its outline still has to be traced. A 3D scan
+    is a lot of work for one curve. The chain holds the shape of the curve and also sets the scale of the photo, so the photo doesn't need a ruler in it.</p>
+
+  <h3 id="shapes">What shapes can the chain measure?</h3>
+  <p>The chain measures curves that lie flat in one plane. It can't measure a curve that twists in three dimensions. A 13-pin chain is about
+    16.5 cm long. For a longer curve, <a href="../print/">print a longer chain</a>, because splinelink doesn't join several measurements into one.</p>
+  <p>Keep the bend at each pin under about 105°. The chain rounds off a sharp corner. To restore the corner, click the point nearest to it on the
+    computer.</p>
+
+  <h3 id="accuracy">How accurate is splinelink?</h3>
+  <p>In a test on a 60.4 mm cylinder, every point was within about 0.6 mm of the true shape. splinelink is a ruler for curves, not a replacement
+    for calipers. The <a href="../buy/#accuracy">buy page</a> says what that is accurate enough for.</p>
+
+  <h2 id="saved">Accounts and saved data</h2>
+
+  <h3 id="accounts">Why are there no user accounts?</h3>
+  <p>splinelink can measure a curve without knowing who you are, so it doesn't ask you to sign up. The tradeoff is that splinelink can't store
+    your chains or curves for you. They are saved in the browser on your phone and on your computer.</p>
+
+  <h3 id="forgot">Why did the website forget my chain?</h3>
+  <p>The browser deleted the website's saved data. Safari does this when a website hasn't been used for a while. The data is also lost when you
+    clear the browser's website data or close a private tab. splinelink has no copy, because there are no accounts.</p>
+  <p>To restore the chain, scan the code on its calibration card again. You don't need to calibrate the chain again, because the measurements are
+    on the card. If the phone was paired with a computer, pair it again first. The computer's code usually brings the chain back too.</p>
+  <p>Until the chain is restored, the phone shows <b>This chain isn't calibrated</b> under each new curve. After you restore the chain, tap
+    <b>Measure again with your chain</b> to correct a curve.</p>
+
+  <h3 id="keep">How do I avoid losing my chain's calibration?</h3>
+  <p>Keep the calibration card with the chain, and take a photo of the card. For a chain from splinelink, the code is also in an
+    email that is sent when the chain ships. If you calibrated the chain yourself, use <b>Email the card</b> at the end of the calibration, or
+    <b>Print a card</b> on a computer.</p>
+
+  <h3 id="lost-card">What if I lose the card?</h3>
+  <p>The chain still works. If you have an email with the card's link, open the link on your phone. If the phone or the computer still has the chain, write down its pitch and pin diameter from
+    <b>Settings</b> on the phone or from the <b>Chain</b> column on the computer. You can type them into <b>Settings</b> on any phone. If neither has the chain,
+    <a href="../print/#calibrate">measure the chain with calipers</a>.</p>
+
+  <h3 id="iphone-app">What does the iPhone app add?</h3>
+  <p>The iPhone app has a chain library that stays on the iPhone, so a browser can't clear it. If iCloud is on, chains and curves also sync between
+    your iPhones. The website remembers the last 10 chains, but only in one browser and only until the browser deletes its data.</p>
+  <p>An Android app is in development. Until it is released, use the website on an Android phone.</p>
+
+  <h3 id="curves">Where are my curves and photos kept?</h3>
+  <p>Photos stay on the device that measured them. A curve is kept on the phone, and also on the computer once the phone has sent it. Either browser
+    can delete its copy, so save a curve you want to keep as a DXF file, or put it into a CAD sketch.</p>
+
+  <h3 id="photos">Does splinelink see my photos?</h3>
+  <p>No. The photo is measured on your device and is never sent. Only the curve and a few details go to your computer, and they are encrypted on
+    the way. The <a href="../privacy/">privacy page</a> has the full list.</p>
+
+  <h3 id="new-phone">How do I set up a new phone?</h3>
+  <p>Open splinelink.com on the computer and scan the pairing code with the new phone. If the computer knows your chain, the code sets the
+    chain too. Otherwise, scan the chain's card. Photos and curves on the old phone don't move to the new one.</p>
+
+  <h2 id="calibration">Calibration</h2>
+
+  <h3 id="recalibrate">How often does a chain need to be calibrated?</h3>
+  <p>Calibrate a chain once. A chain from splinelink is calibrated before it ships. Scanning the card again only reloads the saved measurements.
+    Calibrate again only if every curve comes out slightly too large or too small.</p>
+
+  <h3 id="uncalibrated">Can I use a chain without calibrating it?</h3>
+  <p>Yes, but the size of the curve can be slightly wrong. Without a calibration, splinelink assumes that the pins are exactly 13 mm apart. If the
+    real distance differs by 0.1 mm, every curve is about 0.8% too large or too small.</p>
+
+  <h2 id="phone">Phone and computer</h2>
+
+  <h3 id="phones">Which phones work?</h3>
+  <p>splinelink runs in the phone's browser, with nothing to install. It has been tested most on an iPhone in Safari, and less on Android phones.
+    To check your phone before you get a chain, <a href="../#try">try it with a virtual chain</a> on a computer.</p>
+
+  <h3 id="two-codes">Why are there two QR codes?</h3>
+  <p>The code on the calibration card tells the phone which chain you have. The code on the computer tells the phone where to send the curves. You can scan
+    them in either order.</p>
+
+  <h3 id="wifi">Do the phone and the computer have to be on the same Wi-Fi network?</h3>
+  <p>No. Each one only needs an internet connection. If the connection drops after the page has loaded, the phone can still measure, and the
+    curves are sent later.</p>
+
+  <h3 id="not-arrived">Why hasn't my curve reached the computer?</h3>
+  <p>The page has to be open on the computer. If the computer shows a pairing code again, its browser has deleted the pairing, so scan the new code.
+    A curve that was measured before the phone was paired isn't sent by itself. Open the curve on the phone and tap <b>Send to computer</b>.</p>
+
+  <h2 id="cad">Curves and CAD</h2>
+
+  <h3 id="programs">Which CAD programs work with splinelink?</h3>
+  <p>Fusion, Onshape, FreeCAD and Blender have add-ins, which are optional. Most other CAD programs can open the DXF file, which is in millimeters.
+    To see the steps for a program, open <a href="../">splinelink.com</a> on a computer and pick it under <b>CAD</b>. Without a CAD program, you can print the
+    SVG file at full size as a template.</p>
+
+  <h3 id="side">Why is the curve on the wrong side of the chain?</h3>
+  <p>The chain has a width, and the photo doesn't show which side touched the object. Use <b>Swap side</b> to move the curve to the other side.
+    Check the side before you use the curve, because the wrong side gives the wrong size.</p>
+
+  <h2 id="license">Licensing</h2>
+
+  <h3 id="work">Can I use splinelink for paid work, or sell chains I print?</h3>
+  <p>You can use the website and a printed chain for paid work. You can't sell printed chains, kits or the files without a license.
+    The <a href="../print/#license">print page</a> has the terms.</p>
+
+  <h3 id="shutdown">What happens to my work if the website goes away?</h3>
+  <p>Files you have saved and curves in your CAD program are yours and don't depend on the website. The
+    <a href="https://github.com/splinelink/splinelink">code of the website and the files for the chain</a> are public, and the code includes a
+    command-line version that measures photos on a computer.</p>
+
+  <p class="last">If your question isn't answered here, email <a href="mailto:support@splinelink.com">support@splinelink.com</a>.</p>
+</main>
+<!--footer-->
+</body>
+</html>

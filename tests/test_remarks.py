@@ -30,7 +30,7 @@ def test_a_wrong_code_or_parameter_is_an_error_where_it_is_made():
         with pytest.raises((KeyError, TypeError)):
             Remark(code, **params)
     with pytest.raises(TypeError):
-        MeasureError("few_rims", "found 2 fiducials")
+        MeasureError("few_rims", "found 2 rim(s)")
     assert issubclass(MeasureError, ValueError)
 
 

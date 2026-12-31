@@ -5,6 +5,7 @@
 // template, with their own ids (the card's star, r-name, r-time, r-tag, swap and send; the view's x-star, x-nm,
 // x-time, x-tag, x-swap and x-send).
 
+import { fmtMm } from "../pipeline/chainlink";
 import { $ } from "../ui/dom";
 import { html, nothing, render, unsafeSVG } from "../ui/html";
 import { stillStepsText } from "./camera-view";
@@ -15,12 +16,13 @@ import { STATUS_WORDS, tagOf, timeOf, titleOf } from "./labels";
 import { measurer, persist } from "./library";
 import { sendChange, sendNow, sendState } from "./link";
 import { measureTimingText } from "./measurer";
-import { findPhotoColours, previewUrl, swapSide } from "./photo-edit";
+import { calibratePhoto, findPhotoColours, missedCalibration, previewUrl, swapSide } from "./photo-edit";
 import type { PhotoRecord } from "./photos";
 import { curveIdOf, nameOf, setName, setStar, starOf } from "./send";
 import { CHANNEL_TEXT } from "./settings";
+import { CALIBRATE_HREF } from "./setup";
 import { lookOf, onRefresh, photoChainLabel, refresh, selectedRecord, state } from "./state";
-import { CONTACT, errorAdvice, errorTitle, failureText, measurementRows, photoFocalText, readRemark } from "./wording";
+import { CONTACT, errorAdvice, errorTitle, failureText, measurementRows, photoFocalText, readRemark, uncalibratedText } from "./wording";
 
 type Where = "card" | "view";
 const IDS = {
@@ -29,6 +31,8 @@ const IDS = {
 } as const;
 
 const CARD_ASPECT = 1.8;
+/** The note on which side the curve is on is shown while the history has at most this many curves. */
+const SIDE_NOTE_CURVES = 3;
 
 // ---- renaming and starring ----
 
@@ -165,6 +169,17 @@ function problem(r: PhotoRecord) {
       @click=${() => void findPhotoColours(r)}>${finding?.id === r.id ? finding.text : "Try other colors"}</button></div>`}`;
 }
 
+/** Under the card: the curve was measured without its chain's calibration (D51). OK says only that the pins were read
+ * well. A photo keeps the numbers it was measured with, so once the chain is set, it is measured again from here. */
+function calNote(r: PhotoRecord) {
+  const design = state.chains[r.chain];
+  if (r.cal || !design || r.status !== "done" || !r.doc?.ok) return null;
+  const has = !!missedCalibration(r), { title, text } = uncalibratedText(fmtMm(design.pitch_mm), has);
+  return html`<b>${title}</b><p>${text}</p>${has
+    ? html`<button type="button" class="btn" id="cal-again" @click=${calibratePhoto}>Measure again with your chain</button>`
+    : html`<a href=${CALIBRATE_HREF}>Calibrate the chain</a><a href="../faq/#forgot">Why a chain is forgotten</a>`}`;
+}
+
 /** The photo's details, in debug mode: its file, size, focal length, chain, camera and timings. */
 function metaOf(r: PhotoRecord): string {
   const info = r.doc?.info;
@@ -186,7 +201,13 @@ function update(): void {
   const r = selectedRecord();
   const card = $("result");
   card.hidden = !r;
+  const cal = r ? calNote(r) : null;
+  render(cal ?? nothing, $("cal-note"));
+  $("cal-note").hidden = !cal;
+  // Until the person has a few curves, and so has seen what Swap side is for.
+  $("side-note").hidden = !(r?.status === "done" && r.doc?.ok && !r.photoDeleted && state.order.length <= SIDE_NOTE_CURVES);
   if (!r) {
+    $("r-problem").hidden = true;
     closeExpanded();
     return;
   }

@@ -72,7 +72,7 @@ def test_no_chain_is_a_document_not_an_exception(spec):
     Image.new("L", (640, 480), 128).save(buf, "JPEG")
     s = PhotoSession.open(buf.getvalue(), "blank.jpg")
     doc = s.measure(options(spec))
-    assert not doc["ok"] and "found 0 fiducials" in doc["error"]["message"]
+    assert not doc["ok"] and "found 0 rim(s)" in doc["error"]["message"]
     assert doc["result"] is None and doc["curve"] is None
     assert doc["view"]["pins"] == [] and doc["view"]["width"] == 640
     with pytest.raises(ValueError, match="no measurement yet"):

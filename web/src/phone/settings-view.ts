@@ -113,7 +113,7 @@ export function restoreChainNow(value: string, say: Toast = toast): void {
     return;
   }
   const before = state.settings;
-  setSettings(useChain(before, { ...card, via: "card", at: Date.now() }, state.chains));
+  setSettings(useChain(before, { ...card, via: "computer", at: Date.now() }, state.chains));
   sayChain(before, say, "The chain came from your computer.");
 }
 

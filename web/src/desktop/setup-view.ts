@@ -172,7 +172,7 @@ function phoneColumn(i: SetupInput): TemplateResult {
     ${to === "pair" ? step("pair", 2, "Pair your phone", pairCode()) : nothing}
     ${to === "lens" ? step("lens", 2, "Set your phone's lens", html`
       <p>Take any photo with your phone's camera app. Then ${page.inbox.curves.length ? html`tap <b>Choose photo</b> in the splinelink page's <b>Settings</b>`
-        : html`tap <b>Choose photo</b> on the splinelink page`} and select that photo. You only need to do this once per phone.</p>`) : nothing}
+        : html`tap <b>Choose photo</b> on the splinelink page`} and select that photo. The phone keeps the lens until its browser's data is cleared.</p>`) : nothing}
     ${phone ? html`${rows([["Phone", phone.device || "paired"], ["Phone's page", page.phoneHere ? "open now" : "closed"], ["Lens", its]])}
       ${fold("phone-pair", "Pair another phone", html`<div class="code">${pairCode()}</div>`)}
       ${fold("phone-unpair", "Unpair", html`<p>Every phone paired with this computer will have to scan a new code. Curves already on this computer are kept.</p>

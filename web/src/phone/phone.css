@@ -67,6 +67,13 @@ button { cursor: pointer; touch-action: manipulation; }
 .engine-fail b { flex: 1 1 100%; font: 600 14px/1.2 var(--f-ui); color: var(--bad-text); }
 .engine-fail span { flex: 1 1 160px; }
 
+/* Under the working curve: its chain isn't calibrated (result-view.ts). */
+.cal-note { margin-top: 8px; padding: 9px 11px; background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--chk); border-radius: var(--radius-2); font-size: 13.5px; }
+.cal-note b { display: block; }
+.cal-note p { margin: 2px 0 0; }
+.cal-note .btn { margin-top: 8px; }
+.cal-note a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; }
+
 /* The two capture keys: Scan (orange, the live camera), Upload (grey, the library). */
 .capture { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .ck { position: relative; min-height: 92px; border: 1px solid var(--rule-2); border-radius: var(--radius-2); background: var(--key); text-align: left; padding: 10px 12px;
@@ -200,11 +207,12 @@ input.rename { font: 500 13px/1 var(--f-data); background: rgba(255, 255, 255, .
 .work .status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px;
   color: #fff; background: rgba(20, 20, 20, .72); padding: 5px 8px; border-radius: var(--radius); white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis; }
 .work .status:empty { display: none; }
-.problem { position: absolute; left: 10px; right: 58px; bottom: 10px; z-index: 1; max-height: calc(100% - 64px); overflow-y: auto; background: rgba(255, 255, 255, .96); color: #151515;
-  border-left: 4px solid var(--bad); padding: 7px 9px; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
-.problem b { display: block; font: 600 14px/1.2 var(--f-ui); color: #b3200f; }
+.problem { margin-top: 8px; padding: 9px 11px; background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--bad); border-radius: var(--radius-2);
+  font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.problem b { display: block; font: 600 14px/1.2 var(--f-ui); color: var(--bad-text); }
 .problem .raw { font: 11.5px/1.35 var(--f-data); margin-top: 3px; white-space: pre-wrap; }
-.problem .advice { margin-top: 3px; color: #4a4a45; }
+.problem .advice { margin-top: 3px; }
+.side-note { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
 .work.gone .pic svg { padding: 10px; }
 
 /* Drawings of curves: the tiles, and the card of a curve whose photo was deleted. */
@@ -483,5 +491,4 @@ html.cam-starting .cam-live > :not(video) { visibility: hidden; }   /* at .01 Ch
 
 /* The chain's colours by name, with Find colours beside them (colours.ts); a failed photo's Try other colours. */
 .colours { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-/* Its key stays in view while a long message scrolls under it. */
-.problem .acts { margin-top: 6px; position: sticky; bottom: -7px; background: #fff; }
+.problem .acts { margin-top: 4px; padding-bottom: 0; border-bottom: 0; }

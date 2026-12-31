@@ -13,8 +13,8 @@ import { chainScale, checkLink, ChainLinkError, designHalfWidth, fmtMm, linkValu
 
 export interface Calibration extends ChainLink {
   /** From a card's link, typed in Settings, measured with calipers in the calibration wizard (`/phone/calibrate/`, or
-   * the computer's `/print/` sending it with its pairing code: D37), or (on the desktop page) the paired phone's. */
-  via: "card" | "typed" | "calibrated" | "phone";
+   * the computer's `/print/` sending it with its pairing code: D37), brought back by the computer's pairing code (`chain=`), or (on the desktop page) the paired phone's. */
+  via: "card" | "typed" | "calibrated" | "phone" | "computer";
   /** Last chosen or scanned (ms since 1970): the list is newest first. */
   at: number;
 }
@@ -132,7 +132,7 @@ export function typedChain(base: string, pitchText: string, pinDiameterText: str
 export function storedCalibration(v: unknown, presets: PresetNumbers | null): Calibration | null {
   const c = v as Calibration;
   if (!c || typeof c !== "object" || typeof c.base !== "string" || typeof c.pitch_mm !== "number") return null;
-  if (c.via !== "card" && c.via !== "typed" && c.via !== "calibrated" && c.via !== "phone") return null;
+  if (c.via !== "card" && c.via !== "typed" && c.via !== "calibrated" && c.via !== "phone" && c.via !== "computer") return null;
   if (typeof c.at !== "number" || !Number.isFinite(c.at)) return null;
   const link: ChainLink = { base: c.base, pitch_mm: c.pitch_mm };
   if (c.half_width_mm !== undefined) link.half_width_mm = c.half_width_mm;

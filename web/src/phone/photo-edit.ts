@@ -15,7 +15,7 @@ import { curveDrawing } from "./drawings";
 import { HELL_PINS } from "./hell";
 import { deletePhoto, getBlob, measureOptions, measurer, remeasure, source } from "./library";
 import type { PhotoRecord } from "./photos";
-import { CHANNEL_TEXT, chainLabel, parsePins, presetKey, type GrayChannel, type Shade } from "./settings";
+import { activeChain, CHANNEL_TEXT, chainLabel, parsePins, presetKey, type GrayChannel, type Shade } from "./settings";
 import { setHell, setSettings } from "./settings-view";
 import {
   NO_EDITS, PhotoGone, core, focalKey, hasEdits, historyOf, keepSettings, lookOf, onRefresh, photoChainLabel, photosGrey, refresh, selectedRecord, state,
@@ -244,6 +244,24 @@ function chooseChain(value: string): void {
     delete r.cal;
     r.pins = chains[value]!.n_pins;
   }
+  clearTimeout(pinsTimer);
+  remeasure(r.id, true);
+  refresh("photos");
+}
+
+/** The calibrated chain in use now, for a photo that was measured without one: undefined if the photo has a calibration
+ * or is gone, or the phone has no calibration for that chain. */
+export function missedCalibration(r: PhotoRecord): Calibration | undefined {
+  const c = r.cal || r.photoDeleted ? undefined : activeChain(state.settings, state.chains);
+  return c?.base === presetKey(state.chains, r.chain) ? c : undefined;
+}
+
+/** Measure the photo on show again with that chain's numbers. The photo keeps its colours, and its pins unless the card gives them. */
+export function calibratePhoto(): void {
+  const r = selectedRecord(), c = r && missedCalibration(r);
+  if (!r || !c) return;
+  r.cal = photoCalibration(c, state.chains);
+  r.pins = c.n_pins ?? r.pins;
   clearTimeout(pinsTimer);
   remeasure(r.id, true);
   refresh("photos");
