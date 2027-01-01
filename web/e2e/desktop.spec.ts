@@ -180,6 +180,7 @@ test("on a first visit the upload area's key picks the photo, and the header has
   await expect(page.locator("#pick-label")).toBeHidden();
   await page.getByRole("button", { name: "Choose a photo…" }).focus();
   const chooser = page.waitForEvent("filechooser");
+  await page.evaluate(() => 1);                          // the browser is told to listen first: without this, Enter was sometimes sooner
   await page.keyboard.press("Enter");
   await chooser;
 });
