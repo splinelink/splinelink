@@ -84,7 +84,7 @@ Its state is in one module; after every change `refresh()` draws the views again
 | Module | Job |
 |---|---|
 | `state.ts`, `main.ts` | What the page knows, and `refresh()`; starting the page, drawing it, page-wide events (dropped photos, Ctrl+C, Ctrl+Z) |
-| `link.ts`, `status.ts` | Pairing, the relay and what the phone says; the link's status in words |
+| `link.ts`, `status.ts`, `pill.ts` | Pairing, the relay and what the phone says; the link's status in words; the status in the header, and the pairing code it opens |
 | `use-chain.ts` | The wizard's chain, carried by the pairing code until the phone reports it back |
 | `list-view.ts`, `selection.ts`, `title.ts`, `when.ts` | The list of curves; which one is on show; the tab's title; times |
 | `curve-view.ts`, `side-view.ts` | The page's middle (curve, readout, exports, or what stands there before a curve); the header and what is round the list |
@@ -94,7 +94,8 @@ Its state is in one module; after every change `refresh()` draws the views again
 | `cad.ts`, `cad-pick.ts`, `help.ts` | The CAD programs and the exports each shows; picking them; each one's install and import steps |
 | `try.ts`, `try-view.ts`, `pose.ts` | Trying the site without a chain (D48): its state, the chain on the screen and the steps, posing and matching ([docs/screen-chain.md](../docs/screen-chain.md)) |
 | `setup.ts`, `setup-view.ts`, `fold.ts`, `coach.ts` | The strip and the settings under the tool (D38); folding headings; the steps from pairing to the first curve |
-| `here.ts`, `measure-settings.ts` | Measuring a photo on the computer (D9), loaded only then; its settings |
+| `setup-start.ts`, `setup-page.ts`, `dock.ts` | The same strip and settings on `/buy/` and `/print/` (`src/pages/setup-part.ts` has their markup); opening them over the page |
+| `here.ts`, `measure-settings.ts`, `upload.ts` | Measuring a photo on the computer (D9), loaded only then; its settings; the upload area of desktop-only mode |
 | `fusion.ts`, `fusion-ui.ts` | The `?fusion` mode: the bridge to the add-in and its contract; its controls |
 | `wording.ts`, `confirm.ts`, `test-card.ts` | Warnings and notes in words; the question before Delete and Unpair; a chain card on the screen (`?debug`) |
 
@@ -173,8 +174,9 @@ four things, `drawn.ts` moves the chain and the part over them, and `overlay.ts`
 
 ### The small pages (D33, D39)
 
-`src/pages/shell.ts` has their header and footer, put in by the build; `public/404.html`, served as it is, repeats them.
-`src/pages/pages.css` is their look. `public/to-phone.js` sends a phone that opens `/` to `/phone/`.
+`src/pages/shell.ts` has the header and footer of these pages and of the home page, and the phone page's links to them, put in by
+the build; `src/styles/bars.css` is how the two look. `public/404.html` and `404.css`, served as they are, repeat them.
+`src/pages/pages.css` is the small pages' look. `public/to-phone.js` sends a phone that opens `/` to `/phone/`.
 
 `src/pages/share.ts` is what a page's `<head>` says to search engines and to a messenger that shows a link to it: the build adds
 the canonical address and the picture to every page with an `og:url`. The phone page gives the home page's address and words,

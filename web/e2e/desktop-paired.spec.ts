@@ -165,11 +165,17 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · 26 mm lens");
       await expect(row("Pin diameter")).toHaveText("8.78 mm");
       await expect(row("Set by")).toHaveText("the phone");
-      // Photos measured here use it too.
+      // In desktop-only mode photos are measured here, and use it too.
+      await expect(desktop.locator('[data-fold="chain-more"]')).toHaveCount(0);
+      await desktop.locator('[data-fold="phone-more"] summary').click();
+      await desktop.getByRole("checkbox", { name: "Desktop-only mode" }).check();
+      await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · 26 mm lens");       // as it was
       await expect(desktop.locator('[data-set="chain"]')).toHaveValue(/^cal:/);
       await desktop.locator('[data-fold="chain-more"] summary').click();
       const [select, column] = [(await desktop.locator('[data-set="chain"]').boundingBox())!, (await desktop.locator('[data-col="chain"]').boundingBox())!];
       expect(select.x + select.width, "its long name stays in the column").toBeLessThanOrEqual(column.x + column.width);
+      await desktop.getByRole("checkbox", { name: "Desktop-only mode" }).uncheck();
+      await expect(desktop.locator("[data-set]")).toHaveCount(0);
       // An older phone page only says that it knows one.
       await phone.evaluate(`say(${JSON.stringify({ type: "focal", known: true })})`);
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · lens set");
@@ -357,7 +363,7 @@ test("the chain calibrated on /print/ in another tab: the pairing code carries i
     });
 
     await test.step("the wizard in another tab measures that chain: the tool page's code carries it as use=, no chain=", async () => {
-      await wizardTab.goto("./print/#calibrate");
+      await wizardTab.goto(`./print/?relay=${encodeURIComponent(relay.url)}#calibrate`);
       const wiz = wizardTab.locator("section.wizard");
       const next = wiz.locator('[data-act="next"]'), field = wiz.locator("[data-field]");
       await expect(wiz).toHaveAttribute("data-step", "1");
@@ -423,6 +429,46 @@ test("the chain calibrated on /print/ in another tab: the pairing code carries i
     });
 
     expect(errors, "page errors").toEqual([]);
+  } finally {
+    await desktopCtx.close();
+    await phoneCtx.close();
+  }
+});
+
+test("paired from /buy/ with no other tab open: the code under the link's status, the strip ticks, and a curve is kept for the home page", async ({ browser }) => {
+  const desktopCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const phoneCtx = await browser.newContext();
+  try {
+    const buy = await desktopCtx.newPage(), phone = await phoneCtx.newPage();
+    await buy.goto(`./buy/?relay=${encodeURIComponent(relay.url)}`);
+    const pill = buy.locator("#link-state"), panel = buy.locator("#pair-panel");
+    await expect(buy.locator("#link-text")).toHaveText("Connected · no phone open");
+    await expect(panel).toBeHidden();
+    await pill.click();
+    await expect(pill).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.locator("h2")).toHaveText("Pair your phone");
+    await expect(panel.locator("svg.qr")).toBeInViewport({ ratio: 1 });
+    const pairUrl = new URL((await panel.locator("[data-pair-link]").textContent())!);
+    expect(pairUrl.pathname).toBe("/phone/");
+
+    // The phone comes: the panel has done its work, and the strip says so.
+    await phone.goto(`${phoneSite}/${pairUrl.search}${pairUrl.hash}`);
+    await expect(buy.locator("#link-text")).toHaveText("Phone connected · Test phone");
+    await expect(panel).toBeHidden();
+    await expect(buy.locator('[data-cell="phone"]')).toHaveAttribute("aria-label", "Phone: Test phone");
+    // Opened with a phone there, it stays open, for another; Esc closes it.
+    await pill.click();
+    await expect(panel.locator("h2")).toHaveText("Pair another phone");
+    await buy.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(pill).toHaveAttribute("aria-expanded", "false");
+
+    const title = await buy.title();
+    await sendCurve(phone, fixture.document, "from-buy.jpg");
+    await expect(buy.locator("#toast")).toHaveText("New curve: from-buy.jpg. Open Your curves to see it.");
+    expect(await buy.title()).toBe(title);
+    await buy.getByRole("link", { name: "Your curves" }).click();
+    await expect(buy.locator(".tile[data-id]")).toHaveCount(1);
   } finally {
     await desktopCtx.close();
     await phoneCtx.close();

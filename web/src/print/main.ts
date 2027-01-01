@@ -8,6 +8,7 @@
 import { startCalibrating } from "../calibrate/computer";
 import { loadPresets, type Presets } from "../calibrate/design";
 import type { PinCount } from "../calibrate/view";
+import { startSetup } from "../desktop/setup-start";
 import { $ } from "../ui/dom";
 import { chainLength, cm, nearestPins, partCounts, PINS, readPins } from "./length";
 
@@ -81,6 +82,7 @@ function pickPins({ design, chains }: Presets, changed: () => void): PinCount {
   };
 }
 
+const setup = startSetup();
 void sizes().catch((e: Error) => console.warn(e.message));
 
 const presets = loadPresets(new URL("../chains.json", location.href)).catch((e: Error) => {
@@ -90,7 +92,7 @@ const presets = loadPresets(new URL("../chains.json", location.href)).catch((e: 
 void presets.then((p) => {
   let redraw = () => {};
   const pins = p ? pickPins(p, () => redraw()) : { get: () => 0, set: () => {} };
-  redraw = startCalibrating($("wizard"), p, pins);
+  redraw = startCalibrating($("wizard"), p, pins, () => void setup.then((redrawSetup) => redrawSetup()));
   // Opened at the wizard (/print/#calibrate): it has just been drawn, so the page is there again.
   if (location.hash === "#calibrate") $("calibrate").scrollIntoView();
 });

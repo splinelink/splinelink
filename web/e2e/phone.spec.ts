@@ -21,6 +21,7 @@ import { unpack } from "../src/relay/files";
 import { PACE } from "../src/relay/link";
 import type { Curve } from "../src/relay/messages";
 import { startDemo, type Demo } from "../relay/demo/serve";
+import { desktopOnly } from "./desktop-only";
 import { skipIntro } from "./skip-intro";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -1130,7 +1131,7 @@ test.describe("paired with a computer", () => {
 
   test("a curve lost on the way goes again when the two meet; one never sent to a forgotten computer is offered again; another tab is no computer", async ({ browser }) => {
     const relay = `relay=${encodeURIComponent(demo.relay.url)}`;
-    const deskCtx = await browser.newContext(), phoneCtx = await skipIntro(await browser.newContext({ ...PHONE }));
+    const deskCtx = await desktopOnly(await browser.newContext()), phoneCtx = await skipIntro(await browser.newContext({ ...PHONE }));
     try {
       const d = await openDesktop(deskCtx);
       const secret = new URL((await d.locator("[data-pair-link]").first().textContent())!).hash;
@@ -1462,7 +1463,7 @@ test("before the first photo the page says what is missing, the next step marked
   await expect(chains.getByRole("link", { name: "Buy a chain" })).toHaveAttribute("href", "../buy/");
   await expect(chains.getByRole("link", { name: "Print a chain" })).toHaveAttribute("href", "../print/");
   const site = p.locator("nav.site a");
-  await expect(site).toHaveText(["About", "FAQ", "Privacy", "Support"]);
+  await expect(site).toHaveText(["Print your own", "Buy a chain", "About", "FAQ", "Privacy", "Support", "Source"]);
   for (const a of await site.all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(p.getByRole("heading", { name: "For a good photo" })).toBeVisible();
   await expect(p.locator(".tips li")).toHaveCount(4);

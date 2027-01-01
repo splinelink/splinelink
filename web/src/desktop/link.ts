@@ -17,8 +17,8 @@ import { AUTO_KEY, autoInsert } from "./fusion";
 import { insertCurve } from "./fusion-ui";
 import { flashTile } from "./list-view";
 import {
-  APP, BUILD, CAD_KEY, DEBUG, FUSION, INTO_CAD_KEY, PHONE_CHAIN_KEY, PHONE_DESIGN_KEY, PHONE_FOCAL_KEY, PHONE_KEY, PREFIX, USE_CHAIN_KEY, edits, ids, lastPhone,
-  loadPresets, marks, page, refresh, relayUrl, selection, store, title, toast, unseen,
+  APP, BUILD, CAD_KEY, DEBUG, DESKTOP_ONLY_KEY, FUSION, HOME, INTO_CAD_KEY, ORDERED_KEY, PHONE_CHAIN_KEY, PHONE_DESIGN_KEY, PHONE_FOCAL_KEY, PHONE_KEY, PREFIX,
+  USE_CHAIN_KEY, desktopOnly, edits, ids, lastPhone, loadPresets, marks, page, refresh, relayUrl, selection, store, title, toast, unseen,
 } from "./state";
 import { isTestCurve } from "./try";
 import { reportsUseChain } from "./use-chain";
@@ -38,11 +38,14 @@ export async function connect(): Promise<void> {
     // No Web Crypto: an address that is not https or localhost (http://192.168.…), where browsers leave
     // crypto.subtle out. The rest of the page works; pairing can't.
     console.warn("pairing:", (e as Error).message);
-    const note = $("relay-note");
-    note.textContent = window.isSecureContext
+    page.noPairing = window.isSecureContext
       ? `Pairing doesn't work in this browser: ${(e as Error).message}.`
-      : "Pairing only works on a secure address. To pair a phone, open this page at an address that starts with https:// (or at http://localhost). You can still measure a photo on this page.";
-    note.hidden = false;
+      : "Pairing only works on a secure address. To pair a phone, open this page at an address that starts with https:// (or at http://localhost).";
+    if (HOME) {
+      const note = $("relay-note");
+      note.textContent = window.isSecureContext ? page.noPairing : `${page.noPairing} A photo dropped on this page is still measured on this computer.`;
+      note.hidden = false;
+    }
     return;
   }
   // Only the current link speaks: a frame the old one was still opening when it
@@ -54,6 +57,7 @@ export async function connect(): Promise<void> {
       } })
     : null;
   page.link = next;
+  page.noPairing = next ? null : "This build of the website has no relay address, so phones can't send curves to it.";
   next?.start();
 }
 
@@ -120,6 +124,10 @@ function arrived(curve: Curve, updated: boolean, dropped: readonly string[]): vo
     void insertCurve(curve, "auto");
     return;
   }
+  if (!HOME) {
+    toast([`New curve: ${title(curve)}. Open Your curves to see it.`, droppedText(dropped)].filter(Boolean).join(" "), 10000);
+    return;
+  }
   toast([`New curve: ${title(curve)}${shown && !dropped.length ? "" : "."}`, shown ? "" : "The curve is at the top of the list.", droppedText(dropped)]
     .filter(Boolean).join(" "), dropped.length ? 10000 : undefined);
 }
@@ -177,7 +185,7 @@ async function readCard(hash: string): Promise<void> {
     const next = useChain(loadSettings(store), { ...parseLink(hash, all), via: "card", at: Date.now() }, all);
     saveSettings(store, next);
     refresh();
-    toast(`${settingsChainLabel(next, all).replace(" · ", " set up · ")}. Photos measured on this computer use this chain.`, 8000);
+    toast(`${settingsChainLabel(next, all).replace(" · ", " set up · ")}.${desktopOnly() ? " Photos measured on this computer use this chain." : ""}`, 8000);
   } catch (e) {
     toast(e instanceof ChainLinkError ? cardErrorText(e, DEBUG) : `The chain card couldn't be loaded. ${(e as Error).message}`, 8000);
   }
@@ -208,7 +216,7 @@ async function phoneChainArrived(link: string | null, base?: string): Promise<vo
     if (design !== null && Object.hasOwn(all, design)) store.set(PHONE_DESIGN_KEY, design);
     saveSettings(store, next);
     refresh();                      // the header's chain, and the pairing code, which carries the phone's chain
-    if (link !== null || next.chain !== before.chain) toast(`Photos measured on this computer use the phone's chain: ${settingsChainLabel(next, all).replace(" · from the phone", "")}.`, 6000);
+    if (desktopOnly() && (link !== null || next.chain !== before.chain)) toast(`Photos measured on this computer use the phone's chain: ${settingsChainLabel(next, all).replace(" · from the phone", "")}.`, 6000);
   } catch (e) {
     // A chain this build cannot read (a newer phone's preset): Measure a photo keeps its own.
     console.warn("the phone's chain:", (e as Error).message);
@@ -273,7 +281,7 @@ function otherTab(ev: StorageEvent): void {
     return;
   }
   // Another tab's settings that this one only draws (the wizard's chain, from /print/, among them): drawn again from the store.
-  if ([PHONE_CHAIN_KEY, PHONE_DESIGN_KEY, PHONE_FOCAL_KEY, INTO_CAD_KEY, AUTO_KEY, CAD_KEY, USE_CHAIN_KEY].includes(key)) {
+  if ([PHONE_CHAIN_KEY, PHONE_DESIGN_KEY, PHONE_FOCAL_KEY, INTO_CAD_KEY, AUTO_KEY, CAD_KEY, USE_CHAIN_KEY, DESKTOP_ONLY_KEY, ORDERED_KEY].includes(key)) {
     refresh();
     return;
   }

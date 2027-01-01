@@ -3,7 +3,8 @@
 body.fusion .hello, body.fusion .strip-bar, body.fusion .cols { display: none; }
 
 /* The first screen: the tool down to the strip. */
-:root { --strip: 57px; }
+/* The strip, and the footer (bars.css) in one line: with the settings they fill a window, so the page ends with the strip at its top. */
+:root { --strip: 57px; --foot: 59px; }
 body:not(.fusion) .first { height: calc(100vh - var(--strip)); height: calc(100dvh - var(--strip)); min-height: 600px; display: flex; flex-direction: column; }
 body.fusion .first { display: contents; }
 body.first-visit .first { height: auto; min-height: 0; }
@@ -15,6 +16,16 @@ body.first-visit .layout, body:not(.first-visit) .hello { display: none; }
 /* Under them, the way to try the site without a chain (try.ts). */
 .hello .try-it { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 16px 0 0; color: var(--muted); }
 .hello .try-it .btn { color: var(--ink); }
+
+/* In desktop-only mode, in their place: what to do, and where the photo goes (upload.ts). */
+.upload { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; padding: 10px 0; }
+.upload h2 { font: 700 30px/1.1 var(--f-ui); margin: 0 0 12px; }
+.upload ol { margin: 0; padding-left: 1.3em; font-size: 16px; }
+.upload li { margin: 8px 0; }
+.upload .drop { display: grid; place-content: center; justify-items: center; gap: 14px; min-height: 210px; border: 2px dashed var(--rule-2); border-radius: var(--radius-2);
+  background: var(--card); }
+.upload .drop p { margin: 0; font: 700 20px/1.2 var(--f-ui); }
+.upload .quiet { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
 
 /* The strip: the tool's bottom edge, then the columns' headings while they scroll under it. */
 .strip-bar { position: sticky; top: 0; bottom: 0; z-index: 9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: var(--strip);
@@ -36,7 +47,7 @@ body.first-visit .layout, body:not(.first-visit) .hello { display: none; }
 
 /* The three columns: the step still to do on top, what is set under it, then headings that open. */
 body:not(.fusion) { min-height: 100vh; }
-.cols { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: calc(100vh - var(--strip)); }
+.cols { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: calc(100vh - var(--strip) - var(--foot)); }
 body.first-visit .cols { min-height: 0; }        /* on the first screen as it is: nothing to scroll to */
 .col { padding: 20px 16px 32px; border-right: 1px solid var(--rule); min-width: 0; outline: none; }
 .col:last-child { border-right: 0; }
@@ -65,6 +76,8 @@ body.first-visit .cols { min-height: 0; }        /* on the first screen as it is
   max-width: 100%; font: 400 13.5px/1.2 var(--f-ui); }
 .rows select { width: 100%; max-width: 232px; text-overflow: ellipsis; }        /* a calibrated chain's name is longer than its column */
 .rows input { width: 80px; text-align: right; }
+.tick { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .rows .bad-text { color: var(--bad-text); font: 13px/1.35 var(--f-ui); text-align: left; }
 .fold { border-bottom: 1px solid var(--rule); }
 .fold > summary { cursor: pointer; padding: 11px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
@@ -97,8 +110,6 @@ body.first-visit .cols { min-height: 0; }        /* on the first screen as it is
 }
 /* One column: three headings, the first with something left to do open (setup-view.ts has this width too). */
 @media (max-width: 820px) {
-  .top #chain-mark { display: none; }
-  .top { justify-content: space-between; }
   .strip-bar { padding-right: 48px; }
   .strip-bar .cellb { padding: 0 8px; gap: 0 7px; }
   .strip-bar .cellb:nth-of-type(3) { padding-right: 8px; }
@@ -118,12 +129,22 @@ body.first-visit .cols { min-height: 0; }        /* on the first screen as it is
   .col.open .colb { display: block; }
   .btn, .btn.small, .col .chip { min-height: 44px; }
   .rows select, .rows input { min-height: 44px; font-size: 16px; }
+  .tick { min-height: 44px; }
+  .upload { grid-template-columns: minmax(0, 1fr); }
+  .upload .drop { min-height: 150px; }
   .fold > summary { padding: 13px 0; }
 }
 @media (max-width: 420px) {
   .strip-bar .mk { display: none; }
   .strip-bar .cellb { grid-template-columns: minmax(0, 1fr); }
-  .top .link-state { order: 1; }        /* Measure a photo beside the name, the link's state under them */
   .strip-bar .done .lg { color: var(--link); }
   .strip-bar .half .lg { color: var(--chk-text); }
 }
+/* Open over the page (dock.ts; /buy/ and /print/): the strip on top, the columns scrolling under it. Otherwise #dock has no box,
+   so that the strip sticks as the body's own child. */
+.dock { display: contents; }
+.dock.open { display: flex; flex-direction: column; position: fixed; inset: auto 0 0; z-index: 9; max-height: 76vh; max-height: 76dvh; background: var(--page); }
+.dock.open .strip-bar { position: relative; }
+.dock.open .cols { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+:has(> .dock.open) > main { margin-bottom: var(--dock-room); }
+@media print { .dock { display: none !important; } }

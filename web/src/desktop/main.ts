@@ -1,7 +1,7 @@
 // The desktop page: pair a phone by its QR code, receive its curves, show
 // them, copy their points for Fusion and save their files. A photo dropped on
-// the page (or picked with its button) is measured here instead (D9), by
-// here.ts, which is loaded only then: it brings the measuring engine.
+// the page (or, in desktop-only mode, picked with its button) is measured here
+// instead (D9), by here.ts, which is loaded only then: it brings the measuring engine.
 //
 // With ?fusion in its address it is the page inside the splinelink add-in's
 // palette in Fusion (fusion.ts; docs/fusion-palette.md): one narrow column, its
@@ -23,12 +23,14 @@ import type { DraftHost } from "./here";
 import { connect, wireLink } from "./link";
 import { flashTile, renderList } from "./list-view";
 import {
-  APP, BUILD, FUSION, SITE_ROOT, current, edits, ids, loadPresets, onRefresh, page, persistent, refresh, relaySetting, relayUrl,
+  DESKTOP_ONLY_KEY, FUSION, SITE_ROOT, current, desktopOnly, edits, ids, loadPresets, onRefresh, page, persistent, refresh, relaySetting, relayUrl,
   selection, store, toast,
 } from "./state";
 import { renderSetup, scrollToTool, wireSetup } from "./setup-view";
-import { close as closeTry, wireTry } from "./try";
-import { renderChainMark, renderPairing, renderStatus, renderTestCard } from "./side-view";
+import { leave as leaveTry, wireTry } from "./try";
+import { renderStatus, wirePill } from "./pill";
+import { renderChainMark, renderPairing, renderTestCard } from "./side-view";
+import { isPhoto } from "./upload";
 import { droppedText } from "./wording";
 
 /** here.ts and what it imports (the core client, the editor): loaded on the first photo. */
@@ -51,6 +53,8 @@ function draw(): void {
   renderMain();
   renderFusionBar();
   renderSetup();
+  // One main action at a time: on a first visit the upload area has the key (upload.ts).
+  $("pick-label").hidden = !desktopOnly() || document.body.classList.contains("first-visit");
   void renderChainMark();               // the newest curve's chain
 }
 onRefresh(draw);
@@ -58,10 +62,7 @@ onRefresh(draw);
 $("storage-note").hidden = persistent;
 $("relay-note").hidden = relayUrl !== null;
 if (relayOverride(relaySetting)?.warn) warnOtherRelay(relayUrl!);
-$("build").textContent = `${APP} · build ${BUILD}`;
-// The footer's links, never in the Fusion palette (a tool panel), which has the relay's name instead: on the website
-// that is in the Phone column.
-$("foot-links").hidden = FUSION;
+// In the Fusion palette's footer, in place of the links (style.css): on the website the relay is in the Phone column.
 $("relay-name").hidden = !FUSION;
 $("relay-name").textContent = relayUrl ? `relay ${new URL(relayUrl).host}` : "no relay";
 
@@ -71,6 +72,7 @@ wireTry();
 selection.keepIn(ids());
 draw();
 wireSetup();
+wirePill();
 wireLink();
 wireClipboard();
 void loadPresets().then(() => { refresh(); renderTestCard(); }, () => {});
@@ -82,7 +84,8 @@ setInterval(() => {
 
 // ---- measuring here (D9) ---------------------------------------------------
 
-/** Measure a photo on this computer. One at a time: a new photo replaces one not yet added. */
+/** Measure a photo on this computer. One at a time: a new photo replaces one not yet added. Outside desktop-only mode
+ * it turns the mode on. */
 async function measureHere(files: File[]): Promise<void> {
   const file = files[0];
   if (!file) return;
@@ -93,13 +96,18 @@ async function measureHere(files: File[]): Promise<void> {
     toast(`The measuring code couldn't be loaded. ${(e as Error).message}`);
     return;
   }
-  if (files.length > 1) toast(`Only one photo can be measured at a time. Measuring ${file.name}.`);
-  else if (page.draft) toast(`${page.draft.name} wasn't added. Measuring ${file.name} instead.`);
+  const said: string[] = [];                // one toast for all of it: a second would replace the first
+  if (files.length > 1) said.push(`Only one photo can be measured at a time. Measuring ${file.name}.`);
+  else if (page.draft) said.push(`${page.draft.name} wasn't added. Measuring ${file.name} instead.`);
   page.draft?.close();
-  closeTry();
+  said.push(leaveTry());
+  const turnedOn = !desktopOnly() && store.set(DESKTOP_ONLY_KEY, "1");
+  if (turnedOn) said.push("Desktop-only mode is now on. To turn the mode off, open Advanced in the Phone column.");
   page.draft = mod.openDraft(file, draftHost);
   page.showingDraft = true;
   refresh();
+  const words = said.filter(Boolean).join(" ");
+  if (words) toast(words, turnedOn ? 10000 : undefined);
   scrollToTool();                           // dropped on the settings, below: it is measured up here
 }
 
@@ -162,8 +170,16 @@ document.addEventListener("drop", (ev) => {
   dragDepth = 0;
   $("drop-hint").hidden = true;
   if (FUSION) toast("To measure a photo, use the phone or the splinelink website on this computer.");
-  else void measureHere([...ev.dataTransfer!.files]);
+  else dropped([...ev.dataTransfer!.files]);
 });
+
+/** Files dropped on the page: the photos among them. In desktop-only mode a file that isn't one is tried too, and the
+ * engine says what is wrong with it; outside the mode it is no reason to turn the mode on. */
+function dropped(files: File[]): void {
+  const photos = files.filter(isPhoto);
+  if (photos.length || desktopOnly()) void measureHere(photos.length ? photos : files);
+  else toast(`${files.length === 1 ? `${files[0]!.name} isn't a photo.` : "None of the dropped files is a photo."} To measure a curve on this computer, drop a photo of the chain.`, 6000);
+}
 window.addEventListener("resize", () => page.draft?.refit());
 
 // Ctrl+C (⌘C) with nothing selected in the page copies the curve's points; Ctrl+Z (⌘Z) undoes on the curve on

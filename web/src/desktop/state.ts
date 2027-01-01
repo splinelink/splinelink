@@ -36,8 +36,14 @@ export const FUSION = fusionMode(location.search);
 export const DEBUG = debugFromQuery(location.search) === true;
 export const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const UNDO = IS_MAC ? "⌘Z" : "Ctrl+Z";
-// This page is the site's root (index.html); the phone page is phone/ under it.
-export const SITE_ROOT = new URL("./", location.href).href;
+/** The way from this page to the site's root: "" on the home page, "../" on /buy/ and /print/, which have the strip and
+ * the settings too (dock.ts) but not the tool; their <body> says so. */
+const UP = document.body.dataset.root ?? "";
+export const HOME = UP === "";
+// The phone page is phone/ under it.
+export const SITE_ROOT = new URL(UP || "./", location.href).href;
+/** A link from the settings to another of the site's pages or files, from whichever page they are on. */
+export const site = (path: string) => UP + path;
 
 /** Where "a phone has paired" is remembered, so the big QR code does not come back on every visit. */
 export const PHONE_KEY = "phone";
@@ -53,6 +59,10 @@ export const PHONE_FOCAL_KEY = "phone-focal";
 export const INTO_CAD_KEY = "into-cad-done";
 /** The CAD programs picked (cad.ts readPick). */
 export const CAD_KEY = "cad";
+/** Desktop-only mode is on (D9): the key and the settings of Measure a photo are shown, and no phone is asked for. */
+export const DESKTOP_ONLY_KEY = "desktop-only";
+/** The person has said that a chain is on its way (the Chain column's "I've ordered one"). */
+export const ORDERED_KEY = "chain-ordered";
 /** The chain the calibration wizard measured, carried by the pairing code until the phone reports it (relay/stores.ts). */
 export { USE_CHAIN_KEY } from "../relay/stores";
 
@@ -65,7 +75,7 @@ export const store: KeyValueStore = persistent ? new LocalStore(PREFIX) : new Me
 export const relaySetting = pageRelaySetting();
 export const relayUrl = relayAddress(relaySetting);
 export const selection = new Selection();
-export const unseen = new UnseenTitle(TITLE);
+export const unseen = new UnseenTitle(HOME ? TITLE : document.title);
 /** In Fusion: where each curve went (fusion.ts). */
 export const marks = new InsertLog(store);
 /** Undo and Reset of the corners and side changed here, per curve. */
@@ -100,6 +110,8 @@ interface PageState {
   fusionStatus: FusionStatus | null;
   /** Why the page can't insert, for the person; null when it can. */
   fusionProblem: string | null;
+  /** Why no phone can pair with this page, for the person; null while one can (link.ts connect). */
+  noPairing: string | null;
   /** The pairing link is shown under its code, to copy by hand: the browser wouldn't copy it (clipboard.ts). */
   linkShown: boolean;
 }
@@ -121,6 +133,7 @@ export const page: PageState = {
   bridge: null,
   fusionStatus: null,
   fusionProblem: null,
+  noPairing: null,
   linkShown: false,
 };
 
@@ -249,6 +262,18 @@ export function chainNow(): ChainNow | null {
   return kept ? { pitch_mm: kept.pitch_mm, half_width_mm: kept.half_width_mm ?? designHalfWidth(kept, chains),
     size: scaleText(kept, chains), from: kept.via === "phone" ? "earlier" : "card" } : null;
 }
+
+/** Whether a chain is on its way. A calibrated chain ends it for good: the key goes, so that it can't come back when
+ * that chain is no longer known. */
+export function chainOrdered(chain = chainNow()): boolean {
+  if (!store.get(ORDERED_KEY)) return false;
+  if (!chain || chain.from === "design") return true;
+  store.remove(ORDERED_KEY);
+  return false;
+}
+
+/** Whether desktop-only mode is on. Never in Fusion's palette, which measures nothing. */
+export const desktopOnly = (): boolean => !FUSION && store.get(DESKTOP_ONLY_KEY) !== null;
 
 /** The paired phone's lens as it last said (PHONE_FOCAL_KEY); undefined before it has. */
 export function phoneLens(): Lens | undefined {

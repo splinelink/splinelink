@@ -320,7 +320,7 @@ test("a tablet keeps the computer's page at /", async ({ browser, baseURL }) => 
   const ctx = await browser.newContext({ ...ipad, baseURL: baseURL! });
   const page = await ctx.newPage();
   await page.goto("./");
-  await expect(page.locator("#pick-label")).toBeVisible();
+  await expect(page.locator("#hello")).toBeVisible();
   expect(new URL(page.url()).pathname).not.toContain("phone");
   await ctx.close();
 });
@@ -366,7 +366,7 @@ test("the small pages: their header and footer lead to each other, and nothing l
     await page.goto(`./${from}/`, { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toHaveText(title);
     await expect(page.locator("#build")).toContainText("splinelink");
-    await expect(page.locator(".top .strip svg")).toBeVisible();
+    await expect(page.locator(".top-chain svg")).toBeVisible();
     await expect(page.locator('footer a[aria-current="page"]')).toHaveAttribute("href", "./");
     for (const [to] of PAGES.filter((p) => p[0] !== from)) await expect(page.locator(`footer a[href="../${to}/"]`)).toHaveCount(1);
   }
@@ -375,12 +375,42 @@ test("the small pages: their header and footer lead to each other, and nothing l
   await page.locator('footer a[href="../buy/"]').click();
   await expect(page).toHaveURL(/\/buy\/$/);
   await page.getByRole("link", { name: "Your curves" }).click();
-  await expect(page.locator("#pick-label")).toBeVisible();
+  await expect(page.locator("#hello")).toBeVisible();
   expect(elsewhere).toEqual([]);
   // The footer's links are full size for a finger.
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("./print/");
   for (const a of await page.locator("footer a, .top nav a").all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+test("one header and one footer: the same words in the same order, height and type on every page, from wide to narrow", async ({ page }) => {
+  /** What a person sees of the two: the bar, the name, the chain's drawing, and each link's words, height and type. */
+  const bars = () => page.evaluate(() => {
+    const box = (at: string) => document.querySelector(at)?.getBoundingClientRect();
+    const links = (at: string) => [...document.querySelectorAll(at)].map((a) =>
+      [a.textContent, a.getBoundingClientRect().height, getComputedStyle(a).fontSize, getComputedStyle(a).fontFamily]);
+    const name = box(".mark")!, chain = box(".top-chain svg");
+    return { nav: links(".top nav a"), footer: links(".foot a"), row: box(".top nav")!.top, name: [name.x, name.y, name.width, name.height],
+      chain: chain && [chain.x, chain.y, chain.height] };
+  });
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    let first: Awaited<ReturnType<typeof bars>> | undefined;
+    for (const at of ["", "print/", "buy/", "about/", "faq/", "privacy/", "support/"]) {
+      await page.goto(`./${at}`);
+      if (width === 1280) await expect(page.locator(".top-chain svg")).toBeVisible();       // the home page's: once the presets are in
+      await page.evaluate(() => document.fonts.ready);
+      const now = await bars();
+      if (width === 390) now.chain = undefined;       // not drawn there: one is missing, the others have no size
+      first ??= now;
+      expect(now, `${at || "/"} at ${width}`).toEqual(first);
+      if (width === 1280) expect((await page.locator(".top").boundingBox())!.height, at || "/").toBe(52);       // at 390 px the home page's state goes under the links
+      await expect(page.locator(".top nav a[aria-current]")).toHaveCount(["", "print/", "buy/"].includes(at) ? 1 : 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), at || "/").toBeLessThanOrEqual(width);
+    }
+    expect(first!.nav.map((l) => l[0])).toEqual(["Your curves", "Print", "Buy"]);
+    expect(first!.footer.map((l) => l[0])).toEqual(["Print your own", "Buy a chain", "About", "FAQ", "Privacy", "Support", "Source"]);
+  }
 });
 
 test("the FAQ: each question has an address of its own, and every link in it and to it leads somewhere", async ({ page, request }) => {
@@ -413,7 +443,7 @@ test("the FAQ: each question has an address of its own, and every link in it and
 
 test("the old addresses lead on: /start/ to the tool, /calibrate/ to the wizard on /print/", async ({ page }) => {
   await page.goto("./start/");
-  await expect(page.locator("#pick-label")).toBeVisible();
+  await expect(page.locator("#hello")).toBeVisible();
   expect(new URL(page.url()).pathname).not.toContain("start");
   await page.goto("./calibrate/");
   await expect(page).toHaveURL(/\/print\/#calibrate$/);
@@ -431,7 +461,9 @@ test("the 404 page: a link missing, and two ways on", async ({ page }) => {
 test("the desktop page's links to the other pages: in its columns and its last line, never in ?fusion", async ({ page }) => {
   await page.goto("./?fusion");
   await expect(page.locator("body")).toHaveClass(/fusion/);
-  await expect(page.locator("#foot-links")).toBeHidden();
+  for (const at of [".top nav", ".foot nav"]) await expect(page.locator(at)).toBeHidden();
+  await expect(page.locator("#relay-name")).toBeVisible();
+  await expect(page.locator("#link-state")).toBeDisabled();             // words, not a key
   await expect(page.locator("#strip")).toBeHidden();
   await expect(page.locator("#columns")).toBeHidden();
   const chain = page.locator('[data-col="chain"]');
@@ -441,8 +473,8 @@ test("the desktop page's links to the other pages: in its columns and its last l
     await expect(page).toHaveURL(new RegExp(`/${at.includes("#") ? at : `${at}/`}$`));
   }
   await page.goto("./");
-  await expect(page.locator("#foot-links a")).toHaveText(["About", "FAQ", "Support", "Source", "Privacy"]);
-  await page.locator("#foot-links").getByRole("link", { name: "Privacy" }).click();
+  await expect(page.locator("#relay-name")).toBeHidden();
+  await page.locator(".foot").getByRole("link", { name: "Privacy" }).click();
   await expect(page).toHaveURL(/\/privacy\/$/);
 });
 

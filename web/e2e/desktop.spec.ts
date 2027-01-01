@@ -20,6 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import type { Point } from "../src/core/types";
+import { desktopOnly } from "./desktop-only";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOTS = process.env.DESKTOP_SHOTS ?? path.resolve(ROOT, "web/test-results/desktop");
@@ -108,7 +109,7 @@ test.beforeAll(async ({ browser }) => {
     "--link-rgb", "235,230,214", "--table-rgb", "60,60,60", "--out", path.join(out, "orange")], { cwd: ROOT, stdio: "inherit" });
   orangeRims = path.join(out, "orange", "pipe.jpg");
   fs.mkdirSync(SHOTS, { recursive: true });
-  context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] });
+  context = await desktopOnly(await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] }));
   page = await context.newPage();
   page.on("console", (m) => { if (m.type() === "error") console.log("[page]", m.text()); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
@@ -175,10 +176,12 @@ test("opens without loading any of the measuring engine", async () => {
   log(`at open: ${js.length} scripts, ${kib(js.reduce((n, s) => n + s.bytes, 0))} (${js.map((s) => path.basename(s.name)).join(", ")})`);
 });
 
-test("Measure a photo can be reached with the keyboard", async () => {
-  await page.locator("#pick").focus();
-  await expect(page.locator("#pick")).toBeFocused();
-  expect(await page.locator("#pick").evaluate((el) => getComputedStyle(el.parentElement!).outlineStyle)).toBe("solid");
+test("on a first visit the upload area's key picks the photo, and the header has none", async () => {
+  await expect(page.locator("#pick-label")).toBeHidden();
+  await page.getByRole("button", { name: "Choose a photo…" }).focus();
+  const chooser = page.waitForEvent("filechooser");
+  await page.keyboard.press("Enter");
+  await chooser;
 });
 
 test("a picked photo: the pins as native Python finds them", async () => {
@@ -205,6 +208,12 @@ test("a picked photo: the pins as native Python finds them", async () => {
   log(`once the engine is needed: ${later.length} more scripts, ${kib(later.reduce((n, s) => n + s.bytes, 0))}`,
       `(${later.map((s) => path.basename(s.name)).join(", ")})`);
   expect(later.some((s) => /libheif/.test(s.name))).toBe(false);    // a JPEG needs no HEIC decoder
+});
+
+test("Measure a photo can be reached with the keyboard", async () => {                 // in the header once there is a photo or a curve
+  await page.locator("#pick").focus();
+  await expect(page.locator("#pick")).toBeFocused();
+  expect(await page.locator("#pick").evaluate((el) => getComputedStyle(el.parentElement!).outlineStyle)).toBe("solid");
 });
 
 test("the mouse: a click removes a pin and Undo brings it back; the wheel zooms and a drag pans, adding nothing", async () => {

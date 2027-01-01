@@ -1,4 +1,4 @@
-// Around the list: the link's status in the header, the newest curve's chain across the header, in Fusion's palette the
+// Around the list: the newest curve's chain across the header, in Fusion's palette the
 // pairing box under the list once a phone has paired or a curve is here (before, its welcome shows the code; on the
 // website the code is in the Phone column, setup-view.ts), and in debug mode a chain card to scan off the screen
 // (test-card.ts).
@@ -10,25 +10,7 @@ import { html, nothing, render, unsafeSVG } from "../ui/html";
 import { unpair } from "./link";
 import { qrSvg } from "./qr";
 import { DEBUG, FUSION, SITE_ROOT, lastPhone, loadPresets, lookOf, page, pairUrl, paired, store } from "./state";
-import { statusLine } from "./status";
 import { TEST_CARD, phoneDebugUrl, testCardView } from "./test-card";
-
-export function renderStatus(): void {
-  if (!page.link) {
-    $("lamp").className = "lamp bad";
-    $("link-text").textContent = "No relay";
-    $("link-wait").textContent = "";
-    $("retry").hidden = true;
-    return;
-  }
-  const line = statusLine(page.linkStatus, page.phoneHere, page.retryAt - Date.now());
-  $("lamp").className = `lamp ${line.lamp}`;
-  // Only when it changes: it is the page's status, read out by screen readers.
-  if ($("link-text").textContent !== line.text) $("link-text").textContent = line.text;
-  $("link-wait").textContent = line.countdown ?? "";
-  $("link-state").title = page.phoneHere?.app ? `The phone runs ${page.phoneHere.app}` : "";
-  $("retry").hidden = !line.retry;
-}
 
 /** Whether the pairing box is open: open until a phone has paired, then folded away; a person's own open or close
  * is kept while that holds. `for`: whether a phone had paired when it was set; undefined while there is no box. */

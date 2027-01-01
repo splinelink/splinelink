@@ -15,6 +15,8 @@ export interface CoachInput {
   chain: { pitch_mm: number } | null | undefined;
   /** The preset's pitch, mm, for the design's numbers. */
   presetPitch: number;
+  /** The chain is on its way (the Chain column's "I've ordered one"). */
+  ordered: boolean;
   /** The camera view is open on the phone now. */
   camera: boolean;
 }
@@ -35,6 +37,8 @@ export function coachSteps(i: CoachInput): CoachStep[] {
     : { key: "phone", label: "Phone", state: "todo", text: `Paired with ${name}. On the phone, open the splinelink page that appeared when you scanned the code.` };
   const chain: CoachStep = i.chain
     ? { key: "chain", label: "Chain", state: "done", text: `Calibrated · pitch ${fmtMm(i.chain.pitch_mm)} mm.` }
+    : i.ordered
+      ? { key: "chain", label: "Chain", state: "todo", text: "Your chain is on its way. When the chain arrives, scan the code on its card with the phone." }
     : i.chain === null
       ? { key: "chain", label: "Chain", state: "todo",
         text: `The phone doesn't have your chain's calibration yet, so splinelink is using the design pitch of ${fmtMm(i.presetPitch)} mm. Scan the chain's card with the phone, or enter the pitch in the phone's settings.` }

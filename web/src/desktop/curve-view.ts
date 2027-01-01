@@ -28,7 +28,7 @@ import { qrSvg } from "./qr";
 import { splineSamples } from "./spline";
 import { swappedFiles } from "./swap";
 import {
-  CAD_KEY, DEBUG, FUSION, IS_MAC, UNDO, calibrated, current, edits, intoCadDone, intoCadOpen, lastPhone, lookOf,
+  CAD_KEY, DEBUG, FUSION, IS_MAC, UNDO, calibrated, chainOrdered, current, edits, intoCadDone, intoCadOpen, lastPhone, lookOf,
   otherSide, page, pairUrl, paired, phoneChain, refresh, shapedOf, store, title,
 } from "./state";
 import { STAR_SVG, SWAP_SVG } from "./svg";
@@ -429,6 +429,7 @@ function coachView(): TemplateResult {
     phone: { device: page.phoneHere?.device || lastPhone()?.device || "", here: page.phoneHere !== null },
     chain: phoneChain(),
     presetPitch: chains[presetKey(chains, loadSettings(store).chain)]?.pitch_mm ?? 13,
+    ordered: chainOrdered(),
     camera: page.phoneCamera,
   });
   return html`<section class="welcome coach" aria-labelledby="welcome-title">

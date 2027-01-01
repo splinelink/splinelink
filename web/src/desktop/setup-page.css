@@ -1,0 +1,17 @@
+/* The strip and the settings on /buy/ and /print/ (setup-page.ts), which have the small pages' type and keys (pages.css):
+   here the sizes the home page gives them (style.css), so that they are the same everywhere. */
+@import "./setup-boxes.css";
+@import "./setup.css";
+html { scroll-padding-block: 65px; }
+.dock, #confirm, #toast, #pair-panel { font: 14px/1.4 var(--f-ui); }
+.dock .strip-bar, .dock .cols { font: 14px/1.4 var(--f-ui); }
+.dock .lg { font: 600 13px/1.15 var(--f-ui); }
+.dock kbd { font: 10.5px/1 var(--f-data); padding: 3px 4px; border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: var(--radius); color: var(--muted); }
+:is(.dock, #confirm) :is(h2, h3, h4) { margin: 0; padding: 0; border: 0; }
+:is(.dock, #confirm, #pair-panel) .btn { padding: 6px 11px; font-size: 14px; }
+:is(.dock, #confirm, #pair-panel) .btn.small { padding: 3px 9px; font-size: 12.5px; }
+:is(.dock, #confirm, #pair-panel) .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+@media (min-width: 821px) {
+  :is(.dock, #confirm, #pair-panel) .btn { min-height: 32px; }
+  :is(.dock, #confirm, #pair-panel) .btn.small { min-height: 28px; }
+}

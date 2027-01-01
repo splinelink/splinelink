@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from "vitest/config";
 import pkg from "./package.json";
 import { shareTags } from "./src/pages/share";
-import { pageFooter, pageHeader, type SmallPage } from "./src/pages/shell";
+import { setupBoxes, setupPart } from "./src/pages/setup-part";
+import { pageFooter, pageHeader, phoneLinks, type Page } from "./src/pages/shell";
 
 // The version and CI run the pages show (src/env.d.ts); CI sets BUILD_ID.
 const env = process.env;
@@ -28,16 +29,19 @@ function icons(): Plugin {
 // The canonical address and the picture for a link to a page (src/pages/share.ts).
 const share = (): Plugin => ({ name: "splinelink-share", transformIndexHtml: (html) => shareTags(html) });
 
-// The small pages' header and footer (src/pages/shell.ts), where a page says <!--header--> and <!--footer-->.
+// The pages' header and footer and the phone page's links (src/pages/shell.ts), where a page says <!--header-->,
+// <!--footer--> and <!--site-links-->.
 function pageShell(): Plugin {
   return {
     name: "splinelink-page-shell",
     transformIndexHtml: {
       order: "pre",
       handler(html, ctx) {
-        const page = ctx.path.replace(/^\/|\/(index\.html)?$/g, "") as SmallPage;
+        const page = (ctx.path.replace(/^\/|\/?(index\.html)?$/g, "") || "home") as Page;
         return html.replace("<!--header-->", () => pageHeader(page))
-          .replace("<!--footer-->", () => pageFooter(page, `splinelink ${VERSION} · build ${BUILD}`));
+          .replace("<!--setup-->", setupPart).replace("<!--boxes-->", setupBoxes)
+          .replace("<!--footer-->", () => pageFooter(page, `splinelink ${VERSION} · build ${BUILD}`))
+          .replace("<!--site-links-->", () => phoneLinks());
       },
     },
   };

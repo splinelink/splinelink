@@ -11,7 +11,7 @@ import { pieces } from "./corners";
 import { remove } from "./curve-edits";
 import { markTag } from "./fusion-ui";
 import { splineSamples } from "./spline";
-import { FUSION, ids, lookOf, page, refresh, selection, shapedOf, shown, title } from "./state";
+import { FUSION, HOME, ids, lookOf, page, refresh, selection, shapedOf, shown, title } from "./state";
 import { STAR_SVG } from "./svg";
 import { clockTime, exactTime } from "./when";
 import { plural } from "./wording";
@@ -137,7 +137,7 @@ export function flashTile(id: string): void {
   setTimeout(() => {
     if (page.flash !== id) return;
     page.flash = null;
-    renderList();
+    if (HOME) renderList();
   }, 1800);
 }
 

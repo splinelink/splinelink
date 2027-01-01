@@ -34,6 +34,10 @@ export interface SetupInput {
   lens: Lens | undefined;
   /** The CAD programs picked (cad.ts). */
   cad: readonly ProgramKey[];
+  /** The person says that a chain is on its way; nothing once there is a calibrated one. */
+  ordered: boolean;
+  /** Photos are measured on this computer (D9), so no phone is needed. */
+  desktopOnly: boolean;
 }
 
 /** One cell of the strip. Half done: something is set, and a step is left. */
@@ -44,6 +48,8 @@ export interface Cell {
   text: string;
   /** What a phone's width has room for. */
   short: string;
+  /** Nothing to do about it for now: the other columns come first. */
+  waits?: true;
 }
 
 export function cells(i: SetupInput): Cell[] {
@@ -52,6 +58,7 @@ export function cells(i: SetupInput): Cell[] {
 
 function chainCell(i: SetupInput): Cell {
   const cell = { key: "chain", label: "Chain" } as const;
+  if (chainStep(i) === "ordered") return { ...cell, state: "half", text: "On its way", short: "On its way", waits: true };
   if (!i.chain) return { ...cell, state: "todo", text: "Not set", short: "Not set" };
   const pitch = `${fmtMm(i.chain.pitch_mm)} mm`;
   if (i.chain.from === "design") return { ...cell, state: "half", text: `${pitch} · not calibrated`, short: "Uncalibrated" };
@@ -59,8 +66,9 @@ function chainCell(i: SetupInput): Cell {
   return { ...cell, state: "done", text: pitch, short: pitch };
 }
 
-function phoneCell({ phone, lens }: SetupInput): Cell {
+function phoneCell({ phone, lens, desktopOnly }: SetupInput): Cell {
   const cell = { key: "phone", label: "Phone" } as const;
+  if (!phone && desktopOnly) return { ...cell, state: "done", text: "Desktop only", short: "Desktop only" };
   if (!phone) return { ...cell, state: "todo", text: "Not paired", short: "Not paired" };
   const name = phone.device.split(",")[0]!.trim() || "Paired";       // "iPhone, Safari": the column has the browser
   if (!lens) return { ...cell, state: "half", text: name, short: name };
@@ -78,21 +86,26 @@ function cadCell({ cad }: SetupInput): Cell {
 /** A lens's focal length as the page says it, "26 mm". */
 export const lensText = (focal35: number) => `${+focal35.toFixed(1)} mm`;
 
-/** The step at the top of the Chain column: get one, calibrate the one the phone has, or send it the one measured here. */
-export function chainStep({ chain, phone }: SetupInput): "get" | "calibrate" | "send" | null {
+/** The step at the top of the Chain column: get one, wait for the one ordered (a phone paired meanwhile has the
+ * design's numbers), calibrate the one the phone has, or send it the one measured here. */
+export function chainStep({ chain, phone, ordered }: SetupInput): "get" | "ordered" | "calibrate" | "send" | null {
+  if (ordered && (!chain || chain.from === "design")) return "ordered";
   if (!chain) return "get";
   if (chain.from === "design") return "calibrate";
   // With no phone paired the pairing code brings it along.
   return chain.from === "wizard" && phone ? "send" : null;
 }
 
-export function phoneStep({ phone, lens }: SetupInput): "pair" | "lens" | null {
-  return !phone ? "pair" : lens?.known === false ? "lens" : null;
+export function phoneStep({ phone, lens, desktopOnly }: SetupInput): "pair" | "lens" | null {
+  if (!phone) return desktopOnly ? null : "pair";
+  return lens?.known === false ? "lens" : null;
 }
 
-/** The column open in a narrow window until the person opens another: the first with something left to do. */
+/** The column open in a narrow window until the person opens another: the first with something left to do, a chain
+ * on its way last. */
 export function firstToDo(all: readonly Cell[]): ColumnKey | null {
-  return all.find((c) => c.state !== "done")?.key ?? null;
+  const left = all.filter((c) => c.state !== "done");
+  return (left.find((c) => !c.waits) ?? left[0])?.key ?? null;
 }
 
 /** The opening words and the demo, in the tool's place: until there is a phone, a curve or a photo to show. */

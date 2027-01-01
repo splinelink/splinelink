@@ -5,7 +5,9 @@
    while a picked CAD program pastes the points (cad.ts pointsLead). Corners 2-3 px; no shadows but the keys' bottom edge. */
 @import "../styles/tokens.css";
 @import "../styles/base.css";
+@import "../styles/bars.css";
 @import "../opening/opening.css";
+@import "./setup-boxes.css";
 @import "./setup.css";
 @import "./try.css";
 /* The shared tokens (tokens.css), and this page's own: the drawing's graticule and ink. */
@@ -21,9 +23,6 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { margin: 0; }
 .spacer { flex: 1; }
-/* The menus' arrow drawn here, as on the phone (tokens.css, --chevron): 10 px in from the right edge; the text stops clear of it. */
-select { appearance: none; -webkit-appearance: none; padding-right: 30px !important; background-repeat: no-repeat; background-position: right 10px center;
-  background-size: 11px 7px; text-overflow: ellipsis; cursor: pointer; background-image: var(--chevron); }
 
 /* Keys: flat grey on a hairline; the heavy ones (Copy points, Measure a photo) have a darker bottom edge and, pressed,
    sink onto it and darken a little, as the phone's capture keys do. */
@@ -51,21 +50,6 @@ kbd { font-family: var(--f-data); font-variant-numeric: tabular-nums; font-size:
 /* A small label, as the phone's groups have. */
 .lg, .sec { font: 600 13px/1.15 var(--f-ui); color: var(--muted); }
 
-/* top bar: the wordmark, the newest curve's chain running on to the link's pill (wrapping back there), Measure a photo */
-.top { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 2px solid var(--ink); background: var(--page); flex-wrap: wrap; min-height: 52px; }
-h1.mark { font: 500 19px/1 var(--f-data); letter-spacing: -.02em; white-space: nowrap; }
-h1.mark span { color: var(--muted); font-weight: 400; }
-#chain-mark { flex: 1 1 160px; min-width: 120px; align-self: center; }
-#chain-mark .strip { display: block; width: 100%; overflow: visible; }
-.link-state { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px; min-height: 32px; border: 1px solid var(--rule-2); border-radius: var(--radius-pill);
-  font-size: 13px; background: var(--card); max-width: 100%; }
-.link-state #link-wait { color: var(--muted); font-size: 11.5px; }
-.link-state #link-wait:empty { display: none; }
-.lamp { width: 9px; height: 9px; border-radius: 50%; background: var(--rule-2); flex: none; }
-.lamp.ok { background: var(--link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 22%, transparent); }
-/* Waiting: a smooth breath (base.css; was a two-frame blink, steps(2)). */
-.lamp.wait { background: var(--chk); animation: pulse .8s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: opacity; }
-.lamp.bad { background: var(--bad); }
 .banner { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--rule); border-left: 4px solid var(--chk); background: var(--card); font-size: 13px; }
 .banner.bad { border-left-color: var(--bad); }
 
@@ -127,7 +111,6 @@ h1.mark span { color: var(--muted); font-weight: 400; }
 #card-side [data-debug-code] { display: grid; gap: 8px; margin-top: 10px; }
 .pair h3 { font: 600 13px/1.2 var(--f-ui); color: var(--ink); }
 .pair p { margin: 0; }
-.url { font: 11.5px/1.4 var(--f-data); color: var(--muted); word-break: break-all; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 .welcome { max-width: 760px; display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
@@ -261,28 +244,11 @@ h1.mark span { color: var(--muted); font-weight: 400; }
 .more-exp .copy-as { margin: 8px 0; }
 .more-exp .exp { padding-top: 0; border-top: 0; }
 
-.foot { display: flex; gap: 12px; padding: 6px 16px; border-top: 1px solid var(--rule-2); background: var(--page); font: 11px/1.3 var(--f-data); color: var(--muted); }
-.foot a { color: var(--muted); }
-.foot a:hover { color: var(--ink); }
-#foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-
-dialog { border: 1px solid var(--rule-2); border-top: 2px solid var(--ink); border-radius: var(--radius-2); background: var(--card); color: var(--ink); padding: 0; width: min(480px, 94vw);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
-dialog::backdrop { background: rgba(14, 13, 11, .42); }
-.dbody { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; margin: 0; }
-.dbody h2 { font: 700 20px/1.15 var(--f-ui); }
-.dbody p { margin: 0; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* a photo dragged over the page */
 #drop-hint { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none;
   background: color-mix(in srgb, var(--page) 72%, transparent); }
 #drop-hint span { padding: 24px 32px; border: 2px dashed var(--cap); border-radius: var(--radius-2); background: var(--card); font: 700 20px/1.2 var(--f-ui); }
-
-#toast { position: fixed; bottom: 18px; left: 0; right: 0; margin-inline: auto; width: fit-content; background: var(--ink); color: var(--page);
-  padding: 10px 16px; border-radius: var(--radius); opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; z-index: 20; }
-#toast.on { opacity: 1; }
-body:not(.fusion) #toast { bottom: 74px; }        /* clear of the strip (setup.css) */
 
 /* in Fusion's palette (?fusion, about 380 px wide): what the sketch is, where each curve went */
 .fusion-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 12px; border-bottom: 1px solid var(--rule-2);
@@ -294,8 +260,12 @@ body:not(.fusion) #toast { bottom: 74px; }        /* clear of the strip (setup.c
 .tile .badge.tag-wait { color: var(--chk-text); border: 1px solid currentColor; background: var(--card); padding: 2px 4px 1px; }
 .copy:disabled { opacity: .45; cursor: default; transform: none; filter: none; }
 body.fusion .top { gap: 8px; padding: 6px 10px; min-height: 0; }
-body.fusion h1.mark { font-size: 15px; flex: 1; }
-body.fusion #chain-mark { display: none; }
+body.fusion .top .mark { font-size: 15px; flex: 1; min-height: 0; }
+body.fusion .top :is(.link-state, .btn) { min-height: 32px; }
+body.fusion :is(.top, .foot) nav, body.fusion .top .top-chain { display: none; }
+body.fusion .foot { gap: 12px; padding: 6px 16px; font: 11px/1.3 var(--f-data); }
+body.fusion .foot #build { flex: none; margin: 0; padding: 0; }
+#relay-name { margin-left: auto; }
 body.fusion .plot { flex: none; height: 240px; min-height: 0; margin: 8px 10px 0; }
 body.fusion .tools { padding: 8px 10px 0; }
 body.fusion .list { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
@@ -323,8 +293,6 @@ body.fusion .read .out { order: -1; border-top: 0; border-bottom: 1px solid var(
 }
 @media (prefers-reduced-motion: reduce) {
   .tile.flash { animation: none; outline: 2px solid var(--curve); outline-offset: -2px; }
-  .lamp.wait { animation: none; }
-  #toast { transition: none; }
 }
 .copy-as { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .copy-as > span { margin-inline-end: 2px; }

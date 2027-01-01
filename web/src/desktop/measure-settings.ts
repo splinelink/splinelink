@@ -1,7 +1,7 @@
 // The settings of Measure a photo: the chain style, the colours, the pins, and the focal length for photos without
 // one. They are the phone page's own (phone/settings.ts), kept in this page's store. While a photo is open they are
 // beside it (here.ts), where changing one measures it again; with none open they are under Advanced in the Chain
-// and Phone columns (setup-view.ts), for the next photo. Never both at once.
+// and Phone columns (setup-view.ts) in desktop-only mode, for the next photo. Never both at once.
 
 import type { ChainSpec } from "../core/types";
 import { calLabel, findChain, photoCalibration, type PhotoCalibration } from "../phone/calibration";

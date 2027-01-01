@@ -14,6 +14,7 @@ export function wireFusion(): void {
   if (!FUSION) return;
   document.body.classList.add("fusion");
   $("pick-label").hidden = true;
+  $<HTMLButtonElement>("link-state").disabled = true;      // only words here: the pairing code is under the list
   // Fusion wants a string back.
   Object.assign(window, { fusionJavaScriptHandler: { handle: (a: string, d: string) => page.bridge?.handle(a, d) ?? "OK" } });
   $<HTMLInputElement>("auto-insert").addEventListener("change", (ev) => {

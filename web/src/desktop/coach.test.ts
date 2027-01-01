@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { coachSteps, type CoachInput } from "./coach";
 
-const base: CoachInput = { phone: { device: "iPhone, Safari", here: true }, chain: null, presetPitch: 13, camera: false };
+const base: CoachInput = { phone: { device: "iPhone, Safari", here: true }, chain: null, presetPitch: 13, ordered: false, camera: false };
 const states = (i: CoachInput) => Object.fromEntries(coachSteps(i).map((s) => [s.key, s.state]));
 
 describe("coach", () => {
@@ -15,6 +15,12 @@ describe("coach", () => {
   it("asks for the chain's card while the phone uses the design's numbers", () => {
     expect(states(base)).toEqual({ phone: "done", chain: "now", photo: "todo", curve: "todo" });
     expect(coachSteps(base)[1]!.text).toContain("splinelink is using the design pitch of 13 mm. Scan the chain's card with the phone");
+  });
+
+  it("doesn't ask for the card of a chain that is still on its way", () => {
+    for (const chain of [null, undefined]) {
+      expect(coachSteps({ ...base, chain, ordered: true })[1]).toMatchObject({ state: "now", text: "Your chain is on its way. When the chain arrives, scan the code on its card with the phone." });
+    }
   });
 
   it("ticks a calibrated chain and moves on to the photo", () => {

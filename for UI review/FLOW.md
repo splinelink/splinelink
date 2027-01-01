@@ -37,12 +37,25 @@ welcome.
 | State | When | The tool's place |
 |---|---|---|
 | **Opening** | no phone, no curve, no photo | the opening words and the demo |
+| **Upload** | the same, in desktop-only mode | what to do with the chain, and where the photo goes |
 | **Try it with a virtual chain** | the address ends in `#try` | a chain on the screen to scan with the phone, and its three steps ([screen-chain.md](../docs/screen-chain.md)) |
 | **Coach** | paired, no curve yet | the phone's next step, live |
 | **Tool** | at least one curve | the curve |
 
 Setup and settings are under the tool in three columns, **Chain, Phone** and **CAD**, each with its next step at the top until
 it is done. The strip between the tool and the columns says how each stands (D38; `web/src/desktop/setup.ts`).
+
+`/buy/` and `/print/`, where the Chain step leads, have the strip and the columns too, so the other steps stay in view. The
+strip floats over the page; a press on it opens the columns over the page, and they are also at the page's end. The
+connection's status in the header opens the pairing code on all three pages.
+
+**I've ordered one,** beside Buy a chain and Print your own, is for a chain that hasn't come yet. The strip then says "On its
+way" and the phone is next, also once a phone has paired and uses the design's numbers. I haven't ordered one takes it back,
+and a calibrated chain ends it.
+
+**Desktop-only mode** (D9), a toggle under Advanced in the Phone column, is for measuring photos on the computer without a
+phone. It shows Measure a photo… (on a first visit, the upload area in its place) and its settings, and the strip says "Desktop only" with no pairing step; the code is still
+there, folded away. A photo dropped on the page turns it on.
 
 **The CAD pick** decides which export hints the tool shows beside DXF, SVG and Copy points, which are always there. Copy
 points is the big button only while a picked program pastes the points (Fusion, Onshape, FreeCAD, Blender); otherwise it is

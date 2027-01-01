@@ -58,6 +58,7 @@ ITP clears a site's script-written storage all at once, so a phone loses everyth
 | The pairing secret | `pairing` | The page makes a new secret on its next visit: **every phone paired to it is cut off** and waits, showing "Off · 2 curves queued" ("The computer's page is not open"), with nothing telling it the computer forgot it. | Each phone scans the new code. |
 | Curves received from the phone (up to 100), their stars, names, corner marks, swaps | `inbox`, `inbox-*` | The computer's list. | The phone keeps its curves (up to 200, while its own storage lasts); after re-pairing each offers Send to computer, one at a time. |
 | Curves measured on this computer (Measure a photo…) | `inbox`, `inbox-here` | **Lost**: they were never on a phone. | Measure the photo again, if it is still on the computer. |
+| Desktop-only mode is on; a chain is on its way ("I've ordered one") | `desktop-only`, `chain-ordered` | Both off: the page asks for a phone and a chain again. | By hand, or by dropping a photo on the page. |
 | The phone's chain, the last phone seen, Measure a photo's chains | `phone-chain`, `phone`, `phone-settings` | The phone sends its chain again whenever the two meet, once it is paired again. | By itself. |
 
 The Fusion palette (`splinelink-fusion:`) keeps the same, plus which sketch each curve went to (`inserted`) and the auto-insert switch; it is not Safari, so ITP does not apply.

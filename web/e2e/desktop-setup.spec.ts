@@ -5,6 +5,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { desktopOnly } from "./desktop-only";
 
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-results/desktop-setup");
 const cell = (page: Page, key: string) => page.locator(`[data-cell="${key}"]`);
@@ -84,7 +85,11 @@ test("with a phone: the tool fills the first screen, the strip leads down to the
   await cell(page, "phone").click();
   await expect(col(page, "phone")).toBeFocused();
   await expect(col(page, "phone").locator('[data-row="Phone"] td')).toHaveText("iPhone, Safari");
-  // Advanced is closed until it is opened, and stays open as the page is drawn again.
+});
+
+test("in desktop-only mode, Advanced has the settings for photos measured here: closed until it is opened, and open as the page is drawn again", async ({ page }) => {
+  await paired(await desktopOnly(page));
+  await page.goto("./");
   const advanced = col(page, "chain").locator('[data-fold="chain-more"]');
   await expect(advanced).not.toHaveAttribute("open", "");
   await advanced.locator("summary").click();
@@ -120,4 +125,167 @@ test("the Fusion palette has none of it", async ({ page }) => {
   await page.goto("./?fusion");
   await expect(page.locator("body")).toHaveClass(/fusion/);
   for (const id of ["#hello", "#strip", "#columns"]) await expect(page.locator(id)).toBeHidden();
+});
+
+/** A picture of a state at both widths, in light and dark. */
+async function shots(page: Page, name: string): Promise<void> {
+  const was = page.viewportSize()!;
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.screenshot({ path: path.join(SHOTS, `${name}-${width}-${colorScheme}.png`), fullPage: true });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize(was);
+}
+
+const mode = (page: Page) => page.getByRole("checkbox", { name: "Desktop-only mode" });
+const openAdvanced = (page: Page) => col(page, "phone").locator('[data-fold="phone-more"] summary').click();
+const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(`splinelink-desktop:${k}`), key);
+
+test("desktop-only mode: off until its toggle is on, which shows Measure a photo and its settings and asks for no phone", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("./");
+  await expect(cell(page, "phone")).toHaveAttribute("aria-label", "Phone: Not paired");
+  await expect(page.locator("#pick-label")).toBeHidden();
+  await expect(page.locator('[data-fold="chain-more"]')).toHaveCount(0);
+  await openAdvanced(page);
+  await expect(mode(page)).not.toBeChecked();
+  await expect(page.locator("#columns [data-set]")).toHaveCount(0);
+  await shots(page, "desktop-only-off");
+  const other = await context.newPage();                       // another tab follows
+  await other.goto("./");
+
+  await mode(page).check();
+  for (const p of [page, other]) {
+    // Its key is in the opening's place on a first visit, and in the header after that.
+    await expect(p.getByRole("button", { name: "Choose a photo…" })).toBeVisible();
+    await expect(p.locator("#pick-label")).toBeHidden();
+    await expect(cell(p, "phone")).toHaveAttribute("aria-label", "Phone: Desktop only");
+    await expect(cell(p, "phone")).toHaveClass(/done/);
+  }
+  await expect(page.locator('[data-step="pair"]')).toHaveCount(0);
+  await expect(page.locator('[data-set="focal"]')).toBeVisible();
+  await expect(page.locator('[data-fold="chain-more"]')).toHaveCount(1);
+  // The phone can still be paired, and the opening's place says what to do with a photo.
+  await expect(page.locator('[data-fold="phone-pair"] svg.qr')).toBeHidden();
+  await page.locator('[data-fold="phone-pair"] summary').click();
+  await expect(page.locator('[data-fold="phone-pair"] svg.qr')).toBeVisible();
+  await page.locator('[data-fold="phone-pair"] summary').click();
+  await expect(page.locator("#hello .demo")).toHaveCount(0);
+  await expect(page.locator("#hello h2")).toHaveText("Measure a photo on this computer");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Choose a photo…" }).click();
+  await chooser;
+  await shots(page, "desktop-only-on");
+  await page.reload();
+  await expect(page.locator("#hello h2")).toHaveText("Measure a photo on this computer");
+
+  await openAdvanced(page);
+  await mode(page).uncheck();
+  for (const p of [page, other]) {
+    await expect(p.locator("#pick-label")).toBeHidden();
+    await expect(p.locator('[data-step="pair"] svg.qr')).toBeVisible();
+    await expect(p.locator("#hello .demo")).toBeVisible();
+  }
+  expect(await stored(page, "desktop-only")).toBeNull();
+});
+
+/** Files dropped on the page, as the browser delivers a drag from the desktop: all of it, or the kinds of event given. */
+const drag = (page: Page, files: { name: string; type: string }[], kinds = ["dragenter", "dragover", "drop"]) => page.evaluate(([files, kinds]) => {
+  const dt = new DataTransfer();
+  for (const f of files) dt.items.add(new File(["not really a photo"], f.name, { type: f.type }));
+  for (const kind of kinds) document.body.dispatchEvent(new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true }));
+}, [files, kinds] as const);
+
+test("a photo dropped on the page is measured and turns desktop-only mode on; another kind of file changes nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("./");
+  const toast = page.locator("#toast"), draft = page.locator(".tile.draft");
+  await expect(cell(page, "phone")).toHaveAttribute("aria-label", "Phone: Not paired");
+  await drag(page, [{ name: "a.jpg", type: "image/jpeg" }], ["dragenter"]);
+  await expect(page.locator("#drop-hint")).toBeVisible();
+  await drag(page, [{ name: "a.jpg", type: "image/jpeg" }], ["dragleave"]);
+  await expect(page.locator("#drop-hint")).toBeHidden();
+
+  await drag(page, [{ name: "notes.txt", type: "text/plain" }]);
+  await expect(toast).toHaveText("notes.txt isn't a photo. To measure a curve on this computer, drop a photo of the chain.");
+  await expect(draft).toHaveCount(0);
+  await expect(page.locator("#pick-label")).toBeHidden();
+  expect(await stored(page, "desktop-only")).toBeNull();
+
+  // A HEIC often comes with no type. What the files are measured as is in desktop.spec.ts.
+  await drag(page, [{ name: "notes.txt", type: "text/plain" }, { name: "IMG_1.HEIC", type: "" }]);
+  await expect(draft).toHaveAttribute("aria-label", /^IMG_1\.HEIC/);
+  await expect(toast).toHaveText("Desktop-only mode is now on. To turn the mode off, open Advanced in the Phone column.");
+  await expect(toast).toHaveClass(/on/);
+  await expect(page.locator("#pick-label")).toBeVisible();
+  await expect(cell(page, "phone")).toHaveAttribute("aria-label", "Phone: Desktop only");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(SHOTS, "desktop-only-dropped.png") });
+
+  // Turned off, the open photo stays; the next one turns the mode on again, in one toast with what became of this one.
+  await openAdvanced(page);
+  await mode(page).uncheck();
+  await expect(page.locator("#pick-label")).toBeHidden();
+  await expect(page.locator("#columns [data-set]")).toHaveCount(0);
+  await expect(draft).toHaveCount(1);
+  await expect(page.locator(".here")).toBeVisible();
+  await drag(page, [{ name: "b.png", type: "image/png" }]);
+  await expect(draft).toHaveAttribute("aria-label", /^b\.png/);
+  await expect(toast).toHaveText("IMG_1.HEIC wasn't added. Measuring b.png instead. Desktop-only mode is now on. To turn the mode off, open Advanced in the Phone column.");
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(page.locator("#hello h2")).toHaveText("Measure a photo on this computer");
+});
+
+test("I've ordered one: the chain is on its way and the phone is next; taken back, the step to get one is there again", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await col(page, "chain").getByRole("button", { name: "I've ordered one" }).click();
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: On its way");
+  await expect(cell(page, "chain")).toHaveClass(/half/);
+  await expect(page.locator(".col.open")).toHaveAttribute("data-col", "phone");
+  await expect(col(page, "phone")).toBeFocused();
+  await page.screenshot({ path: path.join(SHOTS, "ordered-next-is-phone.png") });
+  await col(page, "chain").locator(".colh").click();
+  const step = col(page, "chain").locator(".step");
+  await expect(step.locator("h3")).toContainText("Your chain is on its way");
+  await expect(step).toContainText("scan the code on its card with your phone. Until then, you can set up your phone and pick your CAD program.");
+  await shots(page, "ordered");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.reload();
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: On its way");
+  await step.getByRole("button", { name: "I haven't ordered one" }).click();
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: Not set");
+  await expect(step.getByRole("button", { name: "I've ordered one" })).toBeFocused();
+  expect(await stored(page, "chain-ordered")).toBeNull();
+});
+
+test("I've ordered one, with a phone paired on the design's numbers: on its way until a calibrated chain is there, and not again after it", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await paired(page);
+  await page.addInitScript(() => {
+    if (localStorage.getItem("splinelink-desktop:phone-chain") === null) localStorage.setItem("splinelink-desktop:phone-chain", "");
+  });
+  await page.goto("./");
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: 13 mm · not calibrated");
+  await shots(page, "calibrate-or-ordered");
+  await col(page, "chain").getByRole("button", { name: "I've ordered one" }).click();
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: On its way");
+  await expect(col(page, "chain").locator('[data-step="calibrate"]')).toHaveCount(0);
+  await expect(col(page, "chain").locator(".step")).toContainText("Until then, you can pick your CAD program.");
+  await expect(page.locator('.coach [data-step="chain"] .tx')).toHaveText("Your chain is on its way. When the chain arrives, scan the code on its card with the phone.");
+  await shots(page, "ordered-paired");
+
+  // The card scanned with the phone, as another tab hears it first.
+  const other = await context.newPage();
+  await other.goto("./print/");
+  await other.evaluate(() => localStorage.setItem("splinelink-desktop:phone-chain", "1;base=snap;p=12.987;h=4.39;k=k"));
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: 12.987 mm");
+  await expect.poll(() => stored(page, "chain-ordered")).toBeNull();
+  await other.evaluate(() => localStorage.setItem("splinelink-desktop:phone-chain", ""));
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: 13 mm · not calibrated");
 });

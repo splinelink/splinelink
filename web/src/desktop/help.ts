@@ -7,7 +7,7 @@ import { html, type TemplateResult } from "../ui/html";
 import { programName, type ProgramKey } from "./cad";
 import { cadChips } from "./cad-pick";
 import { fold } from "./fold";
-import { IS_MAC, intoCadDone, refresh, toast } from "./state";
+import { IS_MAC, intoCadDone, refresh, site, toast } from "./state";
 
 /** Fusion's own add-ins folder, where it finds the splinelink add-in when it starts (D25: copied
  * there, not pointed at with +). Installs from before Fusion dropped
@@ -27,7 +27,7 @@ function addinSteps(): TemplateResult {
   const [path, other] = ADDIN_FOLDER[mac ? "mac" : "win"];
   const folder = html`<span class="path"><code>${path}</code><button type="button" class="btn small" data-act="copy-path"
     @click=${() => void copyPath(path)}>Copy</button></span>`;
-  const download = html`<a href="splinelink-fusion-addin.zip" download>Download the add-in</a>`;
+  const download = html`<a href=${site("splinelink-fusion-addin.zip")} download>Download the add-in</a>`;
   const steps = mac ? html`
     <li>${download}. Safari unzips the download into a <b>splinelink</b> folder in Downloads. With another browser, double-click the zip to unzip it.</li>
     <li>In Finder, choose <b>Go</b> → <b>Go to Folder…</b> (<kbd>⇧⌘G</kbd>). Paste ${folder} and press <b>Return</b> to open Fusion's add-ins folder.</li>
@@ -54,14 +54,14 @@ async function copyPath(path: string): Promise<void> {
 /** What each program with an add-on of ours needs once, from download to restart. */
 const ONCE: Partial<Record<ProgramKey, () => TemplateResult>> = {
   fusion: addinSteps,
-  onshape: () => html`<ol><li><a href="splinelink-onshape.fs" download>Download the curve feature</a>.</li>
+  onshape: () => html`<ol><li><a href=${site("splinelink-onshape.fs")} download>Download the curve feature</a>.</li>
     <li>In an Onshape document, create a Feature Studio. Replace the text in the Feature Studio with the contents of the file, then commit.</li></ol>`,
-  freecad: () => html`<ol><li><a href="splinelink-freecad-addon.zip" download>Download the add-on</a>.</li>
+  freecad: () => html`<ol><li><a href=${site("splinelink-freecad-addon.zip")} download>Download the add-on</a>.</li>
     <li>Unzip the download and copy the <b>splinelink</b> folder into FreeCAD's <b>Mod</b> folder. To find the <b>Mod</b> folder, run
       <code>App.getUserAppDataDir()</code> in FreeCAD's Python console. <b>Mod</b> is inside the folder that appears. If
       there is no <b>Mod</b> folder, create one.</li>
     <li>Restart FreeCAD.</li></ol>`,
-  blender: () => html`<ol><li><a href="splinelink-blender-extension.zip" download>Download the extension</a>.</li>
+  blender: () => html`<ol><li><a href=${site("splinelink-blender-extension.zip")} download>Download the extension</a>.</li>
     <li>Drag the zip onto the Blender window.</li></ol>`,
 };
 

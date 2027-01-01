@@ -37,6 +37,7 @@ function desktopStore(): KeyValueStore | null {
 const store = desktopStore();
 const memory = new MemoryStore();
 let presets: Presets | null = null;
+let onKept = () => {};
 
 /** What is kept: once, however often the result is drawn again. `chains`: the computer's before it. */
 let saved: { r: Calibrated; pins: number; chains: Calibration[] } | null = null;
@@ -51,6 +52,7 @@ function keep(r: Calibrated, pins: number, value: string): void {
   saveSettings(store, useChain({ ...s, chains }, { ...measuredLink(r, pins), via: "calibrated", at: now }, all, now));
   store.set(USE_CHAIN_KEY, value);           // after the settings: other tabs draw both again on this one (desktop/link.ts otherTab)
   saved = { r, pins, chains };
+  onKept();
 }
 
 function result(r: Calibrated, design: Design, back: TemplateResult, pins: number): TemplateResult {
@@ -113,8 +115,10 @@ function printCard(r: Calibrated, design: Design, card: string, pins: number): v
 }
 
 /** Run the wizard in `root`, with what Print a card prints in #print-card. `loaded`: chains.json's presets, null if
- * they didn't load; `pins`: the count picked on the page, which the wizard shows and can change. Gives what draws it again when that changes. */
-export function startCalibrating(root: HTMLElement, loaded: Presets | null, pins: PinCount): () => void {
+ * they didn't load; `pins`: the count picked on the page, which the wizard shows and can change. Gives what draws it again when that changes.
+ * `kept`: the measured chain has just been stored. */
+export function startCalibrating(root: HTMLElement, loaded: Presets | null, pins: PinCount, kept: () => void): () => void {
   presets = loaded;
+  onKept = kept;
   return runWizard({ root, design: () => presets?.design ?? null, pins, result: (r, design, back) => result(r, design, back, pins.get()) });
 }

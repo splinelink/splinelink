@@ -35,7 +35,7 @@ test("the wizard's code pairs a phone that has another chain and makes the measu
   await field.fill("107.74");
   await next.click();
   await wiz.locator('[data-act="skip"]').click();
-  const code = (await wizard.locator("[data-pair-link]").textContent())!;
+  const code = (await wiz.locator("[data-pair-link]").textContent())!;
   expect(code).toMatch(/#pair=[A-Za-z0-9_-]{22}&use=1;base=snap;p=12\.94;n=20;/);
   const use = await wizard.evaluate(() => localStorage.getItem("splinelink-desktop:use-chain"));
   expect(code.endsWith(`&use=${use}`)).toBe(true);

@@ -116,9 +116,15 @@ function open(): void {
   $("main").focus({ preventScroll: true });
 }
 
-/** Leave, if it is open. The test curves go with it. */
+/** Leave, if it is open. */
 export function close(): void {
-  if (!page.trying) return;
+  const said = leave();
+  if (said) toast(said);
+}
+
+/** The same, giving the words for a toast, if any, to a caller with more to say. The test curves go with it. */
+export function leave(): string {
+  if (!page.trying) return "";
   if (location.hash === HASH) history.replaceState(history.state, "", location.pathname + location.search);
   page.trying = false;
   posed = null;
@@ -128,7 +134,7 @@ export function close(): void {
   selection.keepIn(ids());
   refresh();
   $("main").focus({ preventScroll: true });
-  if (gone) toast(gone === 1 ? "Deleted the test curve." : `Deleted ${gone} test curves.`);
+  return gone ? (gone === 1 ? "Deleted the test curve." : `Deleted ${gone} test curves.`) : "";
 }
 
 /** Keep the curve, as any other, and leave to it. */

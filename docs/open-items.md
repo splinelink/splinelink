@@ -97,7 +97,7 @@ Known and not fixed: straight over the chain, the phone's light also lights the 
 
 Built 2026-11-28 and 2026-12-11, simulated only ([experiments/colour_channel/README.md](../experiments/colour_channel/README.md)). With orange rims on off-white links:
 
-- [ ] 1. Settings, Chain, Colors, **Orange rims on white links**: does an uploaded photo on a dark surface and on white paper find every pin, where Light rims on dark links finds none on the dark one? The same in the desktop page's Measure a photo.
+- [ ] 1. Settings, Chain, Colors, **Orange rims on white links**: does an uploaded photo on a dark surface and on white paper find every pin, where Light rims on dark links finds none on the dark one? The same on the desktop page, in desktop-only mode (drop the photo on the page).
 - [ ] 2. Scan with it, in daylight and in a dim room. In simulation the live view can't find the chain on darker tables in dim light.
 - [ ] 3. **Find colors**, and **Try other colors** on a photo that found no chain: does it pick the right reading, and how long does it take on a phone? Each reading is a full measurement, up to 7 of them.
 - [ ] 4. The card made on `/print/` from the filament colors sets the phone up. Do other filaments belong in the named list?
@@ -105,6 +105,7 @@ Built 2026-11-28 and 2026-12-11, simulated only ([experiments/colour_channel/REA
 ### Safari and Firefox on a computer
 
 - [ ] The desktop page as one page, the small pages and the calibration wizard (D37 to D42), checked only in Chromium so far: the layout, pairing, Copy points, Copy as SVG and the downloads.
+- [ ] **The setup strip on `/buy/` and `/print/`** (2027-01-01), with a trackpad as well as a mouse: open the settings from the strip and scroll over them, which should never move the page behind; scroll on past the page's end into the settings. Then press the connection's status in the header and pair a phone from there.
 
 ## Before launch: what the pages still need
 
