@@ -11,14 +11,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { BASE } from "./base";
+import { withSpline } from "./with-spline";
 
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-results/test-card");
 const OWNER = "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;h=4.44;k=l";
 
 test("with ?debug: the owner's chain card, redrawn as the numbers change", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  // Past the first visit, whose opening words are in the list's place: a phone has paired.
-  await page.addInitScript(() => localStorage.setItem("splinelink-desktop:phone", JSON.stringify({ device: "iPhone, Safari", at: "" })));
+  await withSpline(page);                // before the first spline the opening words are in the list's place
   await page.goto("./?debug");
   const card = page.locator("#card-side");
   await expect(card).toBeVisible();

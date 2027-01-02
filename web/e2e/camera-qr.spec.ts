@@ -109,7 +109,7 @@ test("the live camera pairs with the computer whose code it sees, and stays open
   await expect(page.locator("#pair-text")).toContainText("Not paired");
   await page.locator("#take-camera").click();
   // Said in the view: what reading it did, with Undo.
-  await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.", { timeout: 20_000 });
+  await expect(note(page)).toContainText("Paired. Splines measured on this phone are sent to the computer.", { timeout: 20_000 });
   await expect(page.locator("#cam-note-title")).toHaveText("QR code read");
   await expect(note(page).locator("button", { hasText: "Undo" })).toBeVisible();
   await expect(page.locator("#toast")).not.toHaveClass(/\bon\b/);       // not a toast
@@ -137,7 +137,7 @@ test("the live camera pairs with the computer whose code it sees, and stays open
 test("with the grab on the page (?grab=main, as where a browser cannot draw a VideoFrame in a worker): the page reads the code itself, and pairs", async () => {
   const page = await phoneSeeing("grab-main", `${BASE}phone/#pair=${SECRET}`, 1 / 4, "phone/?grab=main");
   await page.locator("#take-camera").click();
-  await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.", { timeout: 20_000 });
+  await expect(note(page)).toContainText("Paired. Splines measured on this phone are sent to the computer.", { timeout: 20_000 });
   const mark = await markAt(page);
   expect(Math.abs(mark.x - 1512)).toBeLessThan(40);
   await expect.poll(() => qrStats(page), { timeout: SECOND_READ_MS }).toMatch(/× page \d+(\.\d)? ms, worker \d+ ms(,|$)/);
@@ -147,7 +147,7 @@ test("with the grab on the page (?grab=main, as where a browser cannot draw a Vi
 test("a small code, a seventh of the frame wide: pairs", async () => {
   const page = await phoneSeeing("small-pair", `${BASE}phone/#pair=${SECRET}`, 1 / 7);
   await page.locator("#take-camera").click();
-  await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.", { timeout: 20_000 });
+  await expect(note(page)).toContainText("Paired. Splines measured on this phone are sent to the computer.", { timeout: 20_000 });
   const st = await page.evaluate(() => (window as unknown as { phone: { camera: CameraStats } }).phone.camera);
   console.log("[camera-qr] small:", `qr: ${st.qr}`);
 });
@@ -157,7 +157,7 @@ test("a pairing code with the computer's calibration (use=): pairs, and its chai
   await page.locator("#take-camera").click();
   // Both said, each its own line (a toast showed only the last).
   await expect(note(page)).toContainText("Pitch 12.94 mm. The chain came from your computer.", { timeout: 20_000 });
-  await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.");
+  await expect(note(page)).toContainText("Paired. Splines measured on this phone are sent to the computer.");
   expect(await secrets(page)).toEqual([SECRET]);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem("splinelink-phone:phone-settings")) ?? "{}").chains)
     .toMatchObject([{ base: "snap", pitch_mm: 12.94, half_width_mm: 4.44, via: "calibrated" }]);
@@ -209,10 +209,10 @@ test("a code that is none of the site's: outlined, and the note says nothing was
 test("the same code read again (the view opened again): says it is already paired", async () => {
   const page = await phoneSeeing("again", `${BASE}phone/#pair=${SECRET}`, 1 / 4);
   await page.locator("#take-camera").click();
-  await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.", { timeout: 20_000 });
+  await expect(note(page)).toContainText("Paired. Splines measured on this phone are sent to the computer.", { timeout: 20_000 });
   // Held in view, read again and again: the note stays as it was, nothing done again.
   await expect.poll(() => qrStats(page), { timeout: 10_000 }).toMatch(/^[3-9]\d* × |^\d{2,} × /);
-  await expect(note(page)).toContainText("Paired. Curves measured on this phone are sent to the computer.");
+  await expect(note(page)).toContainText("Paired. Splines measured on this phone are sent to the computer.");
   await expect(note(page).locator("li")).toHaveCount(1);
   await page.locator("#cam").click({ position: { x: 4, y: 4 } });      // closed
   await expect(page.locator("html")).not.toHaveClass(/cam-on/);

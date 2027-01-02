@@ -10,11 +10,11 @@ Which programs get add-ins and why: [cad-targets.md](cad-targets.md).
 
 | File | What it is | Units | Best for |
 |---|---|---|---|
-| **DXF** (`-curve.dxf`) | DXF R2000 (AC1015). One SPLINE through the curve points on layer `CURVE` (a cubic B-spline by global interpolation, knots at the chord-length parameters, so it passes through every point), and the points as POINT entities on layer `CURVE_POINTS`. With sharp corners: one spline per stretch between them (`splinelink/dxf.py`, `web/src/pipeline/dxf.ts`). | mm, and says so: `$INSUNITS = 4`, `$MEASUREMENT = 1` | Every program here: all four read DXF R2000 with its units. |
-| **SVG 1:1** (`-curve.svg`) | The curve as one path (straight segments, densely sampled), the pins and the points in their own groups. | mm (`width="…mm"`, viewBox in mm) | Drawing programs; CAD only as a fallback. |
+| **DXF** (`-curve.dxf`) | DXF R2000 (AC1015). One SPLINE through the measured points on layer `CURVE` (a cubic B-spline by global interpolation, knots at the chord-length parameters, so it passes through every point), and the points as POINT entities on layer `CURVE_POINTS`. With sharp corners: one spline per stretch between them (`splinelink/dxf.py`, `web/src/pipeline/dxf.ts`). | mm, and says so: `$INSUNITS = 4`, `$MEASUREMENT = 1` | Every program here: all four read DXF R2000 with its units. |
+| **SVG 1:1** (`-curve.svg`) | The spline as one path (straight segments, densely sampled), the pins and the points in their own groups. | mm (`width="…mm"`, viewBox in mm) | Drawing programs; CAD only as a fallback. |
 | **CSV** (`-curve.csv`) | `x_mm,y_mm` and one point per row (with sharp corners a third column, `corner`, 1 at a corner). | mm | Spreadsheets, scripts. Not directly a CAD "points from file" format: those want x y z without a header (below). |
 
-Copy points puts the CSV's table on the clipboard, tab-separated (what Fusion's, FreeCAD's and Blender's add-ins and Onshape's feature read).
+Copy spline puts the CSV's table on the clipboard, tab-separated (what Fusion's, FreeCAD's and Blender's add-ins and Onshape's feature read).
 
 What Fusion taught us (the Fusion run of 2026-12-03; [open-items.md](open-items.md), *Fusion*): a DXF spline carrying its fit points can come in as a **fixed curve**, its points loose beside it, not as a spline you edit by its points. Expect the same elsewhere until checked: the DXF gives the right shape at the right size, the add-ins give an editable one.
 
@@ -24,10 +24,10 @@ What Fusion taught us (the Fusion run of 2026-12-03; [open-items.md](open-items.
 
 **Into a sketch (the usual route).**
 
-1. In a part, select the plane or flat face the curve goes on (Front, Top, Right, or a face).
+1. In a part, select the plane or flat face the spline goes on (Front, Top, Right, or a face).
 2. **Insert** → **DXF/DWG**, pick the `-curve.dxf`. The DXF/DWG Import dialog opens.
 3. Import it as a **2D sketch**. Units: **Millimeters** (the file says mm; check the dialog agrees). Layers: keep `CURVE`; untick `CURVE_POINTS` unless you want the points as sketch points.
-4. Finish: the curve is a sketch on the plane, with the spline at true size.
+4. Finish: a sketch on the plane, with the spline at true size.
 
 *To check:* that Insert → DXF/DWG in a part puts the geometry into a new sketch on the selected plane (rather than asking for a new part), that the spline arrives as one spline (not as segments), whether it is editable by its points, where the origin lands (the DXF's origin is the photo's first pin), and the dialog's wording in a current release. File → Open on the DXF (a new part, **Import to new part as 2D sketch**) is the fallback.
 
@@ -40,11 +40,11 @@ What Fusion taught us (the Fusion run of 2026-12-03; [open-items.md](open-items.
 NX is used in industry and rarely at home. The DXF is the route.
 
 1. **File** → **Import** → **AutoCAD DXF/DWG**, pick the `-curve.dxf`. The import wizard opens.
-2. Import to the **work part**. Units: **Metric** (millimetres). Import as **2D** (or 3D: the curve is flat at z = 0 either way). Layers: `CURVE`, and `CURVE_POINTS` if wanted.
+2. Import to the **work part**. Units: **Metric** (millimetres). Import as **2D** (or 3D: the spline is flat at z = 0 either way). Layers: `CURVE`, and `CURVE_POINTS` if wanted.
 3. Finish: the spline is a curve in the part, outside any sketch.
 4. To use it in a sketch: open or create the sketch on the plane you want, then **Add Existing Curves** (or **Project Curve**) and pick it.
 
-*To check:* the wizard's wording and defaults in a current NX (it maps DXF layers to NX layers on a page of its own), that the units follow the file's `$INSUNITS`, where the curve lands (the DXF's origin on the absolute coordinate system, XY plane), and that the spline is one curve. NX also reads a points file for *Spline → Through Points → Points from File* (x y z rows); the same "Points (XYZ)" download as SOLIDWORKS's second route would serve it.
+*To check:* the wizard's wording and defaults in a current NX (it maps DXF layers to NX layers on a page of its own), that the units follow the file's `$INSUNITS`, where the spline lands (the DXF's origin on the absolute coordinate system, XY plane), and that the spline is one curve. NX also reads a points file for *Spline → Through Points → Points from File* (x y z rows); the same "Points (XYZ)" download as SOLIDWORKS's second route would serve it.
 
 ## PTC Creo Parametric
 
@@ -53,7 +53,7 @@ Creo is industrial too, and rare at home. The DXF goes straight into a sketch.
 1. Open or start a sketch on the plane you want (**Sketch**).
 2. **Sketch** tab → **Get Data** → **File System**, pick the `-curve.dxf` (set the file type to DXF).
 3. Click in the sketch to place it. In the **Import Section** (scale and rotate) box: **Scale 1**, rotation 0. Creo places the geometry by a point you pick, so to keep the DXF's origin, snap that point to the sketch's origin.
-4. OK: the curve is sketch geometry at true size, if the part is in mm.
+4. OK: the spline is sketch geometry at true size, if the part is in mm.
 
 *To check:* whether Creo scales by the file's units or by the part's (a part in inches: the scale may need 1/25.4), that the spline stays a spline, the names in a current release (Get Data's place in the ribbon has moved between releases), and Creo's other route, **File** → **Open** of the DXF into a drawing or sketch. Creo's datum *Curve from File* reads `.ibl` point files (a header, then numbered x y z rows): a third use of a points download, with its own format.
 

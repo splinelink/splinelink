@@ -1,16 +1,16 @@
 FeatureScript 1890;
 import(path : "onshape/std/geometry.fs", version : "1890.0");
 
-// splinelink curve: a custom feature for Onshape. It draws a curve measured with
+// Paste from splinelink: a custom feature for Onshape. It draws a curve measured with
 // splinelink into a new sketch: a fitted spline through the points, broken into
 // pieces at sharp corners, as the Fusion add-in's Paste from splinelink does
 // (fusion/splinelink/sketch.py).
 //
-// Workflow: Copy points on splinelink.com, then in a Part Studio the splinelink
-// curve button, a plane, the Points box, Ctrl+V (Cmd+V), OK. The points live in
+// Workflow: Copy spline on splinelink.com, then in a Part Studio the Paste from
+// splinelink button, a plane, the Points box, Ctrl+V (Cmd+V), OK. The points live in
 // the feature: edit it and paste again to replace the curve.
 //
-// The Points box reads what Copy points puts on the clipboard (splinelink/output.py
+// The Points box reads what Copy spline puts on the clipboard (splinelink/output.py
 // points_tsv, web/src/relay/messages.ts pointsTsv) by the rules of
 // fusion/splinelink/curvedata.py parse_table: one point per line, two or three
 // numbers separated by tabs, commas, semicolons or spaces; other lines (a header)
@@ -21,7 +21,7 @@ import(path : "onshape/std/geometry.fs", version : "1890.0");
 //
 // Onshape's text box is one line, so a browser may turn the line breaks into
 // spaces, or drop them, so that the last number of a row runs into the first of
-// the next ("2.00003.0000", and "corner1.0000" after the header). Copy points
+// the next ("2.00003.0000", and "corner1.0000" after the header). Copy spline
 // writes every coordinate with four decimals and a corner as 0 or 1, which is
 // what tells them apart; the header's columns (two, or three with "corner") say
 // how many numbers make a point. Pasted with no header and no line breaks, the
@@ -30,29 +30,30 @@ import(path : "onshape/std/geometry.fs", version : "1890.0");
 //
 // MIT licence, like the rest of splinelink outside models/.
 
-/** A number as Copy points writes one, and as the add-in's float() reads one: sign, decimals, exponent. */
+/** A number as Copy spline writes one, and as the add-in's float() reads one: sign, decimals, exponent. */
 const SPLINELINK_NUMBER = "[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][-+]?[0-9]+)?";
-/** A coordinate as Copy points writes it, with four decimals: how numbers run together are told apart. */
+/** A coordinate as Copy spline writes it, with four decimals: how numbers run together are told apart. */
 const SPLINELINK_FIXED = "[-+]?[0-9]+\\.[0-9]{4}";
 /** The add-ins' limits (curvedata.py MAX_POINTS, MAX_COORD_MM). */
 const SPLINELINK_MAX_POINTS = 2000;
 const SPLINELINK_MAX_MM = 1e5;
 
-annotation { "Feature Type Name" : "splinelink curve",
-        "Feature Type Description" : "A curve measured with splinelink: paste its points (Copy points on splinelink.com).",
-        "Filter Selector" : ["splinelink", "curve"] }
+annotation { "Feature Type Name" : "Paste from splinelink",
+        "Feature Name Template" : "Spline",
+        "Feature Type Description" : "Draws a spline measured with splinelink. Click Copy spline on splinelink.com first, then paste its points into this feature.",
+        "Filter Selector" : ["splinelink", "spline", "curve"] }
 export const splinelinkCurve = defineFeature(function(context is Context, id is Id, definition is map)
     precondition
     {
         annotation { "Name" : "Sketch plane", "Filter" : EntityType.FACE && GeometryType.PLANE, "MaxNumberOfPicks" : 1 }
         definition.plane is Query;
 
-        annotation { "Name" : "Points (paste from Copy points)", "Default" : "" }
+        annotation { "Name" : "Points (paste from Copy spline)", "Default" : "" }
         definition.points is string;
     }
     {
         if (isQueryEmpty(context, definition.plane))
-            throw regenError("Pick a plane or a flat face to put the curve on.", ["plane"]);
+            throw regenError("Pick a plane or a flat face to put the spline on.", ["plane"]);
         const table = splinelinkTable(definition.points);
         var sketch = newSketch(context, id + "sketch", { "sketchPlane" : definition.plane });
         splinelinkDraw(sketch, table.points, table.corners);
@@ -196,7 +197,7 @@ function splinelinkOneLine(fields is array) returns map
             else if (match(t, SPLINELINK_NUMBER).hasMatch)
                 row = append(row, stringToNumber(t));
             else
-                throw regenError("The Points box has words among its numbers. Paste only what Copy points copies.", ["points"]);
+                throw regenError("The Points box has words among its numbers. Paste only what Copy spline copies.", ["points"]);
         }
         else if (match(t, SPLINELINK_NUMBER).hasMatch)
             row = append(row, stringToNumber(t));
@@ -206,7 +207,7 @@ function splinelinkOneLine(fields is array) returns map
             const g = match(t, "(" ~ SPLINELINK_FIXED ~ ")([-+]?[0-9.].*)");
             if (!g.hasMatch)
                 throw regenError("The Points box's numbers ran together (the line breaks were lost in the paste). " ~
-                        "Copy the points on splinelink.com again and paste them, or paste in another browser.", ["points"]);
+                        "Click Copy spline on splinelink.com again and paste the points, or paste in another browser.", ["points"]);
             row = append(row, stringToNumber(g.captures[1]));
             carry = g.captures[2];
         }
@@ -217,7 +218,7 @@ function splinelinkOneLine(fields is array) returns map
         }
     }
     if (size(row) != 0)
-        throw regenError("The Points box ends part way through a point. Copy the points on splinelink.com again.", ["points"]);
+        throw regenError("The Points box ends part way through a point. Click Copy spline on splinelink.com again, then paste the points.", ["points"]);
     return { "head" : head, "rows" : rows };
 }
 
@@ -241,13 +242,13 @@ function splinelinkPoints(rows is array, head is map) returns map
             continue;
         }
         if (n == SPLINELINK_MAX_POINTS)
-            throw regenError("The Points box has more than 2000 points: paste a shorter curve.", ["points"]);
+            throw regenError("The Points box has more than 2000 points: paste a shorter spline.", ["points"]);
         if (corner)
             corners = append(corners, n);
         points = append(points, [x, y]);
     }
     if (size(points) < 2)
-        throw regenError("No points yet. On splinelink.com, select a curve, click Copy points, then paste into this box.", ["points"]);
+        throw regenError("No points yet. On splinelink.com, select a spline and click Copy spline, then paste into this box.", ["points"]);
     var inner = [];
     for (var i in corners)
     {

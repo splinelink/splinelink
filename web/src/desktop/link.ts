@@ -57,7 +57,7 @@ export async function connect(): Promise<void> {
       } })
     : null;
   page.link = next;
-  page.noPairing = next ? null : "This build of the website has no relay address, so phones can't send curves to it.";
+  page.noPairing = next ? null : "This build of the website has no relay address, so phones can't send splines to it.";
   next?.start();
 }
 
@@ -65,7 +65,7 @@ export async function connect(): Promise<void> {
 function loadInbox(): void {
   page.inbox = new Inbox(store, { send: (m) => page.link?.send(m) ?? Promise.resolve(false) }, {
     arrived, removed: removedOnPhone, edited: editedOnPhone,
-    unstored: (c) => toast(`The browser's storage for this site is full, so ${title(c)} couldn't be saved. Delete curves you no longer need, and the phone will send the curve again.`, 10000),
+    unstored: (c) => toast(`The browser's storage for this site is full, so ${title(c)} couldn't be saved. Delete splines you no longer need, and the phone will send the spline again.`, 10000),
   });
 }
 
@@ -125,10 +125,10 @@ function arrived(curve: Curve, updated: boolean, dropped: readonly string[]): vo
     return;
   }
   if (!HOME) {
-    toast([`New curve: ${title(curve)}. Open Your curves to see it.`, droppedText(dropped)].filter(Boolean).join(" "), 10000);
+    toast([`New spline: ${title(curve)}. Open Splines to see it.`, droppedText(dropped)].filter(Boolean).join(" "), 10000);
     return;
   }
-  toast([`New curve: ${title(curve)}${shown && !dropped.length ? "" : "."}`, shown ? "" : "The curve is at the top of the list.", droppedText(dropped)]
+  toast([`New spline: ${title(curve)}${shown && !dropped.length ? "" : "."}`, shown ? "" : "The spline is at the top of the list.", droppedText(dropped)]
     .filter(Boolean).join(" "), dropped.length ? 10000 : undefined);
 }
 
@@ -143,7 +143,7 @@ function changedOnPhone(curve: Curve): void {
       // The sketch keeps what was inserted; this revision is not in it.
       marks.forget(curve.id);
       refresh();
-      toast(`${title(curve)} changed on the phone. ${mark.sketch} still has the earlier curve. Click Insert to add this one.`, 6000);
+      toast(`${title(curve)} changed on the phone. ${mark.sketch} still has the earlier spline. Click Insert spline to add this one.`, 6000);
       return;
     }
     if (page.bridge && autoInsert(store) && mark?.state !== "inserting") {
@@ -160,7 +160,7 @@ function removedOnPhone(curves: Curve[]): void {
   selection.keepIn(ids());
   refresh();
   // Their names went with them (the inbox forgets a deleted curve's name): the photos' names.
-  toast(curves.length === 1 ? `${curves[0]!.photo} was deleted on the phone.` : `${curves.length} curves were deleted on the phone.`);
+  toast(curves.length === 1 ? `${curves[0]!.photo} was deleted on the phone.` : `${curves.length} splines were deleted on the phone.`);
 }
 
 function editedOnPhone(changed: string[]): void {
@@ -233,7 +233,7 @@ function phoneFocalArrived(known: boolean, focal35?: number): void {
 
 export async function unpair(): Promise<void> {
   const sure = await confirmBox("Unpair every phone?",
-    "This computer gets a new pairing code. Phones that used the old code can't send curves here until they scan the new one. Curves already on this computer are kept.",
+    "This computer gets a new pairing code. Phones that used the old code can't send splines here until they scan the new one. Splines already on this computer are kept.",
     "Unpair");
   if (!sure) return;
   forgetPairing(store);

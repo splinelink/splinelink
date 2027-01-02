@@ -69,7 +69,11 @@ for (const at of ["buy", "print"]) {
     await page.mouse.move(600, 60);
     await page.mouse.wheel(0, 30000);
     await expect(page.locator(".dock.open")).toHaveCount(0);
-    await expect.poll(async () => Math.abs((await box(page, "#strip")).y)).toBeLessThan(2);
+    // No taller than what is in them, so no empty window under them.
+    await expect.poll(async () => { const f = await box(page, "footer.foot"); return Math.round(f.y + f.height); }).toBe(768);
+    const spare = await page.evaluate(() => document.getElementById("columns")!.getBoundingClientRect().bottom
+      - Math.max(...[...document.querySelectorAll(".colb")].map((c) => c.getBoundingClientRect().bottom)));
+    expect(spare).toBeLessThan(40);
     await expect(page.locator('[data-step="get"] h3')).toBeInViewport();
     await expect(page.locator("footer.foot")).toBeInViewport();
     await expect(page.locator(".updown")).toHaveText("Top ↑");

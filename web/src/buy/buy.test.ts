@@ -44,7 +44,10 @@ describe("the Buy button", () => {
     button = document.querySelector("#b")!;
     stock = document.querySelector("#s")!;
   });
-  const on = () => [button.getAttribute("href"), button.getAttribute("aria-disabled")];
+  const on = () => {
+    expect(button.classList.contains("cap"), "orange only while it is on").toBe(button.hasAttribute("href"));
+    return [button.getAttribute("href"), button.getAttribute("aria-disabled")];
+  };
 
   it("is on with the count beside it", async () => {
     const asked = answer(() => Response.json(12));

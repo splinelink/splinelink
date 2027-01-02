@@ -108,7 +108,7 @@ A browser keeps localStorage and IndexedDB per origin (scheme, host and port), s
 
 With the move the prefixes are renamed too: localStorage `splinelink-phone:`, `splinelink-desktop:`, `splinelink-fusion:`, and IndexedDB `splinelink-phone`. The phone page no longer looks for the retired service worker's caches: the new origin never had one.
 
-What to do before the move, if anything matters: let the phone deliver its queued curves (the pill says how many) and save any curve from the desktop page (Save as, or Copy points into a sketch). After it: scan the desktop page's new pairing code, then the Fusion palette's, then the chain's card. The phone's chain also comes back with a pairing code once the computer has heard it (section 5), which on a new origin it has not.
+What to do before the move, if anything matters: let the phone deliver its queued curves (the pill says how many) and save any curve from the desktop page (Save as, or Copy spline into a sketch). After it: scan the desktop page's new pairing code, then the Fusion palette's, then the chain's card. The phone's chain also comes back with a pairing code once the computer has heard it (section 5), which on a new origin it has not.
 
 ## Sources
 

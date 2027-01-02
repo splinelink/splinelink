@@ -19,7 +19,7 @@ export const plural = (n: number, one: string, many = one + "s") => `${n} ${n ==
 /** What the list let go of to take another curve (relay/inbox.ts), or "". */
 export function droppedText(names: readonly string[]): string {
   if (!names.length) return "";
-  return `The list is full, so ${names.length === 1 ? `${names[0]} was` : `${names.length} older curves were`} removed from this computer. Star the curves you want to keep.`;
+  return `The list is full, so ${names.length === 1 ? `${names[0]} was` : `${names.length} older splines were`} removed from this computer. Star the splines you want to keep.`;
 }
 
 /** A warning or a note in the page's words. `here`: the curve was measured on this computer. */
@@ -37,7 +37,7 @@ export function readRemark(r: Remark, here = false): Reading {
     case "pins_by_hand":
       return { title: `${plural(r.count, "pin")} placed by hand`, text: "There was no rim at that spot, so splinelink fitted the pin to the links around it." };
     case "pins_missing":
-      return { title: `${plural(r.count, "pin")} ${r.count === 1 ? "wasn't" : "weren't"} found, so the curve is estimated across the gap`,
+      return { title: `${plural(r.count, "pin")} ${r.count === 1 ? "wasn't" : "weren't"} found, so the spline is estimated across the gap`,
         text: `To add a pin, ${fix("tap the missing rim on the phone.", "drop the photo again and click the missing rim.")}` };
     case "chain_goes_on":
       return { title: "Your chain may have more pins than the pin count", text: `splinelink found ${plural(r.more, "more rim")} past the last pin. Check the pin count.` };
@@ -52,7 +52,7 @@ export function readRemark(r: Remark, here = false): Reading {
         text: `A pin on the wrong rim or a badly printed rim can cause this. ${fix("Check the pins on the phone.", "Drop the photo again to check the pins.")}` };
     case "tilt_uncertain":
       return { title: "The camera's tilt is uncertain",
-        text: `The curve could be about ${r.off_mm.toFixed(1)} mm off. Take the photo again with the camera about 15 degrees from straight down.` };
+        text: `The spline could be about ${r.off_mm.toFixed(1)} mm off. Take the photo again with the camera about 15 degrees from straight down.` };
     case "busy_background":
       return { title: "The background has many round marks",
         text: `splinelink found ${r.spots} round marks in the photo, and some of them can be mistaken for rims. Lay the chain on a plain surface, then take the photo again.` };

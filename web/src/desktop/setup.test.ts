@@ -83,7 +83,7 @@ describe("the step at the top of each column", () => {
 it("the opening words are there until there is a phone, a curve or a photo", () => {
   const none = { paired: false, curves: 0, draft: false };
   expect(showsHello(none)).toBe(true);
-  for (const i of [{ paired: true }, { curves: 1 }, { draft: true }]) expect(showsHello({ ...none, ...i })).toBe(false);
+  for (const i of [{ curves: 1 }, { draft: true }]) expect(showsHello({ ...none, ...i })).toBe(false);
 });
 
 describe("the CAD pick", () => {
@@ -107,17 +107,19 @@ describe("the CAD pick", () => {
     expect(pasteStep(["fusion"])).toBe("In Fusion, choose Insert → Paste from splinelink.");
     expect(pasteStep(["freecad", "openscad"])).toBe("In FreeCAD, choose Edit → Paste from splinelink.");
     expect(pasteStep(["fusion", "blender"])).toBe("");
+    expect(pasteStep(["blender"])).toBe("In Blender, choose Add → Curve → Paste from splinelink.");
+    expect(pasteStep(["onshape"])).toBe("In Onshape, choose Custom features → Paste from splinelink, and paste the points into Points.");
     for (const p of PROGRAMS) expect(pasteStep([p.key]) !== "", p.key).toBe(p.addon);
   });
 
-  it("shows DXF, SVG and Copy points always; a Copy as only with the program that pastes it", () => {
+  it("shows DXF, SVG and Copy spline always; a Copy as only with the program that pastes it", () => {
     expect(shownExports([])).toEqual(["dxf", "svg", "copy-points"]);
     expect(shownExports(["fusion", "solidworks"])).toEqual(["dxf", "svg", "copy-points"]);
     expect(shownExports(["openscad", "fusion"])).toEqual(["dxf", "svg", "copy-points", "copy-scad"]);
     expect(shownExports(["openscad", "inkscape"])).toEqual(["dxf", "svg", "copy-points", "copy-svg", "copy-scad"]);
   });
 
-  it("makes Copy points the main key only with a program that pastes the points", () => {
+  it("makes Copy spline the main key only with a program that pastes the points", () => {
     expect(pointsLead([])).toBe(false);
     expect(pointsLead(["solidworks", "inkscape", "openscad"])).toBe(false);
     for (const p of PROGRAMS) expect(pointsLead(["autocad", p.key]), p.key).toBe(p.addon);

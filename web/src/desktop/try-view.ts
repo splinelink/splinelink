@@ -1,5 +1,5 @@
 // Trying the site without a chain (try.ts), as drawn in the tool's place: the chain on the screen, to be dragged or put
-// in a set pose, and beside it the three steps, ticked from what the phone says, as the coach's are.
+// in a set pose, and beside it the three steps, ticked from what the phone says.
 //
 // The phone photographs this page, so what is drawn round the chain matters. The chain is black and white on white in
 // either theme (the page's own chain colors turn round in the dark one, and the phone looks for light rims on dark
@@ -8,7 +8,6 @@
 import type { Point } from "../core/types";
 import { chainArt } from "../drawing/chain-art";
 import { html, nothing, svg, unsafeSVG, type TemplateResult } from "../ui/html";
-import type { StepState } from "./coach";
 import { renderMain } from "./curve-view";
 import { boxFor, drag, POSE_NAMES, setPose, type PoseName } from "./pose";
 import { pairCode } from "./setup-view";
@@ -101,7 +100,7 @@ function chainView(done: ReturnType<typeof result>): TemplateResult {
 
 // ---- the steps ----------------------------------------------------------------------------------------------------
 
-const step = (key: string, state: StepState, label: string, body: TemplateResult) =>
+const step = (key: string, state: "done" | "now" | "todo", label: string, body: TemplateResult) =>
   html`<li class=${state} data-try=${key} aria-current=${state === "now" ? "step" : nothing}><span class="mk" aria-hidden="true">${state === "done" ? "✓" : ""}</span><div><h3>${label}</h3>${body}</div></li>`;
 
 export function tryView(): TemplateResult {
@@ -119,16 +118,16 @@ export function tryView(): TemplateResult {
         ? html`<p>Hold the phone at a slight angle, with the whole chain in the picture. The phone takes the photo automatically.</p>`
         : done ? html`<p>To scan another shape, pose the chain again.</p>`
         : html`<p>Tap <b>Scan</b> on the phone and point the camera at this chain. The phone may ask for the card that comes with a chain. You don't need the card here.</p>`)}
-      ${step("curve", done ? "done" : "todo", "See the curve", done
-        ? html`<p>The blue line is the curve that the phone measured.</p>
-          <div class="acts"><button type="button" class="btn" data-act="try-keep" @click=${() => keep(done.curve)}>Keep the curve</button></div>
-          <p class="quiet">Keep the curve to try bringing it into CAD. Otherwise, it is deleted when you close this page.</p>`
-        : html`<p>The phone sends the curve to this page, and the curve appears on the chain.</p>`)}
+      ${step("curve", done ? "done" : "todo", "See the spline", done
+        ? html`<p>The blue line is the spline that the phone measured.</p>
+          <div class="acts"><button type="button" class="btn" data-act="try-keep" @click=${() => keep(done.curve)}>Keep the spline</button></div>
+          <p class="quiet">Keep the spline to try bringing it into CAD. Otherwise, it is deleted when you close this page.</p>`
+        : html`<p>The phone sends the spline to this page, and the spline appears on the chain.</p>`)}
     </ol>
-    <div role="status">${stray ? html`<div class="note warn" data-try-stray><b>${stray} doesn't match this chain</b>The curve was added to your other curves.
+    <div role="status">${stray ? html`<div class="note warn" data-try-stray><b>${stray} doesn't match this chain</b>The spline was added to your other splines.
       If you scanned the chain on this screen, check for a reflection in the screen and scan the chain again.</div>` : nothing}</div>
     ${done ? html`<div class="try-next"><h3>Get a chain</h3>
-      <p>The curve matches closely because a chain on a screen has no play in its joints. <a href="buy/#accuracy">See what to expect from a real chain</a>.</p>
+      <p>The spline matches closely because a chain on a screen has no play in its joints. <a href="buy/#accuracy">See what to expect from a real chain</a>.</p>
       <div class="acts"><a class="btn" href="buy/">Buy a chain</a><a class="btn" href="print/">Print your own</a></div></div>` : nothing}
     </div>
   </aside>`;

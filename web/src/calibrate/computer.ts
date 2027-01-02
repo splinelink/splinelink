@@ -72,11 +72,11 @@ function result(r: Calibrated, design: Design, back: TemplateResult, pins: numbe
       <div data-pair-link hidden>${pair}</div></div>
     <div>${resultPitch(r)}
       <h2 tabindex="-1">Scan this code with your phone</h2>
-      <p>The code pairs the phone with this computer and loads your chain's measurements and pin count. After you scan the code, go to your curves.
-        Each curve you measure with the phone appears there.</p>
+      <p>The code pairs the phone with this computer and loads your chain's measurements and pin count. After you scan the code, open <b>Splines</b>.
+        Each spline you measure with the phone appears there.</p>
       ${resultNumbers(r, design)}
       ${store ? nothing : html`<p class="small">This browser isn't saving anything for this site, so the pairing is lost when you leave this page.</p>`}
-      <div class="keys"><a class="btn cap" href=${`../${location.search}`} data-act="done">Go to your curves</a><button type="button" class="btn" data-act="print" @click=${printNow}>Print a card</button><a
+      <div class="keys"><a class="btn cap" href=${`../${location.search}`} data-act="done">Open Splines</a><button type="button" class="btn" data-act="print" @click=${printNow}>Print a card</button><a
         class="btn" href=${cardMail(card, r, design, pins)} data-act="email">Email the card</a>${back}</div>
       <p class="small">Keep the card with the chain, or email the card to yourself. The card restores the chain if a browser forgets it, and sets up
         another phone. <b>Email the card</b> opens your own email program. If no email opens, copy the link and paste it into an email.</p>

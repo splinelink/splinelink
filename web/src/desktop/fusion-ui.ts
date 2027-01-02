@@ -72,12 +72,12 @@ export async function insertCurve(c: Curve, how: How): Promise<void> {
     const shaped = { ...c, points_mm: s.points, corners: s.corners };
     if (await bridge.insert(named ? { ...shaped, photo: `${named}.` } : shaped, how) === "no-sketch") {
       marks.set(c.id, { state: "waiting" });
-      toast(`New curve: ${title(c)}. Open a sketch and click Insert to add the curve.`, 5000);
+      toast(`New spline: ${title(c)}. Open a sketch and click Insert spline.`, 5000);
     }
   } catch (e) {
     const error = (e as Error).message;
     marks.set(c.id, { state: "failed", error, cancelled: false });
-    toast(`The curve wasn't inserted. ${error}`, 6000);
+    toast(`The spline wasn't inserted. ${error}`, 6000);
   }
   refresh();
 }
@@ -87,7 +87,7 @@ function onInserted(r: Inserted): void {
     : { state: "failed", error: r.error, cancelled: r.cancelled });
   refresh();
   if (r.ok) toast(`Inserted ${plural(r.points, "point")} into ${r.sketch}. Press ${UNDO} to undo.`, 5000);
-  else if (!r.cancelled) toast(`The curve wasn't inserted. ${r.error}`, 6000);
+  else if (!r.cancelled) toast(`The spline wasn't inserted. ${r.error}`, 6000);
   void refreshStatus();
 }
 
@@ -108,7 +108,7 @@ export function renderFusionBar(): void {
   $("fusion-note").textContent = fusionProblem ?? "";
   $("fusion-bar").hidden = !bridge;
   const sketch = fusionStatus?.sketch ?? null;
-  $("fusion-sketch").textContent = sketch ? `Editing ${sketch}` : "No sketch is open. New curves wait here.";
+  $("fusion-sketch").textContent = sketch ? `Editing ${sketch}` : "No sketch is open. New splines wait here.";
   $<HTMLInputElement>("auto-insert").checked = autoInsert(store);
   $("addin-name").textContent = fusionStatus ? `add-in ${fusionStatus.addin}` : "";
 }
@@ -118,11 +118,11 @@ export function fusionOut(c: Curve): TemplateResult {
   const sketch = page.fusionStatus?.sketch;
   return html`<div class="out">
       <button type="button" class="copy" data-act="insert" ?disabled=${!page.bridge}
-        @click=${() => { const now = current(); if (now) void insertCurve(now, "ask"); }}><span>${sketch ? `Insert into ${sketch}` : "Insert into a new sketch…"}</span></button>
+        @click=${() => { const now = current(); if (now) void insertCurve(now, "ask"); }}><span>${sketch ? `Insert spline into ${sketch}` : "Insert spline into a new sketch…"}</span></button>
       <div class="then" id="insert-hint">${markText(marks.get(c.id))
-        || (sketch ? `The curve is added as one undo step (${UNDO}).` : "Fusion asks for a plane or face. If you don't pick one, Fusion uses the XY plane.")}</div>
-      <button type="button" class="btn paste" data-act="paste" ?hidden=${!page.fusionStatus} @click=${() => void pastePoints()}>Paste points</button>
-      <div class="then paste-hint" ?hidden=${!page.fusionStatus}>This pastes the points that Copy points put on the clipboard.</div>
+        || (sketch ? `The spline is added as one undo step (${UNDO}).` : "Fusion asks for a plane or face. If you don't pick one, Fusion uses the XY plane.")}</div>
+      <button type="button" class="btn paste" data-act="paste" ?hidden=${!page.fusionStatus} @click=${() => void pastePoints()}>Paste spline</button>
+      <div class="then paste-hint" ?hidden=${!page.fusionStatus}>This pastes the points that Copy spline put on the clipboard.</div>
     </div>`;
 }
 

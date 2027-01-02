@@ -15,7 +15,7 @@ export const SITE = "https://splinelink.com/";
 /** The picture (npm run link-preview, scripts/link-preview.ts), in public/. */
 export const PREVIEW = {
   file: "link-preview.png", width: 1200, height: 630,
-  alt: "A drawing of a ukulele with the splinelink chain along its edge. Under it is the measured curve. The words say: A ruler for curves.",
+  alt: "A drawing of a ukulele with the splinelink chain along its edge. Under it is the measured spline. The words say: A ruler for curves.",
 } as const;
 
 /** The tags a page gets, from its own HTML. */

@@ -39,10 +39,10 @@ export async function copyAs(kind: "svg" | "scad"): Promise<void> {
   const name = page.inbox.nameOf(c.id);
   const ok = kind === "svg" ? await putOnClipboard(curveSvg(s.points, s.corners, name), true)
     : await putOnClipboard(curveScad(s.points, s.corners, name));
-  toast(!ok ? "The curve couldn't be copied. Use Save as instead."
-    : kind === "scad" ? "Copied the points and the curve as OpenSCAD lists. Paste the lists into your .scad file."
-    : svgTypeOnClipboard() ? "Copied the curve as SVG, 1:1 in mm. In Inkscape, choose Edit → Paste."
-    : "Copied the SVG as text, which some drawing programs can't paste. Save the curve as SVG 1:1 instead, or copy it from Chrome or Edge.");
+  toast(!ok ? "The spline couldn't be copied. Use Save as instead."
+    : kind === "scad" ? "Copied the points and the spline as OpenSCAD lists. Paste the lists into your .scad file."
+    : svgTypeOnClipboard() ? "Copied the spline as SVG, 1:1 in mm. In Inkscape, choose Edit → Paste."
+    : "Copied the SVG as text, which some drawing programs can't paste. Save the spline as SVG 1:1 instead, or copy it from Chrome or Edge.");
   if (ok) intoCadDone();
 }
 

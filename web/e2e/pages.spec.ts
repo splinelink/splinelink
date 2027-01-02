@@ -144,7 +144,7 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   expect(stored[0]).toMatch(/^1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
   expect(pair).toContain(`#pair=${stored[1]}&`);
   // The way on, to the tool page.
-  await expect(result.locator('a[data-act="done"]')).toHaveText("Go to your curves");
+  await expect(result.locator('a[data-act="done"]')).toHaveText("Open Splines");
   // Another count picked at the top of the page: the wizard has it, and the code and the card carry it, at once.
   const pins = page.locator("#w-pins");
   await expect(pins).toHaveValue("13");
@@ -374,7 +374,7 @@ test("the small pages: their header and footer lead to each other, and nothing l
   for (const to of ["support", "contact"]) await expect(page.locator(`.lede a[href="mailto:${to}@splinelink.com"]`)).toHaveCount(1);
   await page.locator('footer a[href="../buy/"]').click();
   await expect(page).toHaveURL(/\/buy\/$/);
-  await page.getByRole("link", { name: "Your curves" }).click();
+  await page.getByRole("link", { name: "Splines" }).click();
   await expect(page.locator("#hello")).toBeVisible();
   expect(elsewhere).toEqual([]);
   // The footer's links are full size for a finger.
@@ -408,7 +408,7 @@ test("one header and one footer: the same words in the same order, height and ty
       await expect(page.locator(".top nav a[aria-current]")).toHaveCount(["", "print/", "buy/"].includes(at) ? 1 : 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), at || "/").toBeLessThanOrEqual(width);
     }
-    expect(first!.nav.map((l) => l[0])).toEqual(["Your curves", "Print", "Buy"]);
+    expect(first!.nav.map((l) => l[0])).toEqual(["Splines", "Print", "Buy"]);
     expect(first!.footer.map((l) => l[0])).toEqual(["Print your own", "Buy a chain", "About", "FAQ", "Privacy", "Support", "Source"]);
   }
 });

@@ -96,7 +96,7 @@ describe("the send rule", () => {
     expect(delivery(s, [item("c1", "sent")], { state: "open", peers: 1 })).toBe("queued-no-computer");   // only this page's own second tab
     expect(delivery(s, [], open)).toBe("lost");
     expect(delivery({ ...s, remoteRev: 1 }, [], open)).toBe("delivered");
-    expect(deliveryText("queued-no-computer")).toMatch(/^Queued, because splinelink isn't open on the computer\. The curve is sent/);
+    expect(deliveryText("queued-no-computer")).toMatch(/^Queued, because splinelink isn't open on the computer\. The spline is sent/);
     expect(deliveryText("queued-no-computer", 2)).toMatch(/The change is sent/);
   });
 });

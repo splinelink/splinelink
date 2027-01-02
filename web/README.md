@@ -50,7 +50,7 @@ message, from the opening's ukulele. Run it after a change to that drawing, the 
 phone page                                              desktop page
 ──────────                                              ────────────
 photo ─▶ engine worker (TS)   ─▶ measurement doc       curve list, drawing,
-           src/core/                  │                 Copy points, downloads
+           src/core/                  │                 Copy spline, downloads
                                       ▼                        ▲
 camera ─▶ overlay ─▶ still      relay/outbox ══ relay ══▶ relay/inbox
           src/overlay/          (sealed frames, the relay cannot read them)
@@ -90,10 +90,10 @@ Its state is in one module; after every change `refresh()` draws the views again
 | `curve-view.ts`, `side-view.ts` | The page's middle (curve, readout, exports, or what stands there before a curve); the header and what is round the list |
 | `plot.ts`, `spline.ts`, `qr.ts`, `svg.ts` | Drawing: the curve in mm, its spline, QR codes, icons |
 | `curve-edits.ts`, `undo.ts`, `swap.ts`, `corners.ts` | Changes to a curve: Undo and Reset, Swap side, sharp corners (D27). `wrap-sim.ts` simulates the chain on corners, for tests only |
-| `clipboard.ts`, `copy-as.ts`, `names.ts` | Copy points, Copy as SVG and OpenSCAD, the downloads' names |
+| `clipboard.ts`, `copy-as.ts`, `names.ts` | Copy spline, Copy as SVG and OpenSCAD, the downloads' names |
 | `cad.ts`, `cad-pick.ts`, `help.ts` | The CAD programs and the exports each shows; picking them; each one's install and import steps |
 | `try.ts`, `try-view.ts`, `pose.ts` | Trying the site without a chain (D48): its state, the chain on the screen and the steps, posing and matching ([docs/screen-chain.md](../docs/screen-chain.md)) |
-| `setup.ts`, `setup-view.ts`, `fold.ts`, `coach.ts` | The strip and the settings under the tool (D38); folding headings; the steps from pairing to the first curve |
+| `setup.ts`, `setup-view.ts`, `fold.ts`, `coach.ts`, `reveal.ts` | The opening, the strip and the settings under the tool (D38); folding headings; what is next on the phone until the first spline; the change from the opening to the tool |
 | `setup-start.ts`, `setup-page.ts`, `dock.ts` | The same strip and settings on `/buy/` and `/print/` (`src/pages/setup-part.ts` has their markup); opening them over the page |
 | `here.ts`, `measure-settings.ts`, `upload.ts` | Measuring a photo on the computer (D9), loaded only then; its settings; the upload area of desktop-only mode |
 | `fusion.ts`, `fusion-ui.ts` | The `?fusion` mode: the bridge to the add-in and its contract; its controls |
@@ -109,7 +109,7 @@ A module that changes state calls `refresh(...topics)`, and every view registere
 | `library.ts`, `photos.ts`, `measurer.ts` | The photos and their measuring; their storage in IndexedDB; the queue, one photo at a time |
 | `capture.ts`, `camera-view.ts`, `code-note.ts` | Scan and Upload; the camera view; what it says of a QR code it reads |
 | `photo-edit.ts`, `taps.ts` | The selected photo's pins, side, count and colors; the double tap |
-| `result-view.ts`, `expanded.ts`, `history-view.ts`, `outputs.ts` | The working curve's card and the expanded view; opening and closing that view; the tiles; Copy points and downloads |
+| `result-view.ts`, `expanded.ts`, `history-view.ts`, `outputs.ts` | The working curve's card and the expanded view; opening and closing that view; the tiles; Copy spline and downloads |
 | `link.ts`, `send.ts`, `pairings.ts`, `pairing-view.ts`, `curve.ts` | Pairing and sync; when a curve is sent (D26); the paired computers, one website and one Fusion at most; the computer pill; the curve message |
 | `settings.ts`, `settings-view.ts` | The settings and their storage; Settings and the chain strip |
 | `calibration.ts`, `colours.ts`, `card-error.ts` | The phone's calibrated chains; a chain's colors by name, or found from a photo; a refused chain card in words |

@@ -3,8 +3,7 @@
 body.fusion .hello, body.fusion .strip-bar, body.fusion .cols { display: none; }
 
 /* The first screen: the tool down to the strip. */
-/* The strip, and the footer (bars.css) in one line: with the settings they fill a window, so the page ends with the strip at its top. */
-:root { --strip: 57px; --foot: 59px; }
+:root { --strip: 57px; }
 body:not(.fusion) .first { height: calc(100vh - var(--strip)); height: calc(100dvh - var(--strip)); min-height: 600px; display: flex; flex-direction: column; }
 body.fusion .first { display: contents; }
 body.first-visit .first { height: auto; min-height: 0; }
@@ -16,6 +15,16 @@ body.first-visit .layout, body:not(.first-visit) .hello { display: none; }
 /* Under them, the way to try the site without a chain (try.ts). */
 .hello .try-it { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 16px 0 0; color: var(--muted); }
 .hello .try-it .btn { color: var(--ink); }
+
+/* With a phone paired: what to do next on it (coach.ts). */
+.hello .next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 16px 0 0; padding: 10px 14px; background: var(--card); border: 1px solid var(--rule-2);
+  border-left: 4px solid var(--cap); border-radius: var(--radius); font-size: 15px; }
+.hello .next .or { color: var(--muted); font-size: 13px; }
+.hello .next a { color: inherit; }
+
+/* The opening on its way out, over the tool (reveal.ts). */
+.leaving { position: fixed; left: 0; right: 0; z-index: 6; overflow: hidden; background: var(--page); }
+.leaving > .hello { display: block !important; }
 
 /* In desktop-only mode, in their place: what to do, and where the photo goes (upload.ts). */
 .upload { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; padding: 10px 0; }
@@ -45,10 +54,10 @@ body.first-visit .layout, body:not(.first-visit) .hello { display: none; }
 .done > .mk { background: var(--link); border-color: var(--link); }
 .half > .mk { border-color: var(--chk); color: var(--chk-text); }
 
-/* The three columns: the step still to do on top, what is set under it, then headings that open. */
+/* The three columns: the step still to do on top, what is set under it, then headings that open. As tall as what is in them:
+   the page ends there, with the end of what is above still in the window. */
 body:not(.fusion) { min-height: 100vh; }
-.cols { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: calc(100vh - var(--strip) - var(--foot)); }
-body.first-visit .cols { min-height: 0; }        /* on the first screen as it is: nothing to scroll to */
+.cols { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .col { padding: 20px 16px 32px; border-right: 1px solid var(--rule); min-width: 0; outline: none; }
 .col:last-child { border-right: 0; }
 .colh { display: none; }
@@ -118,7 +127,7 @@ body.first-visit .cols { min-height: 0; }        /* on the first screen as it is
   .strip-bar .v { font-size: 12.5px; }
   .strip-bar .wide { display: none; }
   .strip-bar .short { display: inline; }
-  .cols { display: block; min-height: 0; }
+  .cols { display: block; }
   .col { padding: 0; border-right: 0; border-bottom: 1px solid var(--rule-2); }
   .colh { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 54px; padding: 0 16px; border: 0; background: var(--page); text-align: left;
     font: 700 18px/1 var(--f-ui); }

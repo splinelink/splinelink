@@ -41,12 +41,12 @@ describe("the camera's note on a QR code read", () => {
     expect($("note").hidden).toBe(false);
     expect($("title").textContent).toBe("QR code read");
     const undo = vi.fn(() => say("Unpaired from that computer."));
-    say("Paired with the computer. It receives the curves measured here.", 10000, { label: "Undo", run: undo });
+    say("Paired with the computer. It receives the splines measured here.", 10000, { label: "Undo", run: undo });
     say("The computer is Mac, Chrome.");
-    expect(lines()).toEqual(["Paired with the computer. It receives the curves measured here. Undo", "The computer is Mac, Chrome."]);
+    expect(lines()).toEqual(["Paired with the computer. It receives the splines measured here. Undo", "The computer is Mac, Chrome."]);
     ($("lines").querySelector("button") as HTMLButtonElement).click();
     expect(undo).toHaveBeenCalledOnce();
-    expect(lines()).toEqual(["Paired with the computer. It receives the curves measured here. ", "The computer is Mac, Chrome.",
+    expect(lines()).toEqual(["Paired with the computer. It receives the splines measured here. ", "The computer is Mac, Chrome.",
       "Unpaired from that computer."]);
     expect($("lines").querySelector("button")).toBeNull();                       // pressed once
     // Up for the 10 s the Undo line asked for (longer than NOTE_MS), as its toast would have been.

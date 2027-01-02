@@ -21,6 +21,9 @@ function setButton(button: HTMLAnchorElement, href: string | null): void {
   if (href === null) button.removeAttribute("href");
   else button.href = href;
   button.setAttribute("aria-disabled", String(href === null));
+  // The page's main action only while it leads somewhere.
+  button.classList.toggle("cap", href !== null);
+  button.classList.toggle("heavy", href === null);
 }
 
 /** The button on at once when the build has a checkout, whatever the count takes; then the count beside it, asked at

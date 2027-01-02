@@ -32,10 +32,10 @@ Not simulated, so to be seen on more screens: a lamp or window reflected in the 
 └───────────────────────────────────────────────┴──────────────────────────────┘
 ```
 
-1. **Getting there.** A button under the opening on the computer's page, a link in the coach, and links from `/about/`, `/buy/` and `/print/`, all to `/#try`. Back closes it and a reload keeps it. The phone's opening says to open splinelink.com on a computer.
+1. **Getting there.** A button under the opening on the computer's page, a link in the line that says what is next on a paired phone, and links from `/about/`, `/buy/` and `/print/`, all to `/#try`. Back closes it and a reload keeps it. The phone's opening says to open splinelink.com on a computer.
 2. **Pair.** The usual code. Once a phone is paired the code goes, because Scan reads any code in view.
 3. **Pose,** if wanted: the chain is posed already. A pin that is dragged tows the others, as a real chain on a table. There are three set poses, and the arrow keys move the pin that has the focus.
-4. **Scan.** The steps tick from what the phone says, as the coach's do.
+4. **Scan.** The steps tick from what the phone says.
 5. **The curve** fades in on the chain. Then: pose it again, **Keep the curve**, or get a chain.
 
 ## How it is built

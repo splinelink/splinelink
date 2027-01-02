@@ -15,7 +15,7 @@ describe("what the page calls a photo", () => {
   it("is called after its time until it is named", () => {
     const now = new Date(2026, 11, 14, 18, 42);
     const r = record({ added: new Date(2026, 11, 14, 18, 40).getTime() });
-    expect(titleOf(r, now)).toBe("Curve 18:40");
+    expect(titleOf(r, now)).toBe("Spline 18:40");
     r.title = { text: "Pipe, left", at: 1 };
     expect(titleOf(r, now)).toBe("Pipe, left");
   });

@@ -1,11 +1,11 @@
 # splinelink for FreeCAD
 
 `splinelink/` is a FreeCAD add-on: **Edit → Paste from splinelink** (and a button at the end of the
-Sketcher toolbar). It reads the table the splinelink desktop page's Copy points puts on the
-clipboard and adds the curve to the sketch being edited, or to a new sketch on the XY plane (in the
-active Body, if there is one): a B-spline interpolated through each stretch between sharp corners,
-or a line where a stretch is two points, the pieces held together by coincident constraints. The
-spline's knot points are the measured points and are shown; drag one to reshape it. One undo step.
+Sketcher toolbar). It reads the table the splinelink desktop page's Copy spline puts on the
+clipboard and adds the spline to the sketch being edited, or to a new sketch on the XY plane (in the
+active Body, if there is one): one B-spline interpolated through each stretch between sharp corners,
+or a line where a stretch is two points, the pieces held together by coincident constraints. Each
+B-spline's knot points are the measured points and are shown; drag one to reshape it. One undo step.
 FreeCAD works in mm, so the numbers go in as they are.
 
 It is the port of the Fusion add-in's Paste from splinelink (`fusion/splinelink/sketch.py`).

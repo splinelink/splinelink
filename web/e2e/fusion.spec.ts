@@ -87,7 +87,7 @@ test("in Fusion's palette: pairing, curves into the open sketch or waiting, Inse
   await page.goto(`./?fusion&relay=${encodeURIComponent(relay.url)}`);
   await expect(page.locator("body")).toHaveClass(/fusion/);
   await expect(page.getByRole("heading", { name: "Pair your phone" })).toBeVisible();
-  await expect(page.locator("#fusion-sketch")).toHaveText("No sketch is open. New curves wait here.");
+  await expect(page.locator("#fusion-sketch")).toHaveText("No sketch is open. New splines wait here.");
   await expect(page.locator("#addin-name")).toHaveText("add-in 0.6.0");
   await expect(page.locator("#pick-label")).toBeHidden();
   await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(0);
@@ -99,12 +99,12 @@ test("in Fusion's palette: pairing, curves into the open sketch or waiting, Inse
   await phone.send(first);
   await expect(page.locator(`[data-id="${first.id}"] .tag-wait`)).toHaveText("waiting");
   expect((await calls(page))[0]!.msg).toEqual({ v: 1, id: first.id, photo: "IMG_0001.jpg", points_mm: first.points_mm, how: "auto" });
-  await expect(page.getByRole("button", { name: "Insert into a new sketch…" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Copy points/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Insert spline into a new sketch…" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Copy spline/ })).toHaveCount(0);
   await expect(page.locator("#exp")).toHaveCount(0);
 
-  // Paste points under Insert asks the add-in to paste the clipboard.
-  await page.getByRole("button", { name: "Paste points" }).click();
+  // Paste spline under Insert asks the add-in to paste the clipboard.
+  await page.getByRole("button", { name: "Paste spline" }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __fusion: { calls: Array<{ action: string; msg: unknown }> } })
     .__fusion.calls.filter((c) => c.action === "paste").map((c) => c.msg))).toEqual([{ v: 1 }]);
 
@@ -118,20 +118,20 @@ test("in Fusion's palette: pairing, curves into the open sketch or waiting, Inse
 
   // The waiting curve, inserted by hand into the open sketch.
   await page.locator(`[data-id="${first.id}"]`).click();
-  await page.getByRole("button", { name: "Insert into Sketch3" }).click();
+  await page.getByRole("button", { name: "Insert spline into Sketch3" }).click();
   await expect(page.locator(`[data-id="${first.id}"] .tag-in`)).toHaveText("Sketch3");
   await expect(page.locator("#insert-hint")).toHaveText("Inserted into Sketch3");
   expect((await calls(page)).at(-1)!.msg.how).toBe("ask");
 
   // No sketch: Insert makes a new one (Fusion asks for the plane).
   await setSketch(page, null);
-  await expect(page.getByRole("button", { name: "Insert into a new sketch…" })).toBeVisible({ timeout: 5000 });
-  await page.getByRole("button", { name: "Insert into a new sketch…" }).click();
+  await expect(page.getByRole("button", { name: "Insert spline into a new sketch…" })).toBeVisible({ timeout: 5000 });
+  await page.getByRole("button", { name: "Insert spline into a new sketch…" }).click();
   await expect(page.locator(`[data-id="${first.id}"] .tag-in`)).toHaveText("splinelink · IMG_0001");
 
   // Turned off: arriving curves are only listed.
   await setSketch(page, "Sketch3");
-  await page.getByLabel("Put new curves into the open sketch").uncheck();
+  await page.getByLabel("Put new splines into the open sketch").uncheck();
   const before = (await calls(page)).length;
   const third = curve("IMG_0003.jpg");
   await phone.send(third);
@@ -144,19 +144,19 @@ test("in Fusion's palette: pairing, curves into the open sketch or waiting, Inse
   await page.reload();
   await expect(page.locator(`[data-id="${second.id}"] .tag-in`)).toHaveText("Sketch3");
   await expect(page.locator(`[data-id="${first.id}"] .tag-in`)).toHaveText("splinelink · IMG_0001");
-  await expect(page.getByLabel("Put new curves into the open sketch")).not.toBeChecked();
+  await expect(page.getByLabel("Put new splines into the open sketch")).not.toBeChecked();
   await expect(page.getByRole("heading", { name: "Pair your phone" })).toHaveCount(0);
 
   // A curve changed on the phone comes as a new revision of the same curve: one
   // already in a sketch is not put in twice (Insert puts the change in); one
   // not in any sketch goes in as a new curve would.
-  await page.getByLabel("Put new curves into the open sketch").check();
+  await page.getByLabel("Put new splines into the open sketch").check();
   await setSketch(page, "Sketch3");                     // the stubbed add-in starts again with no sketch
   await expect(page.locator("#fusion-sketch")).toHaveText("Editing Sketch3", { timeout: 5000 });
   const again = await phoneFrom(link);
   const calls0 = (await calls(page)).length;
   await again.send({ ...second, rev: 2, object_side: "outside" });
-  await expect(page.locator("#toast")).toContainText("Sketch3 still has the earlier curve.");
+  await expect(page.locator("#toast")).toContainText("Sketch3 still has the earlier spline.");
   await expect(page.locator(`[data-id="${second.id}"] .tag-in`)).toHaveCount(0);
   expect((await calls(page)).length).toBe(calls0);
   await again.send({ ...third, rev: 2, object_side: "outside" });
@@ -167,11 +167,11 @@ test("in Fusion's palette: pairing, curves into the open sketch or waiting, Inse
   // A renamed curve's new sketch takes the name, whole (a dot in it is not an extension).
   await page.locator(`[data-id="${first.id}"]`).click();
   await page.getByRole("button", { name: "Favorite" }).click();     // the star offers a name, as on the phone
-  await page.getByRole("textbox", { name: "Name of the curve" }).fill("Pipe 1.5in");
+  await page.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe 1.5in");
   await page.keyboard.press("Enter");
   await expect(page.locator(`[data-id="${first.id}"] .tl`)).toHaveText("Pipe 1.5in");
   await setSketch(page, null);
-  await page.getByRole("button", { name: "Insert into a new sketch…" }).click({ timeout: 5000 });
+  await page.getByRole("button", { name: "Insert spline into a new sketch…" }).click({ timeout: 5000 });
   await expect(page.locator(`[data-id="${first.id}"] .tag-in`)).toHaveText("splinelink · Pipe 1.5in");
   again.stop();
 });

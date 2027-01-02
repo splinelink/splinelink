@@ -432,7 +432,7 @@ export function mountSettings(): void {
     if (!(KEEP_PHOTO_CHOICES as readonly number[]).includes(keepPhotos)) return;
     setSettings({ ...s(), keepPhotos });
     void tidy(keepPhotos, new Set(state.selected ? [state.selected] : [])).then((t) => {
-      if (t.photos) toast(`Deleted the ${t.photos === 1 ? "photo" : `${t.photos} photos`} older than the newest ${keepPhotos} and kept the curves.`);
+      if (t.photos) toast(`Deleted the ${t.photos === 1 ? "photo" : `${t.photos} photos`} older than the newest ${keepPhotos} and kept the splines.`);
     }, () => {});
   };
   $("free-space").onclick = () => void freeSpace();

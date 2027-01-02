@@ -49,7 +49,7 @@ def parse_insert(msg: dict) -> dict:
     same place as the one before it is dropped (dedupe), its corner kept on the point that stays."""
     curve_id = msg.get("id")
     if not isinstance(curve_id, str) or not _ID.match(curve_id):
-        raise ValueError("The curve has no usable id.")
+        raise ValueError("The spline has no usable id.")
     how = msg.get("how")
     if how not in ("auto", "ask"):
         raise ValueError("This add-in doesn't know the page's kind of insert: it is older than the page. "
@@ -61,10 +61,10 @@ def parse_insert(msg: dict) -> dict:
     ok = isinstance(corners, list) and all(type(i) is int and 0 < i < len(points) - 1 for i in corners) \
         and all(a < b for a, b in zip(corners, corners[1:]))
     if not ok:
-        raise ValueError("The curve's corners must be points of it, in order, and not its ends.")
+        raise ValueError("The spline's corners must be points of it, in order, and not its ends.")
     points, corners = dedupe(points, corners)
     if len(points) < 2:
-        raise ValueError("The curve's points are all at one place.")
+        raise ValueError("The spline's points are all at one place.")
     return {"id": curve_id, "photo": photo, "points": points, "corners": corners, "how": how}
 
 
@@ -75,7 +75,7 @@ def points_mm(value) -> list[tuple[float, float]]:
             type(c) in (int, float) and math.isfinite(c) and abs(c) <= MAX_COORD_MM for c in p)
         for p in value)
     if not ok:
-        raise ValueError(f"The curve's points must be 2 to {MAX_POINTS} pairs of numbers in mm, "
+        raise ValueError(f"The spline's points must be 2 to {MAX_POINTS} pairs of numbers in mm, "
                          f"each within {MAX_COORD_MM:g} mm.")
     return [(float(x), float(y)) for x, y in value]
 

@@ -69,7 +69,7 @@ test("the wizard's code pairs a phone that has another chain and makes the measu
   await expect(wizard).toHaveURL(/\/\?relay=[^#/]+$/);
   await expect(wizard.locator('[data-cell="chain"]')).toContainText("12.94 mm");
   await expect(wizard.locator('[data-cell="phone"]')).toHaveClass(/done|half/);
-  await expect(wizard.locator("body")).not.toHaveClass(/first-visit/);
+  await expect(wizard.locator("#hello .next")).toBeVisible();              // the opening, until the first spline, with what is next
   await wizard.screenshot({ path: path.join(SHOTS, "back-to-the-tool.png") });
   await desk.close();
   await phoneCtx.close();

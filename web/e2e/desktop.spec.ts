@@ -275,8 +275,8 @@ test("the mouse: a click removes a pin and Undo brings it back; the wheel zooms 
 });
 
 test("the object side: Swap side, to the other side and back (no Inside/Outside keys, no clicking its side)", async () => {
-  const swap = page.getByRole("button", { name: "Swap the curve to the other side of the chain" });
-  const side = page.locator(".here .cell", { hasText: "Curve" }).locator(".s");
+  const swap = page.getByRole("button", { name: "Swap the spline to the other side of the chain" });
+  const side = page.locator(".here .cell", { hasText: "Spline" }).locator(".s");
   await expect(page.getByRole("button", { name: "Inside", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Outside", exact: true })).toHaveCount(0);
   await expect(swap).toBeVisible();
@@ -322,7 +322,7 @@ test("Add to the list: marked as measured here, Python's table on the clipboard,
   await expect(page.locator("#exp a[data-kind]")).toHaveCount(6);
   await expect(page.locator(".more-exp")).not.toHaveAttribute("open", "");
   await expect(page.locator(".out .hints")).toHaveCount(0);
-  await expect(page.locator(".main-exp .btn")).toHaveText(["DXF", "SVG 1:1", "Copy points"]);
+  await expect(page.locator(".main-exp .btn")).toHaveText(["DXF", "SVG 1:1", "Copy spline"]);
   await expect(page.locator(".out .copy")).toHaveCount(0);
   const download = page.waitForEvent("download");
   await page.locator('.main-exp a[data-kind="dxf"]').click();
@@ -367,7 +367,7 @@ test("Into CAD at the first curve while nothing is picked: the CAD pick; Done en
   await expect(panel).toHaveCount(0);
   await expect(steps("fusion")).toHaveAttribute("open", "");
   await expect(steps("fusion").locator("summary")).toBeInViewport();
-  await expect(steps("fusion").locator("h4")).toHaveText(["Once", "Each curve"]);
+  await expect(steps("fusion").locator("h4")).toHaveText(["Once", "Each spline"]);
   await chip("fusion").click();
   await expect(chip("fusion")).toBeFocused();                 // the step comes back round the chips; the key pressed stays
   await expect(cadColumn().locator('.chip[aria-pressed="true"]')).toHaveCount(0);
@@ -409,13 +409,13 @@ test("Swap side, Undo and Reset on a curve in the list; the star names it", asyn
 
   // The star opens the name field beside it; the name then sits there and on the tile, and renames when clicked.
   await page.getByRole("button", { name: "Favorite" }).click();
-  await page.getByRole("textbox", { name: "Name of the curve" }).fill("Pipe 1.5in");
+  await page.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe 1.5in");
   await page.keyboard.press("Enter");
   await expect(page.locator(".view .nm")).toHaveText("Pipe 1.5in");
   await expect(page.locator(".tile[data-id] .tl").first()).toHaveText("Pipe 1.5in");
   await expect(page.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in-curve.dxf");
   await page.locator(".view .nm").click();
-  await page.getByRole("textbox", { name: "Name of the curve" }).fill("Pipe");
+  await page.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe");
   await page.keyboard.press("Enter");
   await expect(page.locator(".view .nm")).toHaveText("Pipe");
   // Un-starring clears the name, as on the phone.
@@ -490,7 +490,7 @@ test("a sharp corner marked on the drawing: the SVG and DXF have it, there is no
   const smooth = await link("svg").evaluate(async (a) => (await fetch((a as HTMLAnchorElement).href)).text());
   const corner = page.locator('.view [data-act="corner"]').nth(5);
   await corner.dispatchEvent("click");
-  await expect(page.locator(".out")).toContainText("The curve has sharp corners, so there is no Fusion CSV. That file can only hold one smooth spline."
+  await expect(page.locator(".out")).toContainText("The spline has sharp corners, so there is no Fusion CSV. That file can only hold one smooth spline."
     + " The JSON holds the measurement without the sharp corners.");
   const sharp = await link("svg").evaluate(async (a) => (await fetch((a as HTMLAnchorElement).href)).text());
   expect(sharp).toMatch(/^<svg [^>]*width="[\d.]+mm"/);
@@ -509,18 +509,18 @@ test("the CAD programs picked choose the hints and exports beside Copy points; M
   };
   // Nothing picked: no hints, the DXF, the SVG and Copy points as equal keys. More exports, opened, stays open as the pick changes.
   await expect(hints).toHaveCount(0);
-  await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy points"]);
+  await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy spline"]);
   await expect(big).toHaveCount(0);
   await more.locator("summary").click();
   await toggle("fusion", "openscad");
   await expect(more).toHaveAttribute("open", "");
   // Fusion pastes the points: Copy points is the big key.
-  await expect(big).toContainText("Copy points");
+  await expect(big).toContainText("Copy spline");
   // Fusion and OpenSCAD: their hints, in the programs' order, and Copy as OpenSCAD beside the DXF and SVG (not Copy as SVG).
   await expect(hints).toHaveCount(2);
-  await expect(page.locator('.out .hints li[data-hint="fusion"]')).toHaveText("Click Copy points. In Fusion, choose Insert → Paste from splinelink. "
-    + "You can also pair the splinelink add-in with your phone, and each curve goes straight into the open sketch.");
-  await expect(page.locator('.out .hints li[data-hint="openscad"]')).toHaveText("Click Copy as OpenSCAD. In OpenSCAD, paste the curve into your file.");
+  await expect(page.locator('.out .hints li[data-hint="fusion"]')).toHaveText("Click Copy spline. In Fusion, choose Insert → Paste from splinelink. "
+    + "You can also pair the splinelink add-in with your phone, and each spline goes straight into the open sketch.");
+  await expect(page.locator('.out .hints li[data-hint="openscad"]')).toHaveText("Click Copy as OpenSCAD. In OpenSCAD, paste the spline into your file.");
   await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy as OpenSCAD"]);
   await expect(page.locator('.main-exp [data-act="copy-svg"]')).toHaveCount(0);
   await page.locator('.main-exp [data-act="copy-scad"]').click();
@@ -534,7 +534,7 @@ test("the CAD programs picked choose the hints and exports beside Copy points; M
   // Nothing picked again, for the tests after.
   await toggle("fusion", "openscad");
   await expect(hints).toHaveCount(0);
-  await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy points"]);
+  await expect(main).toHaveText(["DXF", "SVG 1:1", "Copy spline"]);
   await expect(big).toHaveCount(0);
 });
 

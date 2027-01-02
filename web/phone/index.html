@@ -13,15 +13,15 @@
      opens it at /phone/ (never with ?debug or a #pair= or #cal= link) and gives Android and Chrome its icons. -->
 <link rel="manifest" href="manifest.webmanifest">
 <title>splinelink</title>
-<meta name="description" content="Photograph the splinelink chain and measure the curve on your phone. The photo stays on the phone. Only the curve is sent to your computer.">
+<meta name="description" content="Photograph the splinelink chain and measure the curve on your phone. The photo stays on the phone. Only the spline is sent to your computer.">
 <!-- A link to this page is shown as the home page, and leads there (src/pages/share.ts). -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="splinelink">
 <meta property="og:title" content="splinelink · A ruler for curves">
-<meta property="og:description" content="Measure an irregular curve with a chain and your phone. Wrap the chain around the object, take a photo, and bring the curve into Fusion or export it as DXF or SVG.">
+<meta property="og:description" content="Measure an irregular curve with a chain and your phone. Wrap the chain around the object, take a photo, and bring the spline into Fusion or export it as DXF or SVG.">
 <meta property="og:url" content="https://splinelink.com/">
 <!-- The phone page (docs/web-build.md; its look: The look of the pages, there): take a
-     photo of the chain, measure it here with the core worker, fix it by touch, then copy, download or send the curve. -->
+     photo of the chain, measure it here with the core worker, fix it by touch, then copy, download or send the spline. -->
 <script type="module" src="../src/phone/main.ts"></script>
 </head>
 <body>
@@ -71,7 +71,7 @@
   </button>
   <div class="pair" id="pair-box" hidden>
     <p id="pair-text"></p>
-    <ul class="outbox" id="outbox" aria-label="Curves sent to the computer"></ul>
+    <ul class="outbox" id="outbox" aria-label="Splines sent to the computer"></ul>
     <button type="button" class="btn plain" id="unpair" hidden>Forget this computer</button>
     <!-- A second computer (src/phone/pairings.ts): its sentence, outbox and Forget. -->
     <div id="pair-more"></div>
@@ -85,7 +85,7 @@
 
   <!-- The working curve card: its picture, problem and corners are drawn by result-view.ts (the corners shared with the
        expanded view's). -->
-  <section class="work" id="result" hidden aria-label="Working curve">
+  <section class="work" id="result" hidden aria-label="Working spline">
     <div class="pic" id="card-pic"></div>
     <div class="frame" aria-hidden="true"></div>
     <div class="status mono" id="r-status" role="status" aria-live="polite"></div>
@@ -103,12 +103,12 @@
   <div class="problem" id="r-problem" role="status" hidden></div>
 
   <!-- Which side of the chain the curve is on, under the first few curves (result-view.ts). -->
-  <p class="side-note" id="side-note" hidden>Check that the blue curve is on the side of the chain that touched the object. If it isn't, tap <b>Swap side</b>.</p>
+  <p class="side-note" id="side-note" hidden>Check that the blue spline is on the side of the chain that touched the object. If it isn't, tap <b>Swap side</b>.</p>
 
   <!-- Under a curve measured without its chain's calibration, which the photo's OK can't tell (result-view.ts, D51). -->
   <div class="cal-note" id="cal-note" role="status" hidden></div>
 
-  <section id="photos-box" hidden aria-label="Past curves">
+  <section id="photos-box" hidden aria-label="Past splines">
     <p class="small visit-note" id="visit-note" role="status" hidden></p>
     <div class="hist" id="photos"></div>
     <button type="button" class="more" id="more" aria-expanded="false" aria-label="Show the full history"><span>•••</span></button>
@@ -171,20 +171,20 @@
     <div class="grp">
       <h3>Photos</h3>
       <div class="row"><label for="s-keep">Keep photos of</label><select id="s-keep">
-        <option value="1">the newest curve</option>
-        <option value="3">the newest 3 curves</option>
-        <option value="10">the newest 10 curves</option>
-        <option value="30">the newest 30 curves</option></select></div>
-      <p class="small">Photos older than this limit are deleted, but their curves are kept. You can still copy, download and send
-        those curves, but you can no longer correct their pins.</p>
+        <option value="1">the newest spline</option>
+        <option value="3">the newest 3 splines</option>
+        <option value="10">the newest 10 splines</option>
+        <option value="30">the newest 30 splines</option></select></div>
+      <p class="small">Photos older than this limit are deleted, but their splines are kept. You can still copy, download and
+        send those splines, but you can no longer correct their pins.</p>
       <div class="row"><span>Stored</span><span class="v" id="kept" role="status"></span></div>
       <p class="small" id="kept-note" hidden></p>
       <div class="row"><span>Space used</span><span class="v" id="space" role="status"></span></div>
       <div class="acts">
-        <button type="button" class="btn" id="free-space">Delete photos, keep curves</button>
+        <button type="button" class="btn" id="free-space">Delete photos, keep splines</button>
         <button type="button" class="btn" id="clear-all">Clear history</button>
       </div>
-      <p class="small">Photos never leave this phone. Only the curve is sent.</p>
+      <p class="small">Photos never leave this phone. Only the spline is sent.</p>
     </div>
 
     <div class="grp debug" id="debug-box" hidden>
@@ -228,7 +228,7 @@
 
 <!-- The expanded view: in the page's flow, shown in place of #page while open (expanded.ts); its corners are drawn by
      result-view.ts, its photo by photo-edit.ts. -->
-<section class="xv" id="xv" hidden aria-label="Curve">
+<section class="xv" id="xv" hidden aria-label="Spline">
   <!-- The photo's details: debug mode only (the camera's diagnostics); result-view.ts names the view after the curve. -->
   <div class="xbar" id="x-details" hidden><small class="mono" id="r-meta"></small></div>
   <div class="vp" id="editor">
@@ -270,10 +270,10 @@
         <option value="b">Blue</option></select></div>
     </div>
     <div class="grp" id="this-curve">
-      <h3>This curve</h3>
+      <h3>This spline</h3>
       <div class="row"><span>Sending</span><span class="v" id="send-note" role="status" aria-live="polite"></span></div>
       <div class="acts">
-        <button type="button" class="key" id="copy">Copy points</button>
+        <button type="button" class="key" id="copy">Copy spline</button>
       </div>
       <div class="downloads" id="downloads" aria-label="Downloads"></div>
     </div>

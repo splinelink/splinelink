@@ -16,6 +16,11 @@ const link = (here: Page, to: Page, text: string): string => {
   return `<a href="${here === "home" ? "" : "../"}${to === "home" ? "" : `${to}/`}">${text}</a>`;
 };
 
+/** The header's links, each as wide as when it is the current one, so that they stay in place from page to page (bars.css).
+ * The way back to the splines is the one in orange. */
+const navLinks = (here: Page): string => ([["home", "Splines"], ["print", "Print"], ["buy", "Buy"]] as const)
+  .map(([to, text]) => link(here, to, text).replace("<a ", `<a ${to === "home" && here !== "home" ? 'class="back" ' : ""}data-t="${text}" `)).join("");
+
 /** The whole chain, laid straight, as the home page draws its own (desktop/side-view.ts renderChainMark). */
 const chain = (): string => stripSvg(HERO_CHAIN, HERO_PINS, HERO_PINS * STRIP_PITCH);
 
@@ -38,9 +43,8 @@ export function pageHeader(here: Page): string {
   return `<header class="top">
   ${here === "home" ? `<h1 class="mark" aria-label="splinelink">${name}</h1>`
     : `<a class="mark" href="../" aria-label="splinelink, ${phone ? "back to the phone page" : "the home page"}">${name}</a>`}
-  ${here === "home" ? '<div class="top-chain" id="chain-mark"></div>' : `<div class="top-chain">${chain()}</div>`}${phone ? "" : `
-  <nav aria-label="Pages">${link(here, "home", "Your curves")}${link(here, "print", "Print")}${link(here, "buy", "Buy")}</nav>`}${
-    pill(here)}${here === "home" ? PICK : ""}
+  ${here === "home" ? '<div class="top-chain" id="chain-mark"></div>' : `<div class="top-chain">${chain()}</div>`}${pill(here)}${here === "home" ? PICK : ""}${phone ? "" : `
+  <nav aria-label="Pages">${navLinks(here)}</nav>`}
 </header>`;
 }
 

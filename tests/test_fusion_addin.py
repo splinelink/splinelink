@@ -380,7 +380,7 @@ def test_photo_axes_picks_the_axis_aligned_frame_nearest_the_view(addin):
 
 def test_bad_clipboard_or_no_design_is_a_friendly_error(addin):
     module, app, _ = addin
-    with pytest.raises(ValueError, match="Copy points"):
+    with pytest.raises(ValueError, match="Copy spline"):
         module.paste_points(app, "some text someone copied")
     app.activeProduct = object()
     with pytest.raises(ValueError, match="Open a design"):
@@ -578,8 +578,8 @@ def test_the_commands_are_named_for_what_they_do(phone):
     palette, app, _ = phone
     defs = app.userInterface.commandDefinitions
     names = {cid: defs.itemById(cid).name for cid in (palette.SHOW_ID, palette.INTO_ID, palette.NEW_ID)}
-    assert names == {palette.SHOW_ID: "splinelink", palette.INTO_ID: "Insert splinelink curve",
-                     palette.NEW_ID: "Insert splinelink curve in a new sketch"}
+    assert names == {palette.SHOW_ID: "splinelink", palette.INTO_ID: "Insert from splinelink",
+                     palette.NEW_ID: "Insert from splinelink in a new sketch"}
     assert "palette" in palette.SHOW_TOOLTIP and "panel" not in palette.SHOW_TOOLTIP
 
 
@@ -893,7 +893,7 @@ def test_spike_page_and_add_in_agree_on_the_actions(spike):
     assert module.PAGE_URL.endswith("/spikes/fusion-palette/")
 
 
-def test_the_palettes_paste_points_runs_paste_from_splinelink_as_a_command(addin, monkeypatch):
+def test_the_palettes_paste_spline_runs_paste_from_splinelink_as_a_command(addin, monkeypatch):
     module, app, _ = addin
     module.run({})
     app.userInterface.commandDefinitions.itemById(module.palette.SHOW_ID).execute()

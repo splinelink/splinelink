@@ -33,8 +33,8 @@ class PasteCommand:
         return {
             "Pixmap": ICON,
             "MenuText": "Paste from splinelink",
-            "ToolTip": ("Adds the points from the splinelink page's Copy points to the sketch you are editing, "
-                        "as a spline. With no sketch open, makes a new sketch on the XY plane."),
+            "ToolTip": ("Adds the spline copied with Copy spline on splinelink.com to the sketch you are editing. "
+                        "With no sketch open, makes a new sketch on the XY plane."),
         }
 
     def IsActive(self):

@@ -115,8 +115,8 @@ function corners(r: PhotoRecord, where: Where, send: { shown: boolean; enabled: 
   const failed = tag === "bad", gone = !!r.photoDeleted;
   // Check and Failed on the card open the expanded view, where the photo's warnings and pins are (the owner, 2026-12-02).
   const opens = where === "card" && (tag === "chk" || tag === "bad");
-  const field = () => html`<input class="rename" .value=${state.renaming!.text} maxlength="100" placeholder="Name this curve"
-    enterkeyhint="done" aria-label="Name of the curve" @keydown=${renameKey} @blur=${() => endRename(true)}>`;
+  const field = () => html`<input class="rename" .value=${state.renaming!.text} maxlength="100" placeholder="Name this spline"
+    enterkeyhint="done" aria-label="Name of the spline" @keydown=${renameKey} @blur=${() => endRename(true)}>`;
   return {
     tl: html`<button type="button" class="star" id=${ids.star} aria-pressed=${String(starred)}
         aria-label=${starred ? `Unstar ${title}` : `Star ${title}`} @click=${() => toggleStar(where)}>${STAR}</button><span
@@ -126,7 +126,7 @@ function corners(r: PhotoRecord, where: Where, send: { shown: boolean; enabled: 
     tr: html`<span class="time mono" id=${ids.time}>${timeOf(r)}</span><span class=${`tag ${tag}${opens ? " opens" : ""}`} id=${ids.tag}
       role=${opens ? "button" : nothing} tabindex=${opens ? 0 : nothing} aria-label=${opens ? `${label}. Open the photo to see why.` : nothing}
       @click=${opens ? openFromTag : nothing} @keydown=${opens ? onEnter(openExpanded) : nothing}>${label}</span>`,
-    bl: html`<button type="button" class="swap" id=${ids.swap} aria-label="Swap the curve to the other side of the chain"
+    bl: html`<button type="button" class="swap" id=${ids.swap} aria-label="Swap the spline to the other side of the chain"
         ?hidden=${failed} ?disabled=${gone} @click=${swapSide}>${SWAP} Swap side</button>${where === "card"
       ? html`<button type="button" class="send-key" id="send" ?hidden=${!send.shown} ?disabled=${!send.enabled}
           aria-label="Send to computer" title="Send to computer" @click=${sendNow}>${sendIcon()}</button>`

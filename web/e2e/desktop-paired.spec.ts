@@ -132,13 +132,14 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await shot(desktop, "desktop-welcome-light");
     });
 
-    await test.step("the test phone opens the link: the status line and the strip name it, the coach takes the opening words' place; its chain and its lens fill the strip and end their steps, kept on reload", async () => {
+    await test.step("the test phone opens the link: the status line and the strip name it, the opening stays and says what is next on the phone; its chain and its lens fill the strip and end their steps, kept on reload", async () => {
       const pairUrl = new URL(pairing);
       await phone.goto(`${phoneSite}/${pairUrl.search}${pairUrl.hash}`);
       await expect(linkText).toHaveText("Phone connected · Test phone");
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone");       // it hasn't said its lens
-      await expect(desktop.locator("#hello .demo")).toHaveCount(0);
-      await expect(desktop.locator("#main .coach")).toBeVisible();
+      await expect(desktop.locator("#hello .demo")).toBeVisible();
+      const next = desktop.locator("#hello .next [role=status]");
+      await expect(next).toContainText("Wrap the chain around the object.");
       await expect(desktop.locator('[data-step="pair"]')).toHaveCount(0);
       const row = (name: string) => desktop.locator(`[data-row="${name}"] td`);
       await expect(row("Phone")).toHaveText("Test phone");
@@ -149,6 +150,7 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await expect(cell("chain")).toHaveAttribute("aria-label", "Chain: 13 mm · not calibrated");
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · lens not set");
       await expect(desktop.locator('[data-step="calibrate"]')).toBeVisible();
+      await expect(next).toContainText("Scan the code on the chain's card with the phone.");
       await expect(desktop.locator('[data-step="lens"]')).toBeVisible();
       // The phone's calibrated chain, then its lens.
       await phone.evaluate(`say(${JSON.stringify({ type: "chain", link: "1;base=snap;p=12.987;h=4.39;k=k" })})`);
@@ -157,7 +159,7 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       pairing = (await pairLink.textContent())!;
       await phone.evaluate(`say(${JSON.stringify({ type: "focal", known: true, focal35: 26 })})`);
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · 26 mm lens");
-      await expect(desktop.locator("[data-step]:not([data-step=cad]):not(.coach [data-step])")).toHaveCount(0);
+      await expect(desktop.locator("[data-step]:not([data-step=cad])")).toHaveCount(0);
       // Kept: the test phone says neither again on meeting the reloaded page.
       await desktop.reload();
       await expect(linkText).toHaveText("Phone connected · Test phone");
@@ -264,7 +266,7 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await expect(tiles.first()).toHaveAttribute("title", photo("IMG_0004.jpg"));
       await tiles.first().click();                               // the keys above were a pick: it holds
       await expect(view).toHaveAttribute("aria-label", "IMG_0004.jpg");
-      expect(await desktop.locator(".note.warn b").allTextContents(), "warnings").toEqual(["2 pins weren't found, so the curve is estimated across the gap", "Focal length estimated"]);
+      expect(await desktop.locator(".note.warn b").allTextContents(), "warnings").toEqual(["2 pins weren't found, so the spline is estimated across the gap", "Focal length estimated"]);
       expect(await desktop.locator(".note.info b").allTextContents(), "notes").toEqual(["3 round marks ignored"]);
       expect(await desktop.locator("#list > li:first-child > .tile[data-id] .dot.chk").count(), "the tile's Check dot").toBe(1);
       // The tile draws the spline as the big drawing has it, not straight from point to point.
@@ -465,9 +467,9 @@ test("paired from /buy/ with no other tab open: the code under the link's status
 
     const title = await buy.title();
     await sendCurve(phone, fixture.document, "from-buy.jpg");
-    await expect(buy.locator("#toast")).toHaveText("New curve: from-buy.jpg. Open Your curves to see it.");
+    await expect(buy.locator("#toast")).toHaveText("New spline: from-buy.jpg. Open Splines to see it.");
     expect(await buy.title()).toBe(title);
-    await buy.getByRole("link", { name: "Your curves" }).click();
+    await buy.getByRole("link", { name: "Splines" }).click();
     await expect(buy.locator(".tile[data-id]")).toHaveCount(1);
   } finally {
     await desktopCtx.close();

@@ -380,7 +380,7 @@ export class Draft {
       this.close();
       this.host.add(curve);
     } catch (e) {
-      this.host.toast(`The curve couldn't be added. ${(e as Error).message}`);
+      this.host.toast(`The spline couldn't be added. ${(e as Error).message}`);
     } finally {
       this.adding = false;
       if (!this.closed) this.render();
@@ -523,7 +523,7 @@ export class Draft {
     ${this.problemView()}
     <div class="stage">
       <svg class=${busy ? "photo-svg wait" : "photo-svg"} role="img" aria-label="The photo with the measured chain"><image x="-0.5" y="-0.5" preserveAspectRatio="none"/><g class="ov-layer"></g></svg>
-      <button type="button" class="swap" data-here="swap" aria-label="Swap the curve to the other side of the chain" ?hidden=${!res} ?disabled=${busy}
+      <button type="button" class="swap" data-here="swap" aria-label="Swap the spline to the other side of the chain" ?hidden=${!res} ?disabled=${busy}
         @click=${act(this.swap)}>${unsafeSVG(SWAP_SVG)}
         Swap side
       </button>
@@ -577,8 +577,8 @@ export class Draft {
     </div>
     <div class="out">
       <button type="button" class="copy" data-here="add" ?disabled=${!ok || busy || this.adding} @click=${act(() => void this.add())}><span>Add to the list</span></button>
-      ${pick.length ? html`<p class="then">After you add the curve to the list:</p><ul class="hints">${pick.map((k) => html`<li data-hint=${k}>${programHint(k)}</li>`)}</ul>`
-        : html`<p class="then">After you add the curve to the list, save the <b>DXF</b> or click <b>Copy points</b>.</p>`}
+      ${pick.length ? html`<p class="then">After you add the spline to the list:</p><ul class="hints">${pick.map((k) => html`<li data-hint=${k}>${programHint(k)}</li>`)}</ul>`
+        : html`<p class="then">After you add the spline to the list, save the <b>DXF</b> or click <b>Copy spline</b>.</p>`}
     </div>
   </aside>`;
   }

@@ -1,6 +1,6 @@
-"""splinelink for Blender: Add → Curve → splinelink curve, a measured curve from the clipboard.
+"""splinelink for Blender: Add → Curve → Paste from splinelink, a measured spline from the clipboard.
 
-Reads the table the splinelink desktop page's Copy points puts on the clipboard (curvedata.py, a copy
+Reads the table the splinelink desktop page's Copy spline puts on the clipboard (curvedata.py, a copy
 of the Fusion add-in's; tests/test_blender_addon.py fails if they differ) and adds a curve object at
 the 3D cursor: one Bézier spline through the points, its handles those of the spline the splinelink
 pages draw (geometry.py), so it can be edited like any Bézier. At a sharp corner the handles are
@@ -16,9 +16,9 @@ MM = 0.001   # metres per mm
 
 
 class SPLINELINK_OT_paste_curve(bpy.types.Operator):
-    """Add the curve copied with Copy points on splinelink.com"""
+    """Add the spline copied with Copy spline on splinelink.com"""
     bl_idname = "curve.splinelink_paste"
-    bl_label = "splinelink curve"
+    bl_label = "Paste from splinelink"
     bl_options = {"REGISTER", "UNDO"}
 
     spline_type: bpy.props.EnumProperty(
@@ -28,7 +28,7 @@ class SPLINELINK_OT_paste_curve(bpy.types.Operator):
         default="BEZIER")
     text: bpy.props.StringProperty(
         name="Points", description="The table to read; empty reads the clipboard (and keeps what it read, "
-        "so a change in the redo panel redraws the same curve)",
+        "so a change in the redo panel redraws the same spline)",
         default="", options={"HIDDEN", "SKIP_SAVE"})
 
     @classmethod

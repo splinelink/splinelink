@@ -122,7 +122,7 @@ const draftHost: DraftHost = {
     selection.pick(curve.id, Date.now());
     flashTile(curve.id);
     refresh();
-    toast(!stored ? `The browser's storage for this site is full, so ${curve.photo} couldn't be saved. The curve is in the list only until this page is closed.`
+    toast(!stored ? `The browser's storage for this site is full, so ${curve.photo} couldn't be saved. The spline is in the list only until this page is closed.`
       : [`Added ${curve.photo}.`, droppedText(dropped)].filter(Boolean).join(" "), stored && !dropped.length ? undefined : 10000);
   },
   discard() {

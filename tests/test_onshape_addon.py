@@ -2,7 +2,7 @@
 
 FeatureScript can't run here, so `splinelink_table` below follows splinelinkTable and the functions it
 calls line for line (match() is a whole-string match, as FeatureScript's is), and the tests check it
-against the Fusion add-in's parser (fusion/splinelink/curvedata.py) on what Copy points copies: with
+against the Fusion add-in's parser (fusion/splinelink/curvedata.py) on what Copy spline copies: with
 its line breaks, with them turned into spaces, and with them dropped, as a browser may do on pasting
 into a one-line box (the pre-release audit, 2026-12-11, B3). A change to the .fs file's parsing goes
 here too. Whether the .fs file compiles, and how Onshape's box takes a paste, only Onshape can tell
@@ -177,7 +177,7 @@ def test_the_transliteration_follows_the_feature():
 
 
 def _copied(points, corners=()):
-    """What Copy points copies (web/src/relay/messages.ts pointsTsv)."""
+    """What Copy spline copies (web/src/relay/messages.ts pointsTsv)."""
     if not corners:
         return "x_mm\ty_mm\n" + "".join(f"{x:.4f}\t{y:.4f}\n" for x, y in points)
     return "x_mm\ty_mm\tcorner\n" + "".join(f"{x:.4f}\t{y:.4f}\t{int(i in corners)}\n" for i, (x, y) in enumerate(points))
@@ -194,7 +194,7 @@ PASTES = {
 
 @pytest.mark.parametrize("paste", PASTES)
 @pytest.mark.parametrize("corners", [(), (2,), (1, 2, 4)])
-def test_copy_points_reads_the_same_however_the_box_takes_the_paste(paste, corners):
+def test_copy_spline_reads_the_same_however_the_box_takes_the_paste(paste, corners):
     text = _copied(CURVE, corners)
     assert splinelink_table(PASTES[paste](text)) == curvedata.parse_table(text)
 

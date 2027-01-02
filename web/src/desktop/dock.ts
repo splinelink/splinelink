@@ -26,7 +26,7 @@ export function openDock(): void {
   const dock = $("dock");
   if (dockOpen()) return;
   from = document.activeElement as HTMLElement | null;
-  root.style.setProperty("--dock-room", `${$("strip").offsetHeight + $("columns").offsetHeight}px`);
+  root.style.setProperty("--dock-room", `${$("strip").getBoundingClientRect().height + $("columns").getBoundingClientRect().height}px`);
   dock.classList.add("open");
   $("columns").scrollTop = 0;
   slide(true);

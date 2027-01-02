@@ -11,15 +11,15 @@ export function openingView(level: "h1" | "h2" = "h2"): TemplateResult {
   const title = html`A ruler for <em>curves</em>.`;
   return html`<div class="hero">
     <div>${level === "h1" ? html`<h1 class="hero-title">${title}</h1>` : html`<h2 class="hero-title">${title}</h2>`}
-      <p class="lede">Trace an irregular shape, like a banister or a handlebar, and bring it into CAD as a reference curve. Then model your
-        part against that curve.</p>
+      <p class="lede">Trace an irregular shape, like a banister or a handlebar, and bring it into CAD as a spline, a smooth curve
+        through the measured points. Then model your part against that spline.</p>
       <p>Wrap the chain along the edge you want to measure, lift the chain off, and photograph it with your phone. The phone measures the
-        curve and sends it to your computer.</p>
+        curve and sends the spline to your computer.</p>
       <p>The website is free to use. You can print the chain yourself or buy one that is already calibrated. There are no accounts, and your
         photos never leave the device they're taken on.</p></div>
     <div class="demo">
       <div class="things" role="group" aria-label="Example">${THINGS.map((t) => html`<button type="button" data-thing=${t.name}>${t.name}</button>`)}</div>
-      <div class="pic"><div data-hero="picture" role="img" aria-label="The chain is wrapped on an object, lifted off and photographed, and its curve becomes a part that fits the object."></div>
+      <div class="pic"><div data-hero="picture" role="img" aria-label="The chain is wrapped on an object, lifted off and photographed, and the measured spline becomes a part that fits the object."></div>
         <span class="makes" data-hero="makes"></span><button type="button" class="hold" data-hero="hold"></button></div>
       <div class="steps" data-hero="steps" aria-hidden="true">${STEPS.map(([s]) => html`<span><b>${s}</b></span>`)}</div>
     </div>

@@ -13,15 +13,15 @@ import { onRefresh, state, type Pairing } from "./state";
 
 /** How one pairing is: the lamp's class, the pill's few words and the sentence in its details. */
 export function pairingState(p: Pairing | undefined, relay = !!relayUrl): [string, string, string] {
-  if (!relay) return ["bad", "No relay", "Paired, but this build of the website has no relay address, so curves can't be sent. Copy points and the downloads still work."];
+  if (!relay) return ["bad", "No relay", "Paired, but this build of the website has no relay address, so splines can't be sent. Copy spline and the downloads still work."];
   if (!p) return ["", "Connecting…", "Paired. Connecting to the relay…"];
   const s = p.status;
   const queued = p.outbox.items.length;
-  const waiting = queued ? ` · ${queued === 1 ? "1 curve" : `${queued} curves`} queued` : "";
+  const waiting = queued ? ` · ${queued === 1 ? "1 spline" : `${queued} splines`} queued` : "";
   const at = p.lastSent ? ` · sent ${new Date(p.lastSent).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
-  return linked(p) ? ["ok", `Linked${waiting || at}`, "Paired. splinelink is open on the computer. Each curve is sent there once it is measured, and so are your changes."]
-    : s.state === "open" ? ["chk", `Off${waiting}`, "Paired. splinelink isn't open on the computer. Curves wait on this phone until it is. If the page on the computer asks you to pair a phone, that browser has forgotten this one. Scan the code shown there, then send the waiting curves again with Send to computer."]
-    : s.state === "waiting" ? ["bad", `Can't reach the relay${waiting}`, `Paired, but the relay can't be reached${s.problem ? ` (${s.problem})` : ""}. Curves wait on this phone until the relay is back.`]
+  return linked(p) ? ["ok", `Linked${waiting || at}`, "Paired. splinelink is open on the computer. Each spline is sent there once it is measured, and so are your changes."]
+    : s.state === "open" ? ["chk", `Off${waiting}`, "Paired. splinelink isn't open on the computer. Splines wait on this phone until it is. If the page on the computer asks you to pair a phone, that browser has forgotten this one. Scan the code shown there, then send the waiting splines again with Send to computer."]
+    : s.state === "waiting" ? ["bad", `Can't reach the relay${waiting}`, `Paired, but the relay can't be reached${s.problem ? ` (${s.problem})` : ""}. Splines wait on this phone until the relay is back.`]
     : ["", "Connecting…", "Paired. Connecting to the relay…"];
 }
 
@@ -47,7 +47,7 @@ export function outboxRows(p: Pairing | undefined) {
     const holdable = row.d !== "delivered" && (!s || s.remoteRev === 0);
     return html`<li data-curve=${row.id} data-state=${row.d}><span class="what">${row.name}</span><span
       class=${row.d === "delivered" ? "state ok" : "state"} title=${deliveryText(row.d, row.rev)}>${OUTBOX_WORD[row.d]}</span>${holdable
-      ? html`<button type="button" class="btn plain" aria-label=${`Don't send the curve from ${row.name}`} @click=${() => dontSend(p, row.id)}>Don't send</button>`
+      ? html`<button type="button" class="btn plain" aria-label=${`Don't send the spline from ${row.name}`} @click=${() => dontSend(p, row.id)}>Don't send</button>`
       : nothing}</li>`;
   });
 }
@@ -62,7 +62,7 @@ function update(): void {
   if (!first) {
     lamp.className = "lamp";
     chip.textContent = "Not paired · tap to pair a computer";
-    $("pair-text").textContent = "Not paired. To send curves to a computer, open splinelink.com on the computer. Then scan the code shown there with the Scan button or your phone's camera app. The pairing is kept until the browser's data is cleared on the phone or the computer. Copy points and the downloads work without pairing.";
+    $("pair-text").textContent = "Not paired. To send splines to a computer, open splinelink.com on the computer. Then scan the code shown there with the Scan button or your phone's camera app. The pairing is kept until the browser's data is cleared on the phone or the computer. Copy spline and the downloads work without pairing.";
   } else {
     const states = pairings.map((e) => pairingState(livePairing(e)));
     const [cls, short, long] = states[0]!;
@@ -81,7 +81,7 @@ function update(): void {
   render(pairings.slice(1).map((e, i) => {
     const p = livePairing(e);
     return html`<div class="pair-one" data-secret-index=${i + 1}><p>${e.name || `Computer ${i + 2}`}: ${pairingState(p)[2]}</p><ul
-      class="outbox" aria-label=${`Curves sent to ${e.name || "the other computer"}`}>${outboxRows(p)}</ul><button type="button"
+      class="outbox" aria-label=${`Splines sent to ${e.name || "the other computer"}`}>${outboxRows(p)}</ul><button type="button"
       class="btn plain" @click=${() => forgetComputer(e.secret)}>Forget ${e.name || "this computer"}</button></div>`;
   }), $("pair-more"));
 }

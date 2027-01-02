@@ -117,5 +117,5 @@ export function cardSvg(o: { href: string | null; photo: { width: number; height
   const img = o.href ? `<image href="${o.href}" x="-0.5" y="-0.5" width="${W}" height="${H}" preserveAspectRatio="none"/>` : "";
   const d = o.curve && o.curve.length > 1 ? smoothPath(o.curve) : "";
   const curve = d ? `<path class="ov-halo" d="${d}"/><path class="ov-curve" d="${d}"/>` : "";
-  return `<svg class="card-svg" viewBox="${o.crop.map(f).join(" ")}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The photo of the chain with the measured curve">${img}${curve}</svg>`;
+  return `<svg class="card-svg" viewBox="${o.crop.map(f).join(" ")}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The photo of the chain with the measured spline">${img}${curve}</svg>`;
 }

@@ -1,12 +1,12 @@
 # splinelink for Blender
 
-`splinelink/` is a Blender extension (Blender 4.2 and later): **Add → Curve → splinelink curve**, in
-Object mode, adds the curve that Copy points on splinelink.com put on the clipboard. It becomes a
-curve object at the 3D cursor: one Bézier spline through the points, with the same shape as the
-spline the splinelink pages draw (`geometry.py`). At a sharp corner the handles are free; elsewhere
+`splinelink/` is a Blender extension (Blender 4.2 and later): **Add → Curve → Paste from
+splinelink**, in Object mode, adds the spline that Copy spline on splinelink.com put on the clipboard.
+It becomes a curve object at the 3D cursor: one Bézier spline through the points, with the same shape
+as the spline the splinelink pages draw (`geometry.py`). At a sharp corner the handles are free; elsewhere
 they are aligned. In the redo panel you can switch to a poly spline through the points alone.
 Numbers are mm, scaled to the scene's unit scale, so a scene set up for 3D printing (Unit Scale
-0.001, Length in millimetres) gets them unchanged. Adding the curve is one undo step.
+0.001, Length in millimetres) gets them unchanged. Adding the spline is one undo step.
 
 `curvedata.py` is a copy of the Fusion add-in's (`fusion/splinelink/curvedata.py`); edit that one and
 copy it here (`tests/test_blender_addon.py` fails if they differ). Design notes:

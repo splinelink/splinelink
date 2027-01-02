@@ -108,7 +108,7 @@ export function firstToDo(all: readonly Cell[]): ColumnKey | null {
   return (left.find((c) => !c.waits) ?? left[0])?.key ?? null;
 }
 
-/** The opening words and the demo, in the tool's place: until there is a phone, a curve or a photo to show. */
-export function showsHello(i: { paired: boolean; curves: number; draft: boolean }): boolean {
-  return !i.paired && i.curves === 0 && !i.draft;
+/** The opening words and the demo, in the tool's place: until there is a curve or a photo to show. */
+export function showsHello(i: { curves: number; draft: boolean }): boolean {
+  return i.curves === 0 && !i.draft;
 }

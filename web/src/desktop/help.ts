@@ -54,7 +54,7 @@ async function copyPath(path: string): Promise<void> {
 /** What each program with an add-on of ours needs once, from download to restart. */
 const ONCE: Partial<Record<ProgramKey, () => TemplateResult>> = {
   fusion: addinSteps,
-  onshape: () => html`<ol><li><a href=${site("splinelink-onshape.fs")} download>Download the curve feature</a>.</li>
+  onshape: () => html`<ol><li><a href=${site("splinelink-onshape.fs")} download>Download the spline feature</a>.</li>
     <li>In an Onshape document, create a Feature Studio. Replace the text in the Feature Studio with the contents of the file, then commit.</li></ol>`,
   freecad: () => html`<ol><li><a href=${site("splinelink-freecad-addon.zip")} download>Download the add-on</a>.</li>
     <li>Unzip the download and copy the <b>splinelink</b> folder into FreeCAD's <b>Mod</b> folder. To find the <b>Mod</b> folder, run
@@ -68,7 +68,7 @@ const ONCE: Partial<Record<ProgramKey, () => TemplateResult>> = {
 /** One picked program's heading in the CAD column: what to do once, where there is an add-on, and with each curve. */
 export function programHelp(key: ProgramKey): TemplateResult {
   const once = ONCE[key], each = html`<p>${HINTS[key]()}</p>`;
-  return fold(`cad-${key}`, programName(key), once ? html`<h4 class="lg">Once</h4>${once()}<h4 class="lg">Each curve</h4>${each}` : each);
+  return fold(`cad-${key}`, programName(key), once ? html`<h4 class="lg">Once</h4>${once()}<h4 class="lg">Each spline</h4>${each}` : each);
 }
 
 /** At the first curve, above the exports, while nothing is picked: the CAD pick, as in the CAD column (FLOW.md). A
@@ -85,17 +85,17 @@ export function intoCad(): TemplateResult {
 /** What to do with each curve, beside the exports (curve-view.ts) and in the program's steps: from the export it uses (cad.ts HINT_USES) to
  * the curve in the program. */
 const HINTS: Record<ProgramKey, () => TemplateResult> = {
-  fusion: () => html`Click <b>Copy points</b>. In Fusion, choose <b>Insert</b> → <b>Paste from splinelink</b>. You can also pair the splinelink
-    add-in with your phone, and each curve goes straight into the open sketch.`,
-  freecad: () => html`Click <b>Copy points</b>. In FreeCAD, choose <b>Edit</b> → <b>Paste from splinelink</b>.`,
-  blender: () => html`Click <b>Copy points</b>. In Blender, choose <b>Add</b> → <b>Curve</b> → <b>splinelink curve</b>.`,
-  onshape: () => html`Click <b>Copy points</b>. In Onshape, choose <b>Custom features</b> → <b>splinelink curve</b>, and paste the points into <b>Points</b>.`,
+  fusion: () => html`Click <b>Copy spline</b>. In Fusion, choose <b>Insert</b> → <b>Paste from splinelink</b>. You can also pair the splinelink
+    add-in with your phone, and each spline goes straight into the open sketch.`,
+  freecad: () => html`Click <b>Copy spline</b>. In FreeCAD, choose <b>Edit</b> → <b>Paste from splinelink</b>.`,
+  blender: () => html`Click <b>Copy spline</b>. In Blender, choose <b>Add</b> → <b>Curve</b> → <b>Paste from splinelink</b>.`,
+  onshape: () => html`Click <b>Copy spline</b>. In Onshape, choose <b>Custom features</b> → <b>Paste from splinelink</b>, and paste the points into <b>Points</b>.`,
   solidworks: () => html`Save the <b>DXF</b>. In SOLIDWORKS, select a plane, choose <b>Insert</b> → <b>DXF/DWG</b>, and import the file as a 2D sketch in millimeters.`,
   autocad: () => html`Save the <b>DXF</b>. In AutoCAD, open the file, or use <b>INSERT</b> to add the file as a block.`,
   nx: () => html`Save the <b>DXF</b>. In NX, choose <b>File</b> → <b>Import</b> → <b>AutoCAD DXF/DWG</b>, and import the file.`,
   creo: () => html`Save the <b>DXF</b>. In Creo, open a sketch, choose <b>Get Data</b> → <b>File System</b>, and import the file at a scale of 1.`,
   inkscape: () => html`Click <b>Copy as SVG</b>. In Inkscape, choose <b>Edit</b> → <b>Paste</b>.`,
-  openscad: () => html`Click <b>Copy as OpenSCAD</b>. In OpenSCAD, paste the curve into your file.`,
+  openscad: () => html`Click <b>Copy as OpenSCAD</b>. In OpenSCAD, paste the spline into your file.`,
 };
 
 /** A picked program's hint beside the exports. */

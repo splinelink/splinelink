@@ -1,4 +1,4 @@
-"""Reading Copy points' table: the part the splinelink add-ins for Fusion, FreeCAD and Blender share.
+"""Reading Copy spline's table: the part the splinelink add-ins for Fusion, FreeCAD and Blender share.
 
 This file is fusion/splinelink/curvedata.py. FreeCAD's add-on (freecad/splinelink/splinelinkfc/)
 and Blender's extension (blender/splinelink/) carry byte-identical copies, and their tests fail if a
@@ -28,7 +28,7 @@ def parse_table(text: str) -> tuple[list[tuple[float, float]], list[int]]:
     semicolons or spaces. Other lines, like a header, are skipped. Units default
     to mm; a header mentioning cm or in (e.g. "x_cm", "X (in)", "inches")
     switches them. A third number is a z value and is ignored, unless the
-    header's last column is "corner" (splinelink's Copy points with sharp
+    header's last column is "corner" (splinelink's Copy spline with sharp
     corners): then 1 marks a corner, where the curve breaks into two splines.
 
     ValueError, for a person, if a number isn't finite or is beyond MAX_COORD_MM,
@@ -52,7 +52,7 @@ def parse_table(text: str) -> tuple[list[tuple[float, float]], list[int]]:
             continue
         if not all(math.isfinite(v) for v in values):
             raise ValueError(f"Line {number} of the clipboard has a number that isn't one (nan or inf). "
-                             "Copy the points on the splinelink page again.")
+                             "Click Copy spline on splinelink.com again.")
         x, y = values[0] * scale, values[1] * scale
         if abs(x) > MAX_COORD_MM or abs(y) > MAX_COORD_MM:
             raise ValueError(f"Line {number} of the clipboard has a point more than {MAX_COORD_MM:g} mm "
@@ -63,14 +63,14 @@ def parse_table(text: str) -> tuple[list[tuple[float, float]], list[int]]:
                 corners.append(len(points) - 1)       # the corner stays, on the point kept
             continue
         if len(points) == MAX_POINTS:
-            raise ValueError(f"The clipboard has more than {MAX_POINTS} points: paste a shorter curve.")
+            raise ValueError(f"The clipboard has more than {MAX_POINTS} points: paste a shorter spline.")
         if corner:
             corners.append(len(points))
         points.append((x, y))
     if len(points) < 2:
         raise ValueError(
-            "The clipboard has no points. On the splinelink page, select a curve "
-            "and click Copy points, then try again."
+            "The clipboard has no points. On splinelink.com, select a spline "
+            "and click Copy spline, then try again."
         )
     return points, [i for i in corners if 0 < i < len(points) - 1]
 

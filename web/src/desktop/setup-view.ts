@@ -11,14 +11,16 @@ import { html, live, nothing, render, unsafeSVG, type TemplateResult } from "../
 import { hasAddon, type ProgramKey } from "./cad";
 import { cadChips, cadPick, onPicked } from "./cad-pick";
 import { copyLink } from "./clipboard";
+import { nextStep } from "./coach";
 import { closeDock, dockOpen, floating, openDock, wireDock } from "./dock";
 import { fold, openFold } from "./fold";
 import { programHelp } from "./help";
 import { unpair } from "./link";
 import { chainFields, focalRow } from "./measure-settings";
 import { qrSvg } from "./qr";
+import { leaveOpening } from "./reveal";
 import { cells, chainStep, firstToDo, lensText, phoneStep, showsHello, type Cell, type ColumnKey, type SetupInput } from "./setup";
-import { DESKTOP_ONLY_KEY, FUSION, HOME, ORDERED_KEY, chainNow, chainOrdered, desktopOnly, lastPhone, page, pairUrl, phoneLens, refresh, relayUrl, site, store } from "./state";
+import { DESKTOP_ONLY_KEY, FUSION, HOME, ORDERED_KEY, chainNow, chainOrdered, desktopOnly, lastPhone, page, pairUrl, phoneChain, phoneLens, refresh, relayUrl, site, store } from "./state";
 import { uploadView } from "./upload";
 
 /** As setup.css has it: below this width the columns are headings that open. */
@@ -33,11 +35,15 @@ function input(): SetupInput {
 export function renderSetup(): void {
   if (FUSION) return;
   const i = input(), all = cells(i);
-  const hello = HOME && !page.trying && showsHello({ paired: i.phone !== null, curves: page.inbox.curves.length, draft: page.draft !== null });
+  let hello = HOME && !page.trying && showsHello({ curves: page.inbox.curves.length, draft: page.draft !== null });
+  // The first spline while the tab is out of sight: the page changes when the person is back to see it (wireSetup).
+  if (opening && !hello && !page.trying && document.hidden) hello = true;
+  const play = opening && !hello && !page.trying ? leaveOpening() : null;
+  opening = hello;
   document.body.classList.toggle("first-visit", hello);
   document.body.classList.toggle("trying", page.trying);
-  if (HOME) render(hello && i.desktopOnly ? uploadView() : hello ? html`${openingView()}<p class="try-it"><a class="btn" href="#try">Try it with a virtual chain</a><span>Scan a chain on this screen with your phone.</span></p>` : nothing,
-    $("hello"));
+  if (HOME) render(!hello ? nothing : i.desktopOnly ? uploadView() : html`${openingView()}${i.phone ? nextLine(i) : html`<p class="try-it"><a class="btn"
+    href="#try">Try it with a virtual chain</a><span>Scan a chain on this screen with your phone.</span></p>`}`, $("hello"));
   if (HOME) runOpening(hello ? $("hello") : null);
   render(html`${all.map(cellView)}<button type="button" class="updown" data-act="updown" @click=${upDown}></button>`, $("strip"));
   flashChanged(all);
@@ -50,6 +56,19 @@ export function renderSetup(): void {
     }}>${mark(c)}<span>${c.label}</span></button>
     <div class="colb">${bodies[c.key]()}</div></section>`), $("columns"));
   sayWhichWay();
+  play?.();
+}
+
+/** The opening was on show when the page was last drawn. */
+let opening = false;
+
+/** With a phone paired, under the opening words: what to do next on it (coach.ts). */
+function nextLine(i: SetupInput): TemplateResult {
+  const known = phoneChain();
+  const next = nextStep({ phone: { device: i.phone!.device, here: page.phoneHere !== null }, calibrated: known ? true : known,
+    ordered: i.ordered, camera: page.phoneCamera });
+  return html`<p class="next"><b>Next</b><span role="status">${next}</span>${known ? nothing
+    : html`<span class="or">If you don't have a chain yet, <a href="#try">try it with a virtual chain</a>.</span>`}</p>`;
 }
 
 // ---- the strip ----------------------------------------------------------------------------------------------------
@@ -87,7 +106,8 @@ let openColumn: ColumnKey | null | undefined;
 const go = (top: number) => scrollTo({ top, behavior: reducedMotion() ? "auto" : "smooth" });
 const topUnderStrip = (el: Element) => Math.max(0, el.getBoundingClientRect().top + scrollY - $("strip").offsetHeight);
 const settingsTop = () => topUnderStrip($("columns"));
-const atSettings = () => scrollY > 40 && scrollY > settingsTop() - 80;
+/** The page may end before the strip has come to the window's top. */
+const atSettings = () => scrollY > 40 && scrollY > Math.min(settingsTop(), document.documentElement.scrollHeight - innerHeight) - 80;
 
 /** Back up to the curve or photo on show. */
 export function scrollToTool(): void {
@@ -136,7 +156,7 @@ function sayWhichWay(): void {
     close: ["Close", "↓", "Close the settings"],
     open: ["Settings", "↑", "Open the settings"],
     down: ["Settings", "↓", "Down to the settings"],
-    up: HOME ? ["Curves", "↑", "Up to the curves"] : ["Top", "↑", "Up to the top of the page"],
+    up: HOME ? ["Splines", "↑", "Up to the splines"] : ["Top", "↑", "Up to the top of the page"],
   }[way] as [string, string, string];
   key.innerHTML = `<span>${word}</span> ${arrow}`;
   key.setAttribute("aria-label", label);
@@ -146,8 +166,9 @@ export function wireSetup(): void {
   if (FUSION) return;
   addEventListener("scroll", sayWhichWay, { passive: true });
   addEventListener("resize", sayWhichWay);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && opening) refresh(); });
   if (!HOME) wireDock(sayWhichWay);
-  // Your curves, in the header: they are here, above the settings. Loading the page again would lose a photo not yet added.
+  // Splines, in the header: they are here, above the settings. Loading the page again would lose a photo not yet added.
   else document.querySelector(".top nav [aria-current]")!.addEventListener("click", (ev) => {
     ev.preventDefault();
     scrollToTool();
@@ -236,7 +257,7 @@ function phoneColumn(i: SetupInput): TemplateResult {
         : html`tap <b>Choose photo</b> on the splinelink page`} and select that photo. The phone keeps the lens until its browser's data is cleared.</p>`) : nothing}
     ${phone ? html`${rows([["Phone", phone.device || "paired"], ["Phone's page", page.phoneHere ? "open now" : "closed"], ["Lens", its]])}
       ${pair("Pair another phone")}
-      ${fold("phone-unpair", "Unpair", html`<p>Every phone paired with this computer will have to scan a new code. Curves already on this computer are kept.</p>
+      ${fold("phone-unpair", "Unpair", html`<p>Every phone paired with this computer will have to scan a new code. Splines already on this computer are kept.</p>
         <button type="button" class="btn small" data-act="unpair" @click=${() => void unpair()}>Unpair…</button>`)}` : to ? nothing : pair("Pair a phone")}
     ${fold("phone-more", "Advanced", html`${desktopOnlyField(i)}<table class="rows"><tbody>${i.desktopOnly ? focalRow() : nothing}
         <tr data-row="Relay"><th scope="row">Relay</th><td>${relayUrl ? new URL(relayUrl).host : "none"}</td></tr></tbody></table>
@@ -247,15 +268,15 @@ function desktopOnlyField(i: SetupInput): TemplateResult {
   return html`<label class="tick"><input type="checkbox" data-act="desktop-only" .checked=${live(i.desktopOnly)}
       @change=${(ev: Event) => setDesktopOnly((ev.target as HTMLInputElement).checked)}>Desktop-only mode</label>
     <p class="quiet">This mode lets you measure photos on this computer without pairing a phone. Measuring
-      with the phone is the better way, because the phone's page guides the photo and sends the curve here by itself.</p>`;
+      with the phone is the better way, because the phone's page guides the photo and sends the spline here by itself.</p>`;
 }
 
 function cadColumn({ cad }: SetupInput): TemplateResult {
   // The chips stay the same elements as the step goes, so a chip pressed keeps the focus.
   return html`
     <div class=${cad.length ? "picked" : "step"} data-step="cad">${cad.length ? nothing
-      : html`<h3><i>3</i>Pick your CAD</h3><p>Your choice sets which export buttons appear beside each curve.</p>`}${cadChips(cad)}</div>
+      : html`<h3><i>3</i>Pick your CAD</h3><p>Your choice sets which export buttons appear beside each spline.</p>`}${cadChips(cad)}</div>
     ${cad.map(programHelp)}
     ${fold("cad-other", "If your CAD isn't listed", html`<p>Most CAD programs can open the <b>DXF</b>, which is in millimeters. SVG, CSV and other formats are under
-      <b>More exports</b> beside each curve.</p>`, true)}`;
+      <b>More exports</b> beside each spline.</p>`, true)}`;
 }

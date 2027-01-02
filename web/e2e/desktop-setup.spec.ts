@@ -5,13 +5,14 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { storedSpline, withSpline } from "./with-spline";
 import { desktopOnly } from "./desktop-only";
 
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-results/desktop-setup");
 const cell = (page: Page, key: string) => page.locator(`[data-cell="${key}"]`);
 const col = (page: Page, key: string) => page.locator(`[data-col="${key}"]`);
 const scrolled = (page: Page) => page.evaluate(() => scrollY);
-/** Past the first visit: a phone has paired with this computer. */
+/** A phone has paired with this computer. */
 const paired = (page: Page) =>
   page.addInitScript(() => localStorage.setItem("splinelink-desktop:phone", JSON.stringify({ device: "iPhone, Safari", at: "" })));
 /** Press the strip's last key where it is on the screen: Playwright's own click scrolls to where a sticky element would be. */
@@ -58,19 +59,24 @@ test("a first visit: the demo, the strip and all three steps on one screen", asy
   await expect(col(page, "cad").locator(".fold[open]")).toHaveCount(0);
 });
 
-test("with a phone: the tool fills the first screen, the strip leads down to the settings and back up", async ({ page }) => {
+test("with a spline: the tool fills the first screen, the strip leads down to the settings and back up", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await paired(page);
+  await withSpline(page);
   await page.goto("./");
   await expect(page.locator("#hello .demo")).toHaveCount(0);
-  await expect(page.locator("#main .coach")).toBeVisible();
+  await expect(page.locator("#main .view")).toBeVisible();
+  await expect(page.locator(".leaving")).toHaveCount(0);                 // it was there when the page opened: nothing slides
   const strip = page.locator("#strip"), updown = page.locator(".updown");
   const bottom = async () => { const b = (await strip.boundingBox())!; return b.y + b.height; };
   expect(await bottom()).toBeCloseTo(768, 0);                   // the first screen's bottom edge
   await expect(updown).toHaveText("Settings ↓");
   await pressUpDown(page);
-  await expect(updown).toHaveText("Curves ↑");
-  await expect.poll(async () => (await strip.boundingBox())!.y).toBeLessThan(12);
+  await expect(updown).toHaveText("Splines ↑");
+  // To the page's end, which is where the settings end: as tall as what is in them, with no empty window under them.
+  await expect.poll(async () => { const f = (await page.locator("footer.foot").boundingBox())!; return Math.round(f.y + f.height); }).toBe(768);
+  expect(await page.evaluate(() => document.getElementById("columns")!.getBoundingClientRect().bottom
+    - Math.max(...[...document.querySelectorAll(".colb")].map((c) => c.getBoundingClientRect().bottom)))).toBeLessThan(40);
   await expect(col(page, "chain")).toBeInViewport();
   await page.screenshot({ path: path.join(SHOTS, "settings.png") });
   await pressUpDown(page);
@@ -79,7 +85,7 @@ test("with a phone: the tool fills the first screen, the strip leads down to the
   // By keyboard, and by a cell.
   await updown.focus();
   await page.keyboard.press("Enter");
-  await expect(updown).toHaveText("Curves ↑");
+  await expect(updown).toHaveText("Splines ↑");
   await page.keyboard.press("Enter");
   await expect.poll(() => scrolled(page)).toBe(0);
   await cell(page, "phone").click();
@@ -102,6 +108,53 @@ test("in desktop-only mode, Advanced has the settings for photos measured here: 
   await expect(advanced.locator('[data-set="pins"]')).toHaveValue("14");
   await expect(advanced.locator('[data-set="colours"]')).toHaveValue("orange");
   await expect(advanced.locator('[data-set="chain"]')).toHaveValue("snap");
+});
+
+test("the first spline: the opening slides out to the right, the list in from the left and the strip down, once the person can see it", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await paired(page);
+  const other = await context.newPage();                       // a spline arrives in another tab: this one follows
+  await other.goto("./print/");
+  const arrives = () => other.evaluate((c) => localStorage.setItem("splinelink-desktop:inbox", JSON.stringify([c])), storedSpline());
+  const gone = () => other.evaluate(() => localStorage.setItem("splinelink-desktop:inbox", "[]"));
+  const hide = (hidden: boolean) => page.evaluate((h) => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  const strip = async () => (await page.locator("#strip").boundingBox())!.y;
+  await page.goto("./");
+  await expect(page.locator("#hello .demo")).toBeVisible();     // a phone alone doesn't end it
+  const before = await strip();
+  expect(before).toBeLessThan(600);
+
+  // Out of sight: the page waits.
+  await hide(true);
+  await arrives();
+  await expect(page.locator(".tile[data-id]")).toHaveCount(1);
+  await expect(page.locator("#hello .demo")).toBeVisible();
+  await hide(false);
+  const leaving = page.locator(".leaving");
+  await expect(leaving).toHaveCount(1);
+  // Held half way: each is on its way, and the tool under them is there to be used.
+  await page.evaluate(() => { for (const a of document.getAnimations()) if (!(a instanceof CSSAnimation || a instanceof CSSTransition)) { a.pause(); a.currentTime = 120; } });
+  const now = await strip();
+  expect(now).toBeGreaterThan(before);
+  expect(now).toBeLessThan(711);
+  expect((await leaving.boundingBox())!.x).toBeGreaterThan(100);
+  expect((await page.locator(".log").boundingBox())!.x).toBeLessThan(-20);
+  await page.screenshot({ path: path.join(SHOTS, "first-spline.png") });
+  await page.evaluate(() => { for (const a of document.getAnimations()) a.play(); });
+  await expect(leaving).toHaveCount(0);
+  await expect.poll(strip).toBe(711);
+  await expect(page.locator("#main .view")).toHaveAttribute("aria-label", "IMG_0001.jpg");
+
+  // The last one deleted: the opening is back. With less motion asked for, it goes at once.
+  await gone();
+  await expect(page.locator("#hello .demo")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await arrives();
+  await expect(page.locator("#main .view")).toBeVisible();
+  await expect(leaving).toHaveCount(0);
 });
 
 test("a narrow window: the columns are three headings, one open at a time", async ({ page }) => {
@@ -277,7 +330,7 @@ test("I've ordered one, with a phone paired on the design's numbers: on its way 
   await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: On its way");
   await expect(col(page, "chain").locator('[data-step="calibrate"]')).toHaveCount(0);
   await expect(col(page, "chain").locator(".step")).toContainText("Until then, you can pick your CAD program.");
-  await expect(page.locator('.coach [data-step="chain"] .tx')).toHaveText("Your chain is on its way. When the chain arrives, scan the code on its card with the phone.");
+  await expect(page.locator("#hello .next [role=status]")).toHaveText("On iPhone, open the splinelink page that appeared when you scanned the code.");
   await shots(page, "ordered-paired");
 
   // The card scanned with the phone, as another tab hears it first.

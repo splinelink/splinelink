@@ -13,8 +13,8 @@ import { droppedText, readRemark } from "./wording";
 
 it("a full list says which curve it let go of", () => {
   expect(droppedText([])).toBe("");
-  expect(droppedText(["IMG_1.jpg"])).toBe("The list is full, so IMG_1.jpg was removed from this computer. Star the curves you want to keep.");
-  expect(droppedText(["a", "b"])).toContain("2 older curves were removed");
+  expect(droppedText(["IMG_1.jpg"])).toBe("The list is full, so IMG_1.jpg was removed from this computer. Star the splines you want to keep.");
+  expect(droppedText(["a", "b"])).toContain("2 older splines were removed");
 });
 
 describe("which curve is shown", () => {
@@ -235,7 +235,7 @@ describe("the pairing QR code", () => {
 
 describe("plain words", () => {
   it("reads warnings and notes", () => {
-    expect(readRemark({ code: "pins_missing", count: 3 }).title).toBe("3 pins weren't found, so the curve is estimated across the gap");
+    expect(readRemark({ code: "pins_missing", count: 3 }).title).toBe("3 pins weren't found, so the spline is estimated across the gap");
     expect(readRemark({ code: "pin_count", found: 11, expected: 13, missing: 0 }).title).toBe("Found 11 pins, but expected 13");
     expect(readRemark({ code: "link_lengths", off_mm: 0.62 }).title).toBe("One link measures 0.62 mm off its expected length");
     expect(readRemark({ code: "tilt_uncertain", off_mm: 1.9 }))

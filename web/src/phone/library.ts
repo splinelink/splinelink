@@ -349,23 +349,23 @@ export function tidySoon(): void {
   tidyTimer = setTimeout(() => void tidy(state.settings.keepPhotos, new Set(state.selected ? [state.selected] : [])).catch(() => {}), 1500);
 }
 
-/** Settings, Delete photos, keep curves. */
+/** Settings, Delete photos, keep splines. */
 export async function freeSpace(): Promise<void> {
   const all = allRecords();
   const plan = cleanupPlan(all, 0, KEEP_CURVES);
   const n = plan.photos.length, failed = plan.whole.length;
   if (!n && !failed) {
-    toast(all.some((r) => !r.photoDeleted) ? "Wait until the photos have been measured." : "There are no photos left to delete, only curves.");
+    toast(all.some((r) => !r.photoDeleted) ? "Wait until the photos have been measured." : "There are no photos left to delete, only splines.");
     return;
   }
-  const what = [n ? `Delete ${n === 1 ? "1 photo" : `${n} photos`} and keep ${n === 1 ? "its curve" : "their curves"}?` : "",
-    n ? "You can still copy, download and send the curves, but you can no longer correct their pins." : "",
-    failed ? `${failed === 1 ? "1 photo that gave no curve is" : `${failed} photos that gave no curve are`} deleted${n ? " too" : ""}.` : ""];
+  const what = [n ? `Delete ${n === 1 ? "1 photo" : `${n} photos`} and keep ${n === 1 ? "its spline" : "their splines"}?` : "",
+    n ? "You can still copy, download and send the splines, but you can no longer correct their pins." : "",
+    failed ? `${failed === 1 ? "1 photo that gave no spline is" : `${failed} photos that gave no spline are`} deleted${n ? " too" : ""}.` : ""];
   if (!confirm(what.filter(Boolean).join(" "))) return;
   const t = await tidy(0, new Set());
-  toast([t.photos ? `Deleted ${t.photos === 1 ? "1 photo" : `${t.photos} photos`} and kept the curves.` : "",
-    t.whole ? `Deleted ${t.whole === 1 ? "1 photo" : `${t.whole} photos`} without a curve.` : "",
-    t.failed ? `${t.failed === 1 ? "1 photo was" : `${t.failed} photos were`} kept because ${t.failed === 1 ? "its curve's" : "their curves'"} files couldn't be made.` : ""]
+  toast([t.photos ? `Deleted ${t.photos === 1 ? "1 photo" : `${t.photos} photos`} and kept the splines.` : "",
+    t.whole ? `Deleted ${t.whole === 1 ? "1 photo" : `${t.whole} photos`} without a spline.` : "",
+    t.failed ? `${t.failed === 1 ? "1 photo was" : `${t.failed} photos were`} kept because ${t.failed === 1 ? "its spline's" : "their splines'"} files couldn't be made.` : ""]
     .filter(Boolean).join(" ") || "Nothing deleted.");
 }
 
@@ -374,7 +374,7 @@ export async function clearAll(): Promise<void> {
   const n = state.order.length;
   if (!n) return;
   const sent = paired() && allRecords().some((r) => syncsOf(r).length > 0);
-  if (!confirm(`Delete all ${n === 1 ? "1 photo and its curve" : `${n} photos and curves`} from this phone?${sent ? " Curves already sent to the computer are kept." : ""}`)) return;
+  if (!confirm(`Delete all ${n === 1 ? "1 photo and its spline" : `${n} photos and splines`} from this phone?${sent ? " Splines already sent to the computer are kept." : ""}`)) return;
   await tidyChain;
   await state.photos?.clear().catch((e: Error) => toast(`The phone's storage couldn't be cleared. ${e.message}`));
   for (const id of [...state.order]) {
@@ -411,7 +411,7 @@ export function outputsOf(id: string): Promise<Outputs> {
   const done = (async () => {
     const kept = await keptOutputs(id);
     if (kept?.doc === key) return { files: kept.files, names: kept.names };
-    if (r.photoDeleted) throw new Error("its photo was deleted, and the curve's files with it");
+    if (r.photoDeleted) throw new Error("its photo was deleted, and the spline's files with it");
     const out = await coreOutputs(id);
     // Measured again meanwhile: the files may be of either measurement, so not kept.
     if (state.records.get(id) === r && r.doc === doc && !measurer.busy(id)) {
@@ -449,7 +449,7 @@ async function coreOutputs(id: string): Promise<Outputs> {
     // The worker closed the photo (memory) or the page was reloaded: open and
     // measure it again with the same options, which gives the same measurement.
     const o = measureOptions(id);
-    if (!o) throw new Error("its photo was deleted, and the curve's files with it");
+    if (!o) throw new Error("its photo was deleted, and the spline's files with it");
     await core.measure(id, o, source(id));
     return core.call("outputs", { photo: id });
   });

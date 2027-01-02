@@ -4,7 +4,7 @@
 
 What should be done. What might be done later is in [future-work.md](future-work.md); the website's decisions and status are in [web-build.md](web-build.md). An item that is done or dropped comes off this list: its result is in the document about its subject, or in the [log](web-build-log.md). Refer to a section by its name.
 
-**Where things stand (2026-12-27).** The site is live with the pages as they will be at launch (Deploy run 103). Measuring with the snap-fit chain on an iPhone is characterized, on a 60.4 mm cylinder (*Real-world accuracy*), and a photo becomes a curve in a Fusion sketch on Windows in under 5 seconds with the add-in's palette, or about 10 with Copy points and Paste from splinelink ([real-world-tests.md](real-world-tests.md), phase 4). What is open, in risk order:
+**Where things stand (2026-12-27).** The site is live with the pages as they will be at launch (Deploy run 103). Measuring with the snap-fit chain on an iPhone is characterized, on a 60.4 mm cylinder (*Real-world accuracy*), and a photo becomes a curve in a Fusion sketch on Windows in under 5 seconds with the add-in's palette, or about 10 with Copy spline and Paste from splinelink ([real-world-tests.md](real-world-tests.md), phase 4). What is open, in risk order:
 
 | | What | Needs | Where |
 |---|---|---|---|
@@ -62,7 +62,7 @@ The launch audit (2026-12-26) found why a slow phone never locked on, and change
 
 - [ ] 1. **Before the lens is set,** so do this first; on a phone used before, clear the site's data and its camera permission. Tap Scan and leave the browser's permission prompt up for 10 seconds, then allow it: the camera view should open. Hold the phone still over the chain with Pins right, and time it from Scan to the photo. It should come now without the lens. Take a screenshot of the info line (`focal estimated`, `analysis Z ms`, `qr`, the stream's size). Then **Set your phone's lens from a photo**: does it take a photo from the Camera app with the camera view still open? The info line's size should then end in `(fast)`.
 - [ ] 2. **The live view's speed.** On the wooden table and on plain white paper, at about 25 cm, hold still for a few seconds and then move slowly, with Settings, Debug, **Live work size** at Standard, Small, Smaller and Auto. Take a screenshot of the info line each time: `frame X+Y ms` (X the grab, Y the detector), the region, the pins found, and whether the photo is taken. Then once at about 45 cm with Standard and with Smaller: "Move closer" should come at about there. A size that keeps every pin at a few times less Y is the one to offer outside debug mode. If X is over about 30 ms, the WebGPU note in future-work.md applies.
-- [ ] 3. **The phone page.** As was done on the iPhone ([log](web-build-log.md), 2026-12-02): first and second visit, airplane mode, a photo from the library, the system camera, five photos in a row, correcting pins, Copy points, a download, dark mode. Note how long one photo takes to measure (its details line).
+- [ ] 3. **The phone page.** As was done on the iPhone ([log](web-build-log.md), 2026-12-02): first and second visit, airplane mode, a photo from the library, the system camera, five photos in a row, correcting pins, Copy spline, a download, dark mode. Note how long one photo takes to measure (its details line).
 - [ ] 4. **Pairing** with the desktop page and with Fusion, from the Camera app and from Scan, and a curve sent to each.
 - [ ] 5. **The rear camera** (D16): the page should open the main camera ("camera2 0, facing back" or similar in the info line) and never the ultra-wide, on the first Scan and on the second, also on a phone that runs one camera at a time. Settings, Camera, changes it.
 - [ ] 6. **What the camera view says** (2026-12-26). With Pins one lower than the chain has: "N pins found, but Pins is set to …", and no photo. Two higher: the same kind of message after about 3 seconds, and if nothing is done, *No photo taken yet* after 15 to 25 seconds; try its three keys. With Pins right, slide the phone slowly along the chain without stopping: no photo until it stops. Then block the camera in the browser's site settings and tap Scan, and open the page from a link inside another app and tap Scan: does each message say what to do?
@@ -104,8 +104,9 @@ Built 2026-11-28 and 2026-12-11, simulated only ([experiments/colour_channel/REA
 
 ### Safari and Firefox on a computer
 
-- [ ] The desktop page as one page, the small pages and the calibration wizard (D37 to D42), checked only in Chromium so far: the layout, pairing, Copy points, Copy as SVG and the downloads.
+- [ ] The desktop page as one page, the small pages and the calibration wizard (D37 to D42), checked only in Chromium so far: the layout, pairing, Copy spline, Copy as SVG and the downloads.
 - [ ] **The setup strip on `/buy/` and `/print/`** (2027-01-01), with a trackpad as well as a mouse: open the settings from the strip and scroll over them, which should never move the page behind; scroll on past the page's end into the settings. Then press the connection's status in the header and pair a phone from there.
+- [ ] **The first spline** (2027-01-02): with no splines on the computer, pair a phone and measure one. The opening should slide out to the right, the list in from the left and the strip down, smoothly, also in Safari and Firefox; with the tab in the background, once you are back.
 
 ## Before launch: what the pages still need
 
@@ -208,7 +209,7 @@ Built 2026-12-11 and tested as far as a Linux container allows ([cad-targets.md]
 - [ ] **Onshape: run the feature.** `onshape/splinelink.fs` has never been compiled. Follow the desktop page's steps for Onshape, in Chrome, Safari and Firefox. Does it compile (accept Onshape's offer to update the `FeatureScript 1890;` line)? Do the curve and its sharp corners come out right, and does a curve that ends where it starts close? How long may the Points box be (`MaxLength` in the feature; 2,000 points is about 32 KB), and what does pasting do to the line breaks and to a byte-order mark? If it can't be tried before launch, take the download off the page.
 - [ ] **Onshape: publish it** once it works. Make the document public and put its link on the desktop page in place of the file, so that nobody has to make a Feature Studio.
 - [ ] **FreeCAD on Windows and a Mac,** and in 1.0 or 1.1, where the add-on did nothing until 0.2.1 (2026-12-26: those versions load only a package's `<workbench>` content; read in their source, not tried). Tested on Linux, 26.3, before that change: the zip's `splinelink` folder in `Mod`, *Edit → Paste from splinelink*, the button at the end of the Sketcher toolbar, a curve with sharp corners, and the error box. For the Addon Manager, optional: a repository of its own and a maintainer's email in `package.xml`, which is empty now.
-- [ ] **Blender in the desktop app** (4.2 or later; tested with the `bpy` 5.0 module): the zip dragged onto the window, *Add → Curve → splinelink curve*, the redo panel (Bézier or Poly), whether Safari unzips the download by itself (then drag the folder's zip again, or install from disk), and the size in a scene set to mm. For extensions.blender.org, optional: check whether it takes the manifest's MIT license, or wants `SPDX:GPL-3.0-or-later`.
+- [ ] **Blender in the desktop app** (4.2 or later; tested with the `bpy` 5.0 module): the zip dragged onto the window, *Add → Curve → Paste from splinelink*, the redo panel (Bézier or Poly), whether Safari unzips the download by itself (then drag the folder's zip again, or install from disk), and the size in a scene set to mm. For extensions.blender.org, optional: check whether it takes the manifest's MIT license, or wants `SPDX:GPL-3.0-or-later`.
 - [ ] **Inkscape on Windows and macOS:** Copy as SVG from Chrome or Edge, then *Edit → Paste*. On Linux it pastes at 1:1. If it fails, Save as SVG works, and an Inkscape extension is the fallback.
 - [ ] **OpenSCAD in the editor:** Copy as OpenSCAD pasted into a file shows the curve (the command line rendered it).
 - [ ] **SOLIDWORKS, NX, Creo, AutoCAD:** try the import steps, each marked *To check* in [cad-import.md](cad-import.md), in whichever of these the owner or a tester can reach, and correct them there and on the desktop page.
@@ -216,7 +217,7 @@ Built 2026-12-11 and tested as far as a Linux container allows ([cad-targets.md]
 
 ### The desktop page
 
-- [ ] **Save as TSV: keep it or cut it** (the owner, 2026-12-06). It is Copy points as a file. The toast after a failed copy points to it, and it is the only file for a curve that arrived without its files, so cutting it means changing both.
+- [ ] **Save as TSV: keep it or cut it** (the owner, 2026-12-06). It is Copy spline as a file. The toast after a failed copy points to it, and it is the only file for a curve that arrived without its files, so cutting it means changing both.
 
 ## Code and repository
 

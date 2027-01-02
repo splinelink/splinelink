@@ -54,10 +54,10 @@ export function hasAddon(key: ProgramKey): boolean {
 
 // ---- what the tool page shows for the pick (D37) ------------------------------------------------------
 
-/** An export beside a curve: Copy points, a Copy as, or a download (names.ts DOWNLOADS' kinds). */
+/** An export beside a curve: Copy spline, a Copy as, or a download (names.ts DOWNLOADS' kinds). */
 export type ExportKey = "copy-points" | "copy-svg" | "copy-scad" | "dxf" | "svg" | "csv" | "json" | "fusion_csv" | "tsv";
 
-/** Always beside the curve, whatever is picked: the DXF, the SVG and Copy points (the point table). */
+/** Always beside the curve, whatever is picked: the DXF, the SVG and Copy spline (the point table). */
 export const ALWAYS_SHOWN: readonly ExportKey[] = ["dxf", "svg", "copy-points"];
 
 /** The export each program's hint starts from (help.ts programHint has its words). */
@@ -67,7 +67,7 @@ export const HINT_USES: Record<ProgramKey, ExportKey> = {
   inkscape: "copy-svg", openscad: "copy-scad",
 };
 
-/** Where Copy points' table goes, for the toast: the step in the one picked program that reads it (help.ts HINTS has
+/** Where Copy spline's table goes, for the toast: the step in the one picked program that reads it (help.ts HINTS has
  * the full words), or "" when none or several are picked. */
 export function pasteStep(pick: readonly ProgramKey[]): string {
   const paste = pick.filter((k) => HINT_USES[k] === "copy-points");
@@ -77,11 +77,11 @@ export function pasteStep(pick: readonly ProgramKey[]): string {
 const PASTE_STEP: Partial<Record<ProgramKey, string>> = {
   fusion: "In Fusion, choose Insert → Paste from splinelink.",
   freecad: "In FreeCAD, choose Edit → Paste from splinelink.",
-  blender: "In Blender, choose Add → Curve → splinelink curve.",
-  onshape: "In Onshape, choose Custom features → splinelink curve, and paste the points into Points.",
+  blender: "In Blender, choose Add → Curve → Paste from splinelink.",
+  onshape: "In Onshape, choose Custom features → Paste from splinelink, and paste the points into Points.",
 };
 
-/** Whether Copy points is the main export, the big key: only while a picked program pastes the points. Otherwise it is
+/** Whether Copy spline is the main export, the big key: only while a picked program pastes the points. Otherwise it is
  * one of the equal keys. */
 export function pointsLead(pick: readonly ProgramKey[]): boolean {
   return pick.some((k) => HINT_USES[k] === "copy-points");

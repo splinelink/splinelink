@@ -124,7 +124,7 @@ export function delivery(sync: CurveSync, outbox: readonly OutboxItem[], link: L
 }
 
 export function deliveryText(d: Delivery, rev = 1): string {
-  const it = rev > 1 ? "The change" : "The curve";
+  const it = rev > 1 ? "The change" : "The spline";
   switch (d) {
     case "queued-no-computer":
       return `Queued, because splinelink isn't open on the computer. ${it} is sent when you open it.`;

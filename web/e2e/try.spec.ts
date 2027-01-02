@@ -107,9 +107,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(phoneTiles(phone)).toHaveCount(2);
 
       // Kept: it is an ordinary curve, on show; the other one goes, here and on the phone.
-      await desktop.getByRole("button", { name: "Keep the curve" }).click();
+      await desktop.getByRole("button", { name: "Keep the spline" }).click();
       expect(new URL(desktop.url()).hash).toBe("");
-      await expect(desktop.locator(".view")).toHaveAttribute("aria-label", "Test curve");
+      await expect(desktop.locator(".view")).toHaveAttribute("aria-label", "Test spline");
       await expect(tiles(desktop)).toHaveCount(1);
       await expect(phoneTiles(phone)).toHaveCount(1);
       await desktop.reload();
@@ -139,12 +139,12 @@ test("left without keeping: both pages are as before a first curve, also when th
       await expect(step(desktop, "curve")).toHaveClass("done", { timeout: 15_000 });
       if (i === 0) {
         await desktop.goBack();                                                // as Close does
-        await expect(desktop.locator("#toast")).toHaveText("Deleted the test curve.");
-        await expect(desktop.locator("#main .coach")).toBeVisible();
+        await expect(desktop.locator("#toast")).toHaveText("Deleted the test spline.");
+        await expect(desktop.locator("#hello .next")).toBeVisible();
         await expect(tiles(desktop)).toHaveCount(0);
         await expect(phoneTiles(phone)).toHaveCount(0);
         await expect(phone.locator("#setup")).toBeVisible();
-        await desktop.locator("#main .coach a").click();                       // the coach leads back
+        await desktop.locator("#hello .next a").click();                       // the opening leads back
       }
     }
     // A reload keeps it, with the curve; the tab closed, the next visit deletes the curve.
@@ -154,7 +154,7 @@ test("left without keeping: both pages are as before a first curve, also when th
     await desktop.close();
     const next = await deskCtx.newPage();
     await next.goto(address);
-    await expect(next.locator("#main .coach")).toBeVisible();
+    await expect(next.locator("#hello .next")).toBeVisible();
     await expect(phoneTiles(phone)).toHaveCount(0, { timeout: 15_000 });
   } finally {
     await deskCtx.close();

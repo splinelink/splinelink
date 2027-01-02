@@ -37,7 +37,7 @@ export function readRemark(r: Remark, input: Input = "touch"): Reading {
       return { title: `${plural(r.count, "pin")} placed where you ${input === "mouse" ? "clicked" : "tapped"}`,
         text: `There was no rim at that spot, so splinelink fitted the pin to the links around it. If you can see the rim, zoom in and ${tap(input)} the middle of the rim.` };
     case "pins_missing":
-      return { title: `${plural(r.count, "pin")} ${r.count === 1 ? "wasn't" : "weren't"} found, so the curve is estimated across the gap`,
+      return { title: `${plural(r.count, "pin")} ${r.count === 1 ? "wasn't" : "weren't"} found, so the spline is estimated across the gap`,
         text: `To add a pin, ${tap(input)} the missing rim on the photo.` };
     case "chain_goes_on":
       return { title: "Your chain may have more pins than the pin count",
@@ -54,7 +54,7 @@ export function readRemark(r: Remark, input: Input = "touch"): Reading {
         text: "A pin on the wrong rim or a badly printed rim can cause this. Check the pins on the photo." };
     case "tilt_uncertain":
       return { title: "The camera's tilt is uncertain",
-        text: `The curve could be about ${r.off_mm.toFixed(1)} mm off. Take the photo again with the camera about 15 degrees from straight down.` };
+        text: `The spline could be about ${r.off_mm.toFixed(1)} mm off. Take the photo again with the camera about 15 degrees from straight down.` };
     case "busy_background":
       return { title: "The background has many round marks",
         text: `splinelink found ${r.spots} round marks in the photo, and some of them can be mistaken for rims. Lay the chain on a plain surface, then take the photo again.` };
@@ -131,7 +131,7 @@ export function numbers(r: MeasurementResult, expectedPins: number, focalDetail?
     ["Focal length", `${r.focal_35mm.toFixed(1)} mm`, focalDetail ?? FOCAL_SOURCE[r.focal_source], r.focal_source === "estimated"],
     ["Links", `${r.link_residual_rms_mm.toFixed(3)} mm`, `rms off the pitch, worst ${r.link_residual_max_mm.toFixed(3)} mm`,
       r.warnings.some((w) => w.code === "link_lengths")],
-    ["Curve", `${r.curve_points} points`, `object on the ${r.object_side}`, false],
+    ["Spline", `${r.curve_points} points`, `object on the ${r.object_side}`, false],
   ];
 }
 
@@ -153,12 +153,12 @@ export function measurementRows(r: MeasurementResult, expectedPins: number, foca
 /** Under a curve measured with the design's pitch, because the phone had no calibration for the chain (a browser that has
  * cleared its data, or a chain never calibrated). `has`: it has one now; on the computer (`mouse`), one to choose. */
 export function uncalibratedText(pitch: string, has: boolean, input: Input = "touch"): Reading {
-  const why = `splinelink used the design pitch of ${pitch} mm, so the curve can be slightly too large or too small.`;
+  const why = `splinelink used the design pitch of ${pitch} mm, so the spline can be slightly too large or too small.`;
   if (input === "mouse") {
     return { title: "This chain isn't calibrated", text: `${why} ${has ? "Choose your chain under Chain style."
       : "Pair the phone that has the chain's calibration, or calibrate the chain on the print page."}` };
   }
-  return has ? { title: "This curve was measured without your chain's calibration", text: why }
+  return has ? { title: "This spline was measured without your chain's calibration", text: why }
     : { title: "This chain isn't calibrated",
       text: `${why} Scan the code on the chain's card, or calibrate the chain. The virtual chain on a computer screen doesn't need a calibration.` };
 }
@@ -168,7 +168,7 @@ export function spaceText(photos: number, bytes: number, curvesOnly: number): st
   const mb = bytes / 1e6;
   const size = mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
   const kept = [photos ? `${photos === 1 ? "1 photo" : `${photos} photos`} (${size})` : "",
-    curvesOnly ? `${curvesOnly === 1 ? "1 curve" : `${curvesOnly} curves`} without ${curvesOnly === 1 ? "its photo" : "their photos"}` : ""]
+    curvesOnly ? `${curvesOnly === 1 ? "1 spline" : `${curvesOnly} splines`} without ${curvesOnly === 1 ? "its photo" : "their photos"}` : ""]
     .filter(Boolean).join(" and ");
   return kept || "Nothing yet";
 }
@@ -179,8 +179,8 @@ export const FOCAL_ERROR = "Enter a focal length between 5 and 500 millimeters (
 /** Why the phone keeps its photos for this visit only. */
 export type VisitOnly = "private" | "stalled" | "unavailable";
 
-const SENT = "Curves already sent to the computer are kept.";
-const PRIVATE = `This looks like a private tab. When you close the tab, the phone loses its photos, curves and pairing. ${SENT}`;
+const SENT = "Splines already sent to the computer are kept.";
+const PRIVATE = `This looks like a private tab. When you close the tab, the phone loses its photos, splines and pairing. ${SENT}`;
 
 /** Settings, Photos, Stored: the value, and the sentence under it (null when photos are kept across visits). */
 export function keptText(why: VisitOnly | null): { value: string; note: string | null } {

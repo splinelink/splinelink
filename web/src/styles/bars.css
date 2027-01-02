@@ -5,15 +5,22 @@
 .top > * { flex: none; }
 .mark { margin: 0; font: 500 19px/1 var(--f-data); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
 .mark span { color: var(--muted); font-weight: 400; }
-/* The chain runs from the name to the links; the home page's wraps back there (desktop/side-view.ts). Where that leaves it
+/* The chain runs from the name to what comes next; the home page's wraps back there (desktop/side-view.ts). Where that leaves it
    no room for two rows, which the header's height takes, it isn't drawn. */
 .top .top-chain { flex: 1 1 0; min-width: 0; overflow: hidden; container-type: inline-size; }
 .top-chain svg { display: block; }
 @container (max-width: 150px) { .top-chain svg { display: none; } }
 .top nav { display: flex; align-items: stretch; margin-left: auto; }
-.top nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; color: var(--muted); font: 15px/1.45 var(--f-ui); white-space: nowrap; }
+.top nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; text-decoration: none; color: var(--muted); font: 15px/1.45 var(--f-ui); white-space: nowrap; }
 .top nav a:hover { color: var(--ink); }
+.top nav a::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }        /* its width as the current one */
 .top nav a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--ink); }
+
+/* The way back to the splines, in orange: as high as a small key, in the plain link's place. */
+.top nav a.back { position: relative; z-index: 0; color: #151515; font-weight: 600; }
+.top nav a.back::before { content: ""; position: absolute; z-index: -1; inset: 5px 0; background: var(--cap); border: 1px solid var(--cap-edge); border-radius: var(--radius);
+  box-shadow: inset 0 -3px 0 var(--cap-edge); }
+.top nav a.back:hover::before { background: color-mix(in srgb, var(--cap) 90%, #000); }
 
 /* The link's state: a lamp, the words, the countdown to the next try. A key, but not in Fusion's palette (disabled there). */
 .top .link-state { flex: 0 1 auto; min-width: 0; max-width: 100%; display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px 5px 14px; min-height: 32px;
@@ -46,6 +53,7 @@
   body:not(.on-phone) .top .top-chain { display: none; }
   .top nav { margin-right: -8px; }
   .top nav a { padding: 0 10px; }
+  .top :is(.link-state, .btn) { order: 1; }        /* the links stay beside the name */
   .top .link-state { gap: 7px; padding: 5px 10px; }        /* with its usual words, beside Measure a photo at 390 px */
   .top :is(.link-state, .btn, .btn.small) { min-height: 44px; }
   .foot { padding: 4px 4px 12px; }

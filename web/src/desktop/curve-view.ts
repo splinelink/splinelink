@@ -11,11 +11,9 @@ import { unpack } from "../relay/files";
 import { fmtMm } from "../pipeline/chainlink";
 import { dxfText } from "../pipeline/dxf";
 import { chainMarkSvg } from "../drawing/chain-art";
-import { loadSettings, presetKey } from "../phone/settings";
 import { $ } from "../ui/dom";
 import { html, nothing, ref, render, unsafeSVG, type TemplateResult } from "../ui/html";
 import { pointsLead, readPick, shownExports, type ExportKey } from "./cad";
-import { coachSteps } from "./coach";
 import { pieces } from "./corners";
 import { copyAs, copyPoints } from "./clipboard";
 import { curveSvg } from "./copy-as";
@@ -28,8 +26,8 @@ import { qrSvg } from "./qr";
 import { splineSamples } from "./spline";
 import { swappedFiles } from "./swap";
 import {
-  CAD_KEY, DEBUG, FUSION, IS_MAC, UNDO, calibrated, chainOrdered, current, edits, intoCadDone, intoCadOpen, lastPhone, lookOf,
-  otherSide, page, pairUrl, paired, phoneChain, refresh, shapedOf, store, title,
+  CAD_KEY, DEBUG, FUSION, IS_MAC, UNDO, calibrated, current, edits, intoCadDone, intoCadOpen, lookOf,
+  otherSide, page, pairUrl, paired, refresh, shapedOf, store, title,
 } from "./state";
 import { STAR_SVG, SWAP_SVG } from "./svg";
 import { tryView } from "./try-view";
@@ -53,7 +51,7 @@ export function renderMain(): void {
   }
   const c = draft ? null : current();
   main.classList.toggle("empty", !draft && !c);
-  render(draft ? draft.root : c ? curveView(c) : FUSION ? (paired() ? waitingView() : welcomeView()) : paired() ? coachView() : nothing, main);
+  render(draft ? draft.root : c ? curveView(c) : FUSION ? (paired() ? waitingView() : welcomeView()) : nothing, main);
   if ((draft?.root ?? null) !== draftOnShow) {
     draftOnShow = draft?.root ?? null;
     draft?.shown();
@@ -99,7 +97,7 @@ function plotOf(c: Curve): { svg: string; size: string } {
   const ys = [...spline, ...c.pins_mm].map((p) => p[1]);
   const size = `${Math.round(Math.max(...xs) - Math.min(...xs))} × ${Math.round(Math.max(...ys) - Math.min(...ys))} mm`;
   const sharp = s.corners.length ? `, ${plural(s.corners.length, "sharp corner")}` : "";
-  const svg = plotSvg(s.points, c.pins_mm, spline, `The measured curve, ${plural(s.points.length, "point")}${sharp}, ${size}, on a millimeter grid`, {
+  const svg = plotSvg(s.points, c.pins_mm, spline, `The measured spline, ${plural(s.points.length, "point")}${sharp}, ${size}, on a millimeter grid`, {
     pieces: splines, targets: c.points_mm, replaced: s.replaced,
     corners: s.corners.map((i, j) => ({ at: s.points[i]!, source: s.zones[j]!.source })),
   }, lookOf(c), aspect);
@@ -152,10 +150,10 @@ function curveView(c: Curve): TemplateResult {
     <div class=${check ? "plot chk" : "plot"} ${ref(observePlot)} @click=${onPlotClick}>${unsafeSVG(plot)}
       <div class="fl tl">
         <button type="button" class="star" data-act="star" aria-pressed=${String(starred)} aria-label="Favorite"
-          title=${`${starred ? "Unstar this curve and clear its name" : "Star and name this curve"}${mine ? "" : ", here and on the phone"}`}
+          title=${`${starred ? "Unstar this spline and clear its name" : "Star and name this spline"}${mine ? "" : ", here and on the phone"}`}
           @click=${toggleStar}>${unsafeSVG(STAR_SVG)}</button>
-        ${page.renaming === c.id ? html`<input id="rename-input" class="rename" value=${name} maxlength="100" aria-label="Name of the curve"
-            placeholder="Name this curve" @keydown=${onRenameKey} @blur=${(ev: Event) => endRename(true, ev.target as HTMLInputElement)}>`
+        ${page.renaming === c.id ? html`<input id="rename-input" class="rename" value=${name} maxlength="100" aria-label="Name of the spline"
+            placeholder="Name this spline" @keydown=${onRenameKey} @blur=${(ev: Event) => endRename(true, ev.target as HTMLInputElement)}>`
           : name ? html`<span class="nm named" data-act="rename" role="button" tabindex="0" aria-label=${`Rename ${name}`}
             title=${mine ? "Click to rename" : "Click to rename, here and on the phone"} @click=${startRename} @keydown=${onChipKey}>${name}</span>`
           : nothing}
@@ -164,8 +162,8 @@ function curveView(c: Curve): TemplateResult {
         ? html`<span class="tag chk" title=${plural(c.warnings.length, "warning")}>Check</span>` : html`<span class="tag ok">OK</span>`}</div>
       <div class="fl bl">
         <button type="button" class="swap" data-act="swap" aria-pressed=${String(swappedHere)} ?disabled=${!canSwap}
-          title=${canSwap ? (swappedHere ? "The side is swapped on this computer only. Click to swap it back." : "Put the curve on the other side of the chain. The curve on the phone doesn't change.")
-            : "The other side of this curve can't be worked out on this computer. Swap the side on the phone instead."} @click=${swapSide}>${unsafeSVG(SWAP_SVG)}Swap side</button>
+          title=${canSwap ? (swappedHere ? "The side is swapped on this computer only. Click to swap it back." : "Put the spline on the other side of the chain. The spline on the phone doesn't change.")
+            : "The other side of this spline can't be worked out on this computer. Swap the side on the phone instead."} @click=${swapSide}>${unsafeSVG(SWAP_SVG)}Swap side</button>
       </div>
     </div>
     <div class="tools">
@@ -185,7 +183,7 @@ function curveView(c: Curve): TemplateResult {
     <p class="corner-hint">${CORNER_HINT}</p>
   </section>
   <aside class="read" aria-label="Measurement">
-    <div class="sec"><span>Curve · mm</span><span class="mono">${size}</span></div>
+    <div class="sec"><span>Spline · mm</span><span class="mono">${size}</span></div>
     <div class="scroll">
       <table class="spec"><tbody>${rows.map(([k, v, sub, warn]) =>
         html`<tr class=${warn ? "warn" : nothing}><th scope="row">${k}</th><td>${v}${sub ? html`<small class="under">${sub}</small>` : nothing}</td></tr>`)}</tbody></table>
@@ -200,9 +198,9 @@ function curveView(c: Curve): TemplateResult {
 /** Each Copy as: its key's words beside the curve, its words in More exports' Copy as row, its title and what it copies. */
 const COPY_AS = {
   "copy-svg": { label: "Copy as SVG", short: "SVG", kind: "svg",
-    title: "The curve as an SVG path, 1:1 in mm. Paste it into Inkscape or another drawing program." },
+    title: "The spline as an SVG path, 1:1 in mm. Paste it into Inkscape or another drawing program." },
   "copy-scad": { label: "Copy as OpenSCAD", short: "OpenSCAD", kind: "scad",
-    title: "The points and the curve as OpenSCAD lists, with a module that draws the curve." },
+    title: "The points and the spline as OpenSCAD lists, with a module that draws the spline." },
 } as const;
 
 const copyAsKey = (key: keyof typeof COPY_AS, short = false) => {
@@ -224,7 +222,7 @@ function exportsView(c: Curve): TemplateResult {
   // A download not made yet (or not made at all: sharp corners drop the SVG) has no key.
   const key = (e: ExportKey) => {
     if (e === "copy-points") return html`<button type="button" class="btn small" data-act="copy" title=${`The points as a table (${COPY_KEYS})`}
-      @click=${() => void copyPoints()}>Copy points</button>`;
+      @click=${() => void copyPoints()}>Copy spline</button>`;
     if (e === "copy-svg" || e === "copy-scad") return copyAsKey(e);
     const l = links.find((x) => x.kind === e);
     return l ? downloadLink(l) : nothing;
@@ -233,7 +231,7 @@ function exportsView(c: Curve): TemplateResult {
   const shown = shownExports(pick).filter((e) => !(lead && e === "copy-points")).map(key).filter((k) => k !== nothing);
   return html`<div class="out">
     ${intoCadOpen() ? intoCad() : nothing}
-    ${lead ? html`<button type="button" class="copy" data-act="copy" @click=${() => void copyPoints()}><span>Copy points</span><kbd>${COPY_KEYS}</kbd></button>` : nothing}
+    ${lead ? html`<button type="button" class="copy" data-act="copy" @click=${() => void copyPoints()}><span>Copy spline</span><kbd>${COPY_KEYS}</kbd></button>` : nothing}
     ${pick.length ? html`<ul class="hints">${pick.map((k) => html`<li data-hint=${k}>${programHint(k)}</li>`)}</ul>` : nothing}
     ${shown.length ? html`<div class="keys main-exp">${shown}</div>` : nothing}
     <details class="more-exp" .open=${moreOpen} @toggle=${(ev: Event) => (moreOpen = (ev.target as HTMLDetailsElement).open)}>
@@ -398,9 +396,9 @@ async function makeDownloads(c: Curve): Promise<Pick<Made, "links" | "notes">> {
   }));
   const notes = [
     swappedHere ? "The side was swapped on this computer, so there is no JSON file. The JSON holds the measurement of the other side." : "",
-    s.corners.length ? `The curve has sharp corners, so there is no Fusion CSV. That file can only hold one smooth spline.${
+    s.corners.length ? `The spline has sharp corners, so there is no Fusion CSV. That file can only hold one smooth spline.${
       texts.json === undefined ? "" : " The JSON holds the measurement without the sharp corners."}` : "",
-    !swappedHere && !c.files?.json && !inbox.isLocal(c.id) ? "The curve's JSON file was too long for the phone to send. The other files are made on this computer from the points." : "",
+    !swappedHere && !c.files?.json && !inbox.isLocal(c.id) ? "The spline's JSON file was too long for the phone to send. The other files are made on this computer from the points." : "",
   ].filter(Boolean);
   return { links, notes };
 }
@@ -415,36 +413,17 @@ function welcomeView(): TemplateResult {
     <div><h2 id="welcome-title">Pair your phone</h2>
       <ol><li>Scan this code with your phone's camera app and open the page.</li>
         <li>Open a sketch in Fusion, then photograph the chain with the phone.</li>
-        <li>The curve goes into the sketch as one undo step.</li></ol>
-      <p class="then">The pairing is kept until the phone's browser data is cleared. If the phone is also paired with the splinelink website, each curve goes to both places.</p>
+        <li>The spline goes into the sketch as one undo step.</li></ol>
+      <p class="then">The pairing is kept until the phone's browser data is cleared. If the phone is also paired with the splinelink website, each spline goes to both places.</p>
       <div class="url" data-pair-link>${link}</div>
     </div>
   </section>`;
 }
 
-/** Between pairing and the first curve: the steps, ticked from what the phone says (coach.ts). */
-function coachView(): TemplateResult {
-  const { chains } = page;
-  const steps = coachSteps({
-    phone: { device: page.phoneHere?.device || lastPhone()?.device || "", here: page.phoneHere !== null },
-    chain: phoneChain(),
-    presetPitch: chains[presetKey(chains, loadSettings(store).chain)]?.pitch_mm ?? 13,
-    ordered: chainOrdered(),
-    camera: page.phoneCamera,
-  });
-  return html`<section class="welcome coach" aria-labelledby="welcome-title">
-    <div><h2 id="welcome-title">Your first curve</h2>
-      <ol class="steps">${steps.map((st) => html`<li class=${st.state} data-step=${st.key} aria-current=${st.state === "now" ? "step" : nothing}>
-        <span class="mk" aria-hidden="true">${st.state === "done" ? "✓" : ""}</span><span class="lg">${st.label}</span><span class="tx">${st.text}</span></li>`)}</ol>
-      <p class="then">If you measure a curve while this page is closed, the curve arrives the next time you open the page.</p>
-      <p class="then">If you don't have a chain yet, <a href="#try">try it with a virtual chain</a>.</p></div>
-  </section>`;
-}
-
 function waitingView(): TemplateResult {
   return html`<section class="welcome waiting" aria-labelledby="welcome-title">
-    <div><h2 id="welcome-title">Waiting for a curve</h2>
-      <p>Open a sketch in Fusion, then measure a curve with the paired phone. The curve goes into the open sketch.</p>
-      <p class="then">If no sketch is open, curves wait here until you click <b>Insert</b>. Curves measured while Fusion is closed arrive the next time you open the palette.</p></div>
+    <div><h2 id="welcome-title">Waiting for a spline</h2>
+      <p>Open a sketch in Fusion, then measure a curve with the paired phone. The spline goes into the open sketch.</p>
+      <p class="then">If no sketch is open, splines wait here until you click <b>Insert spline</b>. Splines measured while Fusion is closed arrive the next time you open the palette.</p></div>
   </section>`;
 }

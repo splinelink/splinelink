@@ -267,7 +267,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; backgr
 input.num { width: 84px; text-align: right; font-family: var(--f-data); flex: none; }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .acts > :only-child, .acts .key { grid-column: span 2; }
-/* Copy points: a grey key like the others, only bigger (it was the one ink key, bone white in the dark, which flashed
+/* Copy spline: a grey key like the others, only bigger (it was the one ink key, bone white in the dark, which flashed
    in as the expanded view finished opening). */
 .key { min-height: 48px; background: var(--key); color: var(--ink); border: 1px solid var(--rule-2); border-radius: var(--radius); font: 700 17px/1 var(--f-ui);
   letter-spacing: .03em; box-shadow: inset 0 -4px 0 var(--key-2); }

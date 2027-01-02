@@ -1,4 +1,4 @@
-// This curve's Copy points and downloads (the expanded view's sheet): the core's files of the photo
+// Copy spline and the downloads (the expanded view's sheet): the core's files of the photo
 // (library.ts outputsOf), named after the person's name for the curve.
 
 import type { OutputKind } from "../core/types";
@@ -23,7 +23,7 @@ async function copyPoints(): Promise<void> {
     await copyText(pointsTsv(doc.curve.points));
     toast(`Copied ${doc.curve.points.length} points. In Fusion, choose Insert → Paste from splinelink.`);
   } catch (e) {
-    toast(`The points couldn't be copied. ${(e as Error).message}`);
+    toast(`The spline couldn't be copied. ${(e as Error).message}`);
   }
 }
 

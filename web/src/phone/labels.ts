@@ -14,7 +14,7 @@ export function timeOf(r: Pick<PhotoRecord, "added">, now = new Date()): string 
 }
 
 /** What the page calls a curve: the person's name for it, else "Curve 18:42". */
-export const titleOf = (r: PhotoRecord, now = new Date()): string => nameOf(r).text || `Curve ${timeOf(r, now)}`;
+export const titleOf = (r: PhotoRecord, now = new Date()): string => nameOf(r).text || `Spline ${timeOf(r, now)}`;
 
 /** The tag's class ("ok", "chk", "bad" or none) and its word. */
 export type Tag = ["ok" | "chk" | "bad" | "", string];

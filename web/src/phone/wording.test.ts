@@ -7,7 +7,7 @@ describe("wording", () => {
   it("puts the core's warnings in plain words", () => {
     const all = (r: Remark) => { const { title, text } = readRemark(r); return `${title}. ${text}`; };
     expect(all({ code: "pins_missing", count: 2 })).toBe(
-      "2 pins weren't found, so the curve is estimated across the gap. To add a pin, tap the missing rim on the photo.");
+      "2 pins weren't found, so the spline is estimated across the gap. To add a pin, tap the missing rim on the photo.");
     expect(readRemark({ code: "pins_missing", count: 1 }).title).toMatch(/^1 pin wasn't found/);
     expect(all({ code: "pin_count", found: 11, expected: 13, missing: 0 })).toBe("Found 11 pins, but expected 13. Make sure the whole "
       + "chain is in the photo and the links have no glare. If your chain has a different number of pins, change the pin count below.");
@@ -19,7 +19,7 @@ describe("wording", () => {
     expect(all({ code: "link_lengths", off_mm: 0.4 })).toBe("One link measures 0.40 mm off its expected length. "
       + "A pin on the wrong rim or a badly printed rim can cause this. Check the pins on the photo.");
     expect(all({ code: "tilt_uncertain", off_mm: 1.9 })).toBe(
-      "The camera's tilt is uncertain. The curve could be about 1.9 mm off. Take the photo again with the camera about 15 degrees from "
+      "The camera's tilt is uncertain. The spline could be about 1.9 mm off. Take the photo again with the camera about 15 degrees from "
       + "straight down.");
     expect(readRemark({ code: "pins_left_out", count: 1 }).text).toBe(
       "Each pin must be about one link away from the next pin and in line with the chain. Tap the pin to delete it.");
@@ -86,11 +86,11 @@ describe("a focal length the page supplied", () => {
 describe("a curve measured without its chain's calibration", () => {
   it("says what was used and what to do, or that the phone has the calibration now", () => {
     expect(uncalibratedText("13", false)).toEqual({ title: "This chain isn't calibrated",
-      text: "splinelink used the design pitch of 13 mm, so the curve can be slightly too large or too small. Scan the code on the chain's card, or "
+      text: "splinelink used the design pitch of 13 mm, so the spline can be slightly too large or too small. Scan the code on the chain's card, or "
         + "calibrate the chain. The virtual chain on a computer screen doesn't need a calibration." });
     expect(uncalibratedText("13", false, "mouse").text).toMatch(/Pair the phone that has the chain's calibration, or calibrate the chain on the print page\.$/);
     expect(uncalibratedText("13", true, "mouse").text).toMatch(/Choose your chain under Chain style\.$/);
-    expect(uncalibratedText("13", true).text).toBe("splinelink used the design pitch of 13 mm, so the curve can be slightly too large or too small.");
+    expect(uncalibratedText("13", true).text).toBe("splinelink used the design pitch of 13 mm, so the spline can be slightly too large or too small.");
   });
 });
 
@@ -99,18 +99,18 @@ describe("what the phone keeps", () => {
     expect(keptText(null)).toEqual({ value: "On this phone only", note: null });
     for (const why of ["private", "stalled", "unavailable"] as const) {
       expect(keptText(why).value).toBe("This visit only");
-      expect(keptText(why).note).toMatch(/Curves already sent to the computer are kept\.$/);
-      expect(visitNote(why)).toMatch(/Curves already sent to the computer are kept\.$/);
-      expect(visitToast(why)).toMatch(/Curves already sent to the computer are kept\.$/);
+      expect(keptText(why).note).toMatch(/Splines already sent to the computer are kept\.$/);
+      expect(visitNote(why)).toMatch(/Splines already sent to the computer are kept\.$/);
+      expect(visitToast(why)).toMatch(/Splines already sent to the computer are kept\.$/);
     }
-    expect(keptText("private").note).toMatch(/^This looks like a private tab\. When you close the tab, the phone loses its photos, curves and pairing\./);
+    expect(keptText("private").note).toMatch(/^This looks like a private tab\. When you close the tab, the phone loses its photos, splines and pairing\./);
     expect(visitNote("private")).toMatch(/^This is a private tab/);
   });
 
   it("counts photos with their size and curves without their photo", () => {
-    expect(spaceText(3, 12_400_000, 2)).toBe("3 photos (12 MB) and 2 curves without their photos");
+    expect(spaceText(3, 12_400_000, 2)).toBe("3 photos (12 MB) and 2 splines without their photos");
     expect(spaceText(1, 3_210_000, 0)).toBe("1 photo (3.2 MB)");
-    expect(spaceText(0, 0, 1)).toBe("1 curve without its photo");
+    expect(spaceText(0, 0, 1)).toBe("1 spline without its photo");
     expect(spaceText(0, 0, 0)).toBe("Nothing yet");
   });
 

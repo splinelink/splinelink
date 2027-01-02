@@ -9,12 +9,15 @@ const links = (html: string) => [...html.matchAll(/<a\s[^>]*?href="([^"]+)"[^>]*
 
 describe("the pages' header and footer", () => {
   it("name the page on show and link the others", () => {
-    expect(links(pageHeader("print"))).toEqual([["../", "spline·link"], ["../", "Your curves"], ["./", "Print"], ["../buy/", "Buy"]]);
-    expect(pageHeader("print")).toContain('<a href="./" aria-current="page">Print</a>');
+    expect(links(pageHeader("print"))).toEqual([["../", "spline·link"], ["../", "Splines"], ["./", "Print"], ["../buy/", "Buy"]]);
+    expect(pageHeader("print")).toContain('<a data-t="Print" href="./" aria-current="page">Print</a>');
+    // The way back to the splines is marked on every page but theirs.
+    for (const page of ["print", "buy", "faq"] as const) expect(pageHeader(page)).toContain('<a class="back" data-t="Splines" href="../">Splines</a>');
+    expect(pageHeader("home")).not.toContain("back");
     expect(links(pageFooter("privacy", "b")).map((l) => l[0])).toEqual(["../print/", "../buy/", "../about/", "../faq/", "./", "../support/",
       "https://github.com/splinelink/splinelink"]);
-    expect(links(pageHeader("home"))).toEqual([["./", "Your curves"], ["print/", "Print"], ["buy/", "Buy"]]);
-    expect(pageHeader("home")).toContain('<a href="./" aria-current="page">Your curves</a>');
+    expect(links(pageHeader("home"))).toEqual([["./", "Splines"], ["print/", "Print"], ["buy/", "Buy"]]);
+    expect(pageHeader("home")).toContain('<a data-t="Splines" href="./" aria-current="page">Splines</a>');
     expect(links(pageFooter("home", "b")).map((l) => l[0])).toEqual(["print/", "buy/", "about/", "faq/", "privacy/", "support/",
       "https://github.com/splinelink/splinelink"]);
     expect(links(pageHeader("phone/calibrate"))).toEqual([["../", "spline·link"]]);
@@ -39,6 +42,7 @@ describe("the pages' header and footer", () => {
     const [top, foot] = [page.match(/<header.*?<\/header>/s)![0], page.match(/<footer.*?<\/footer>/s)![0]];
     const other = (html: string) => links(html).map(([at, words]) => [root(at!), words]);
     expect(links(top)).toEqual(other(pageHeader("privacy")));
+    expect(top).toContain('class="back"');
     expect(links(foot)).toEqual(other(pageFooter("privacy", "")).map(([at, words]) => [at === "./" ? "/privacy/" : at, words]));
     expect(page).not.toMatch(/(href|src)="(?!\/|#|https:|mailto:)/);
   });

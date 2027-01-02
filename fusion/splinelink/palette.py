@@ -9,7 +9,7 @@ inserts. The contract, version palettedata.PROTOCOL, is written out in web/src/d
     "status" {v}                                -> {ok, v, addin, sketch: name | null}
     "insert" {v, id, photo, points_mm, corners?, how} -> {ok, queued: true}; for how "auto" with no
                                                    sketch being edited, {ok, queued: false, sketch: null}
-    "paste" {v}                                 -> {ok, queued: true}: the palette's Paste points runs
+    "paste" {v}                                 -> {ok, queued: true}: the palette's Paste spline runs
                                                    Paste from splinelink (splinelink.py) on the clipboard
                                                    (since 0.5.0; it reports its errors itself)
     anything refused                            -> {ok: false, error: <a message for a person>}
@@ -19,7 +19,7 @@ inserts. The contract, version palettedata.PROTOCOL, is written out in web/src/d
 Inserts run as commands (a custom event, then a command's execute()), never inside the palette's
 HTML event: each is one undo step (checked in Fusion, S6), and no API call waits on the palette.
 With a sketch being edited the curve goes into it with no dialog; otherwise, when the person
-pressed Insert, a dialog asks for a plane or planar face (XY if none) for a new sketch.
+pressed Insert spline, a dialog asks for a plane or planar face (XY if none) for a new sketch.
 
 The page is the only thing the palette shows: a link to any other address opens in the browser
 (navigatingURL). A failure's traceback goes to Fusion's Text Commands window, never to the page.
@@ -41,7 +41,7 @@ PAGE_URL = "https://splinelink.com/?fusion"
 PAGE_ORIGIN = ("https", "splinelink.com")     # where the palette may go; anything else opens in the browser
 PALETTE_ID, PALETTE_NAME = "SplineLinkPhone", "splinelink"
 SHOW_ID, SHOW_NAME = "SplineLinkAddFromPhone", "splinelink"     # the id from when it was Add from phone
-SHOW_TOOLTIP = ("Shows or hides the splinelink palette. Pair your phone in it once; then each curve "
+SHOW_TOOLTIP = ("Shows or hides the splinelink palette. Pair your phone in it once; then each spline "
                 "you measure goes into the sketch you are editing.")
 INTO_ID, NEW_ID = "SplineLinkInsertIntoSketch", "SplineLinkInsertNewSketch"
 EVENT_ID = "SplineLinkInsertCurve"
@@ -69,7 +69,7 @@ def _app():
 
 def start(app, paste_id=None):
     """Make the logo button's command (it opens the palette; toolbar.py puts it on the toolbars)
-    and the insert commands. `paste_id`: the command the palette's Paste points runs. Returns the
+    and the insert commands. `paste_id`: the command the palette's Paste spline runs. Returns the
     button's command definition."""
     _state["paste"] = paste_id
     ui = app.userInterface
@@ -77,8 +77,8 @@ def start(app, paste_id=None):
     show = defs.itemById(SHOW_ID) or defs.addButtonDefinition(SHOW_ID, SHOW_NAME, SHOW_TOOLTIP,
                                                                     toolbar.icons("splinelink"))
     _on(show.commandCreated, adsk.core.CommandCreatedEventHandler, _show_created)
-    for cid, name, created in ((INTO_ID, "Insert splinelink curve", _into_created),
-                               (NEW_ID, "Insert splinelink curve in a new sketch", _new_created)):
+    for cid, name, created in ((INTO_ID, "Insert from splinelink", _into_created),
+                               (NEW_ID, "Insert from splinelink in a new sketch", _new_created)):
         cmd = defs.itemById(cid) or defs.addButtonDefinition(cid, name, "")
         _on(cmd.commandCreated, adsk.core.CommandCreatedEventHandler, created)
     try:
@@ -225,7 +225,7 @@ def answer(app, action, data):
         return {"ok": True, "queued": False, "sketch": None}
     pending = _state["pending"]
     if len(pending) >= MAX_PENDING and req["id"] not in pending:
-        raise ValueError("Fusion is still busy with earlier curves: try again in a moment.")
+        raise ValueError("Fusion is still busy with earlier splines: try again in a moment.")
     pending[req["id"]] = req
     app.fireCustomEvent(EVENT_ID, req["id"])        # inserted by a command, after this event
     return {"ok": True, "queued": True}
@@ -250,7 +250,7 @@ def _on_event(args):
         elif req["how"] == "ask":
             cid = NEW_ID
         else:
-            _report(app, req, error="No sketch is being edited any more: open one, or press Insert.")
+            _report(app, req, error="No sketch is being edited any more: open one, or press Insert spline.")
             return
         command = app.userInterface.commandDefinitions.itemById(cid)
         if command is None:

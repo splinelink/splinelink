@@ -109,7 +109,7 @@ function acceptPairing(p: Page): void {
 const USE_VALUE = "1;base=snap;p=12.94;h=4.44;k=l";
 const USE_LABEL = "Calibrated snap-fit chain · pitch 12.94 mm · pin diameter 8.88 mm";
 let photoId: string;
-/** The engine's files for photoId as last measured (the Copy points test). */
+/** The engine's files for photoId as last measured (the Copy spline test). */
 let photoFiles: Record<string, string>;
 
 test.describe.configure({ mode: "serial" });
@@ -395,12 +395,12 @@ test("Swap side puts the curve on the other side of the chain, and back; no tapp
   await expect(page.locator("#photos .tile.on")).toHaveAttribute("data-status", "done");
 });
 
-test("the chain style is chosen per photo in the expanded view; the table has no curve points", async () => {
+test("the chain style is chosen per photo in the expanded view; the table has no count of points", async () => {
   await expand();
   const select = page.locator("#r-chain");
   await expect(select).toHaveValue("snap");
   await expect(select.locator("option")).toHaveText(["Snap-fit chain", "O-ring chain"]);
-  await expect(page.locator("#numbers")).not.toContainText("Curve points");
+  await expect(page.locator("#numbers")).not.toContainText("points");
   await select.selectOption("oring");                  // this photo only: measured again with the O-ring chain
   await expect(page.locator("#x-details")).toBeHidden();               // no title or details line outside debug mode
   await expect(page.locator("#r-meta")).toContainText("O-ring chain");   // the photo's details (shown in debug mode only)
@@ -413,12 +413,12 @@ test("the chain style is chosen per photo in the expanded view; the table has no
   await collapse();
 });
 
-test("Copy points puts the Fusion add-in's table on the clipboard", async () => {
+test("Copy spline puts the Fusion add-in's table on the clipboard", async () => {
   await expect(page.locator("#photos .tile.on")).toHaveAttribute("data-status", "done");
   await expect(page.locator("#settings #copy")).toHaveCount(0);
-  await expect(page.locator("#send-note")).toHaveText("No computer paired");         // This curve is in the expanded view, not Settings
+  await expect(page.locator("#send-note")).toHaveText("No computer paired");         // This spline is in the expanded view, not Settings
   await expand();
-  await tapButton("Copy points");
+  await tapButton("Copy spline");
   await expect(page.locator("#toast")).toContainText("Copied");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   const core = await page.evaluate((id) => (window as unknown as PhoneWindow).phone.core.call("outputs", { photo: id }), photoId);
@@ -555,7 +555,7 @@ test("an error is shown as is, and the photo can still be fixed by hand", async 
   await expect(page.getByRole("button", { name: "Failed. Open the photo to see why." })).toBeVisible();
   await page.locator("#r-tag").tap();
   await expect(page.locator("#xv")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Copy points" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Copy spline" })).toBeDisabled();
   await expect(page.locator("#xv")).toHaveClass(/\bbad\b/);
   await expect(page.locator("#overlay .ov-unused").first()).toBeVisible();
   await page.emulateMedia({ colorScheme: "dark" });
@@ -709,7 +709,7 @@ test.describe("paired with a computer", () => {
     await expect(phoneItem(photoId).locator(".unsent-chip")).toBeVisible();
     await phoneItem(photoId).tap();
     await expect(page.locator("#result #send")).toBeVisible();
-    await expand();                                    // This curve: in the expanded view
+    await expand();                                    // This spline: in the expanded view
     await expect(page.locator("#send-note")).toContainText("This photo was taken before the phone was paired.");
     // The engine is new after the navigation: the files sent are the ones kept with the photo when it was measured.
     await tapButton("Send to computer");
@@ -743,7 +743,7 @@ test.describe("paired with a computer", () => {
     await page.touchscreen.tap(...Object.values(await center('#overlay [data-k="3"]')) as [number, number]);
     await expect(pins()).toHaveCount(12);
     await expect(page.locator("#send-note")).toHaveText(/Queued, because splinelink isn't open on the computer\. The change is sent/);
-    await expect(page.locator("#link-text")).toHaveText("Off · 1 curve queued");
+    await expect(page.locator("#link-text")).toHaveText("Off · 1 spline queued");
     // The details open in place, one line a curve, the pill and its details one shape (in dark, as on the owner's iPhone).
     await collapse();
     await page.locator("#link-chip").tap();
@@ -788,8 +788,8 @@ test.describe("paired with a computer", () => {
     // A star set on the phone (the card's) shows on the computer; one taken off there goes off on the phone.
     await phoneItem(photoId).tap();
     await page.locator("#star").tap();
-    await expect(page.getByRole("textbox", { name: "Name of the curve" })).toBeFocused();   // starring offers a name
-    await page.getByRole("textbox", { name: "Name of the curve" }).press("Escape");
+    await expect(page.getByRole("textbox", { name: "Name of the spline" })).toBeFocused();   // starring offers a name
+    await page.getByRole("textbox", { name: "Name of the spline" }).press("Escape");
     await expect(phoneItem(photoId).locator(".tl")).toHaveCount(1);
     await expect(desktop.locator(`button.tile[data-id="${first}"] .tl svg`)).toHaveCount(1);
     await desktop.locator(`button.tile[data-id="${first}"]`).click();
@@ -846,7 +846,7 @@ test.describe("paired with a computer", () => {
     await expect(page.locator("#x-star")).toHaveAttribute("aria-pressed", "true");   // starred on the computer, unnamed:
     await page.locator("#x-star").tap();                                              // off, and on again offers the name
     await page.locator("#x-star").tap();
-    const field = page.getByRole("textbox", { name: "Name of the curve" });
+    const field = page.getByRole("textbox", { name: "Name of the spline" });
     await field.fill("Pipe 1.5in, left");
     await field.press("Enter");
     await expect(page.locator("#x-nm")).toBeVisible();                 // beside the view's star, as on the card
@@ -867,23 +867,23 @@ test.describe("paired with a computer", () => {
     await expect(desktop.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in, left-curve.dxf");
     // Renamed on the computer by clicking the name: Enter keeps it.
     await desktop.getByRole("button", { name: "Rename Pipe 1.5in, left" }).click();
-    await desktop.getByRole("textbox", { name: "Name of the curve" }).fill("Pipe, left");
+    await desktop.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe, left");
     await desktop.keyboard.press("Enter");
     await expect(desktop.locator(".view .nm")).toHaveText("Pipe, left");
     await expect(phoneItem(photoId)).toHaveAttribute("aria-label", /^Open Pipe, left,/);
     await expect(page.locator("#x-nm")).toHaveText("Pipe, left");
     // Escape does not; a click elsewhere does, and the click still goes where it was meant.
     await desktop.locator(".view .nm").click();
-    await desktop.getByRole("textbox", { name: "Name of the curve" }).fill("Not this");
+    await desktop.getByRole("textbox", { name: "Name of the spline" }).fill("Not this");
     await desktop.keyboard.press("Escape");
     await expect(desktop.locator(".view .nm")).toHaveText("Pipe, left");
     await desktop.locator(".view .nm").click();
-    await desktop.getByRole("textbox", { name: "Name of the curve" }).fill("Pipe bend");
-    await desktop.getByRole("button", { name: /Copy points/ }).click();
+    await desktop.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe bend");
+    await desktop.getByRole("button", { name: /Copy spline/ }).click();
     await expect(desktop.locator(".view .nm")).toHaveText("Pipe bend");
-    await expect(desktop.locator("#toast")).toContainText("Copied");                  // the click went to Copy points
+    await expect(desktop.locator("#toast")).toContainText("Copied");                  // the click went to Copy spline
     await expect(phoneItem(photoId)).toHaveAttribute("aria-label", /^Open Pipe bend,/);
-    // The phone's own files take the name too (This curve, in the expanded view).
+    // The phone's own files take the name too (This spline, in the expanded view).
     const download = page.waitForEvent("download");
     await page.locator("#downloads button", { hasText: "CSV" }).first().tap();
     expect((await download).suggestedFilename()).toBe("Pipe bend-curve.csv");
@@ -894,7 +894,7 @@ test.describe("paired with a computer", () => {
     await field.fill("");
     await field.press("Enter");
     // Called after its time, as the corner shows it: the time of day, or the date once the day has turned (a run across midnight).
-    await expect(page.locator("#xv")).toHaveAttribute("aria-label", `Curve ${await page.locator("#x-time").textContent()}`);
+    await expect(page.locator("#xv")).toHaveAttribute("aria-label", `Spline ${await page.locator("#x-time").textContent()}`);
     await expect(page.locator("#x-nm")).toBeHidden();                    // no name: no chip
     await expect(page.locator("#r-name")).toHaveText("");
     await collapse();
@@ -1070,7 +1070,7 @@ test.describe("paired with a computer", () => {
       await page.goto(`phone/?relay=${encodeURIComponent(demo.relay.url)}${secret}`);
       expect(await page.evaluate(() => (window as unknown as { loadMark?: number }).loadMark)).toBe(marker);  // not reloaded
       await expect(page).toHaveURL(/\/phone\/\?relay=[^#]*$/);
-      await expect(page.locator("#toast")).toContainText("Paired. Curves measured on this phone are sent to the computer.");
+      await expect(page.locator("#toast")).toContainText("Paired. Splines measured on this phone are sent to the computer.");
       await expect(page.locator("#link-text")).toHaveText(/^Linked/);
       await otherDesktop.close();
       await expect(page.locator("#link-text")).toHaveText(/^Off/);
@@ -1152,12 +1152,12 @@ test.describe("paired with a computer", () => {
         await expect(p.locator('#photos .tile[data-status="done"]')).toHaveCount(n, { timeout: 60_000 });
       };
       await add(1);
-      await expect(pill).toHaveText("Off · 1 curve queued");
+      await expect(pill).toHaveText("Off · 1 spline queued");
       // Lost: another tab wrote its own outbox over this one, or the browser's store was full.
       await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^splinelink-phone:outbox/.test(k)) localStorage.removeItem(k); });
       await p.reload();
       await expect(pill).toHaveText("Off");
-      await expect(p.locator("#send-note")).toHaveText(/^The curve hasn't reached .+\. Send the curve again\.$/);
+      await expect(p.locator("#send-note")).toHaveText(/^The spline hasn't reached .+\. Send the spline again\.$/);
       await expect(p.locator("#result #send")).toBeVisible();
       let back = await openDesktop(deskCtx);
       await expect(items(back)).toHaveCount(1, { timeout: 30_000 });     // by itself
@@ -1166,7 +1166,7 @@ test.describe("paired with a computer", () => {
       await back.close();
       await expect(pill).toHaveText("Off");
       await add(2);
-      await expect(pill).toHaveText("Off · 1 curve queued");
+      await expect(pill).toHaveText("Off · 1 spline queued");
       await p.locator("#link-chip").tap();
       await p.locator("#unpair").tap();
       await expect(pill).toHaveText(/^Not paired/);
@@ -1201,7 +1201,7 @@ test.describe("paired with a computer", () => {
     }
   });
 
-  test("the computer's coach ticks what the phone says, and the first curve offers the CAD pick", async ({ browser }) => {
+  test("the computer says what is next on the phone as it happens, and the first spline offers the CAD pick", async ({ browser }) => {
     // A computer and a phone of their own: a new pairing, apart from the tests above.
     const deskCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] });
     const phoneCtx = await skipIntro(await browser.newContext({ ...PHONE }));
@@ -1211,46 +1211,42 @@ test.describe("paired with a computer", () => {
       const relay = `relay=${encodeURIComponent(demo.relay.url)}`;
       await d.goto(`./?${relay}`);
       const secret = new URL((await d.locator("[data-pair-link]").first().textContent())!).hash;
-      await expect(d.locator("#main .coach")).toHaveCount(0);            // not before a phone has paired
+      const next = d.locator("#hello .next [role=status]");
+      await expect(next).toHaveCount(0);                                 // not before a phone has paired
       const p = await phoneCtx.newPage();
       acceptPairing(p);
       await p.goto(`phone/?${relay}${secret}`);
-      const step = (key: string) => d.locator(`#main .coach li[data-step="${key}"]`);
-      await expect(step("phone")).toHaveClass("done");
-      await expect(step("chain")).toHaveClass("now");                    // the phone uses the design's numbers
-      await expect(step("chain")).toContainText("splinelink is using the design pitch of 13 mm.");
-      await expect(step("photo")).toHaveClass("todo");
-      // The chain's card, scanned on the phone: the chain is ticked, the photo is next.
+      await expect(next).toHaveText("Scan the code on the chain's card with the phone. Until then, splinelink uses the design pitch.");
+      await expect(d.locator("#hello .next a")).toHaveAttribute("href", "#try");        // for someone with no chain yet
+      // The chain's card, scanned on the phone: the photo is next.
       await p.goto("about:blank");
       await p.goto(`phone/?${relay}${offPitch.card}`);
-      await expect(step("chain")).toHaveClass("done");
-      await expect(step("chain")).toHaveText(/Calibrated · pitch 13\.2 mm/);
-      await expect(step("photo")).toHaveClass("now");
-      await expect(step("photo")).toContainText("tap Scan on the phone.");
+      await expect(next).toContainText("tap Scan on the phone.");
+      await expect(d.locator("#hello .next a")).toHaveCount(0);
       // The camera view opened and closed on the phone (no camera here: it opens to its failure, which is enough).
       await p.evaluate(() => { void (window as unknown as { phone: { cameraView: { start(): Promise<void> } } }).phone.cameraView.start(); });
-      await expect(step("photo")).toContainText("Hold the phone over the chain at a slight angle.");
-      await d.screenshot({ path: path.join(SHOTS, "desktop-coach.png") });
+      await expect(next).toContainText("Hold the phone over the chain at a slight angle.");
+      await d.screenshot({ path: path.join(SHOTS, "desktop-next.png") });
       await p.evaluate(() => (window as unknown as { phone: { cameraView: { close(b: boolean): void } } }).phone.cameraView.close(false));
-      await expect(step("photo")).toContainText("tap Scan on the phone.");
-      // The phone's page closed: the coach asks for it.
+      await expect(next).toContainText("tap Scan on the phone.");
+      // The phone's page closed: open it.
       await p.close();
-      await expect(step("phone")).toHaveClass("now");
-      // The first curve: the coach goes, and Into CAD offers the CAD pick above Copy points (nothing is
+      await expect(next).toContainText("open the splinelink page that appeared when you scanned the code.");
+      // The first spline: the opening goes, and Into CAD offers the CAD pick above Copy spline (nothing is
       // picked here).
       const p2 = await phoneCtx.newPage();
       await p2.goto(`phone/?${relay}`);
-      await expect(step("phone")).toHaveClass("done");
+      await expect(next).toContainText("tap Scan on the phone.");
       await p2.setInputFiles("#choose", offPitch.photo);
       await expect(d.locator("#list button.tile[data-id]")).toHaveCount(1, { timeout: 120_000 });
-      await expect(d.locator("#main .coach")).toHaveCount(0);
+      await expect(d.locator("#hello .demo")).toHaveCount(0);
       const panel = d.locator(".into-cad");
       await expect(panel).toBeVisible();
       await expect(panel.locator(".chip")).toHaveCount(10);
       await expect(d.locator(".read table.spec")).toBeInViewport();      // the measurement stays in view
       await expect(d.locator(".out .fold")).toHaveCount(0);     // the install steps are in the CAD column
       await d.screenshot({ path: path.join(SHOTS, "desktop-into-cad.png") });
-      // Copy points ends it, for good.
+      // Copy spline ends it, for good.
       await d.locator("[data-act=copy]").click();
       await expect(panel).toHaveCount(0);
       await d.reload();
@@ -1263,7 +1259,7 @@ test.describe("paired with a computer", () => {
   });
 });
 
-test("past Photos kept and with Delete photos, keep curves, photos go and their curves stay; Clear history empties the list", async ({ browser }) => {
+test("past Photos kept and with Delete photos, keep splines, photos go and their splines stay; Clear history empties the list", async ({ browser }) => {
   const ctx = await skipIntro(await browser.newContext({ ...PHONE, permissions: ["clipboard-read", "clipboard-write"] }));
   const p = await ctx.newPage();
   const tap = async (name: string) => {
@@ -1296,7 +1292,7 @@ test("past Photos kept and with Delete photos, keep curves, photos go and their 
   await expect(old).toHaveAttribute("data-photo", "deleted", { timeout: 15_000 });
   expect(await blobKinds(first)).toEqual(["outputs"]);
   await expect(p.locator("#space")).toContainText("1 photo (");
-  await expect(p.locator("#space")).toContainText("1 curve without its photo");
+  await expect(p.locator("#space")).toContainText("1 spline without its photo");
 
   // After a reload, with the core holding nothing, the old curve is copied and downloaded from its kept files.
   await p.reload();
@@ -1309,7 +1305,7 @@ test("past Photos kept and with Delete photos, keep curves, photos go and their 
   await expect(p.locator("#photo")).toBeHidden();
   await expect(p.locator("#x-drawing svg")).toBeVisible();
   await expect(p.locator("#undo")).toBeDisabled();
-  await tap("Copy points");                            // This curve, in the expanded view
+  await tap("Copy spline");                            // This spline, in the expanded view
   await expect(p.locator("#toast")).toContainText("Copied");
   expect(await p.evaluate(() => navigator.clipboard.readText())).toBe(want.files.tsv);
   const download = p.waitForEvent("download");
@@ -1318,19 +1314,19 @@ test("past Photos kept and with Delete photos, keep curves, photos go and their 
   await collapse(p);
   await expect(old).toHaveAttribute("data-status", "done");
 
-  // Delete photos, keep curves: the newer one goes too.
+  // Delete photos, keep splines: the newer one goes too.
   p.once("dialog", (d) => {
-    expect(d.message()).toBe("Delete 1 photo and keep its curve? You can still copy, download and send the curves, but you can no longer correct their pins.");
+    expect(d.message()).toBe("Delete 1 photo and keep its spline? You can still copy, download and send the splines, but you can no longer correct their pins.");
     void d.accept();
   });
-  await tap("Delete photos, keep curves");
-  await expect(p.locator("#toast")).toContainText("Deleted 1 photo and kept the curves.");
+  await tap("Delete photos, keep splines");
+  await expect(p.locator("#toast")).toContainText("Deleted 1 photo and kept the splines.");
   await expect(p.locator('#photos .tile[data-photo="deleted"]')).toHaveCount(2);
-  await expect(p.getByRole("button", { name: "Delete photos, keep curves" })).toBeHidden();
+  await expect(p.getByRole("button", { name: "Delete photos, keep splines" })).toBeHidden();
 
   // Clear history: nothing left, after a reload too.
   p.once("dialog", (d) => {
-    expect(d.message()).toBe("Delete all 2 photos and curves from this phone?");
+    expect(d.message()).toBe("Delete all 2 photos and splines from this phone?");
     void d.accept();
   });
   await tap("Clear history");
@@ -1490,7 +1486,7 @@ test("a curve measured without its chain's calibration says so, and is measured 
     // The card scanned: this curve still has the design's numbers, and the note offers the chain's.
     await p.evaluate((hash) => { location.hash = hash; }, offPitch.card);
     await expect(p.locator("#toast")).toContainText("The chain is set. Pitch 13.2 mm.");
-    await expect(note).toContainText("This curve was measured without your chain's calibration");
+    await expect(note).toContainText("This spline was measured without your chain's calibration");
     await p.screenshot({ path: path.join(SHOTS, "uncalibrated-again.png") });
     await note.getByRole("button", { name: "Measure again with your chain" }).tap();
     await expect(note).toBeHidden();

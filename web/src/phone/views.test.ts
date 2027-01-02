@@ -66,7 +66,7 @@ describe("the computer pill", () => {
     expect(pairingState(undefined)[1]).toBe("Connecting…");
     expect(pairingState(pairing({ state: "open", peers: 1, other: true }))[0]).toBe("ok");
     expect(pairingState(pairing({ state: "open", peers: 1 }))[1]).toBe("Off");      // a second tab of the phone page, no computer
-    expect(pairingState(pairing({ state: "open", peers: 0 }, [{ curve: { id: "c1" } as Curve, state: "queued" }]))[1]).toBe("Off · 1 curve queued");
+    expect(pairingState(pairing({ state: "open", peers: 0 }, [{ curve: { id: "c1" } as Curve, state: "queued" }]))[1]).toBe("Off · 1 spline queued");
     expect(pairingState(pairing({ state: "waiting", peers: 0, problem: "timeout" } as LinkStatus))[2]).toContain("(timeout)");
   });
 

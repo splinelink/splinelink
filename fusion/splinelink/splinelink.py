@@ -4,7 +4,7 @@ Adds two commands (where they go: toolbar.py):
 
 - The splinelink logo, on the Solid and Sketch toolbars (palette.py), shows a palette with the
   splinelink page: pair a phone once, and each curve measured on it goes into the sketch being edited.
-- Paste from splinelink, in the Insert menu, reads the table the desktop page's Copy points puts
+- Paste from splinelink, in the Insert menu, reads the table the desktop page's Copy spline puts
   on the clipboard (or any pasted x/y table in mm).
 
 Both add, as sketch.py does it, a fitted spline through the curve's points to the sketch being
@@ -21,8 +21,8 @@ from . import clipboard, curvedata, palette, sketch, toolbar
 
 CMD_ID = "SplineLinkPastePoints"
 CMD_NAME = "Paste from splinelink"
-CMD_TOOLTIP = ("Adds the points from the splinelink page's Copy points to the sketch you are editing, "
-               "as a spline. With no sketch open, makes a new sketch on the XY plane.")
+CMD_TOOLTIP = ("Adds the spline copied with Copy spline on splinelink.com to the sketch you are editing. "
+               "With no sketch open, makes a new sketch on the XY plane.")
 
 _handlers = []   # Fusion only holds weak references to event handlers: the command definition's
 _runs = {}       # each Paste's own handlers, kept from its start until its destroy event, by a key

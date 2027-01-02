@@ -19,7 +19,7 @@ const HASH = "#try";
 /** The test curves not kept: deleted on leaving, or by the next visit when the page was closed instead. */
 const TESTS_KEY = "test-curves";
 /** What the list and the phone call one. */
-const NAME = "Test curve";
+const NAME = "Test spline";
 /** The earlier poses kept: a photo of one may still be on its way when the chain is moved again. */
 const EARLIER = 5;
 
@@ -134,7 +134,7 @@ export function leave(): string {
   selection.keepIn(ids());
   refresh();
   $("main").focus({ preventScroll: true });
-  return gone ? (gone === 1 ? "Deleted the test curve." : `Deleted ${gone} test curves.`) : "";
+  return gone ? (gone === 1 ? "Deleted the test spline." : `Deleted ${gone} test splines.`) : "";
 }
 
 /** Keep the curve, as any other, and leave to it. */
