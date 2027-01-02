@@ -6,7 +6,7 @@ The demo on the site's opening (`web/src/opening/`, D43) is one continuous shot 
 - `subjects.py`: the things (edge, model, the part made from the curve) and their camera. Six are modeled; `export_web.py` `ON_THE_SITE` lists the four on the site. A new one needs a key in `web/src/opening/hero.ts` (`THINGS`) and a drawing in `things.ts` (`DRAW`) as well.
 - `export_web.py`: writes `web/src/opening/scenes/`. It stops at a thing that the chain can't be put on or lifted off.
 - `render.py`: films, in Blender's Cycles, on the CPU. While only the chain moves it renders only the patch round it. `film.py` puts the pictures together (holds, dissolves, the phone's overlay) and encodes them.
-- `meshes.py`: the chain's three parts for the films, from the print page's STEP files.
+- `meshes.py`: the chain's three parts for the films, from the print version in `models/`.
 
 ## Run
 
@@ -14,7 +14,7 @@ The demo on the site's opening (`web/src/opening/`, D43) is one continuous shot 
 uv run python experiments/demo_video/export_web.py                                 # the site's scenes, a second
 ```
 
-A film needs a Python 3.13 with `pip install bpy shapely` (about 1.1 GB) and the STEP files (`npm run assets` in `web/`), and takes about 20 minutes:
+A film needs a Python 3.13 with `pip install bpy shapely` (about 1.1 GB), and takes about 20 minutes:
 
 ```bash
 uv run --no-project --python 3.12 --with cadquery-ocp python experiments/demo_video/meshes.py out/demo/m

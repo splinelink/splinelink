@@ -6,10 +6,10 @@ How the detector holds up in realistic simulated photos of the snap-fit chain, a
 
 ## Summary
 
-- **The whole chain is recovered in 135 of 161 simulated photos** of the snap-fit chain: 72 of 81 over 27 named environments (three photos each) and 63 of 80 random ones. The random ones are meant to be harsh.
-- **What is recovered is accurate.** The worst pin of a recovered chain is off by 0.026 mm (median), 0.092 mm (95th percentile), 0.26 mm at most.
-- **Two things lose most chains**: a lamp reflected in the black head tops, which makes a rim's hole nearly as light as the rim (13 of the 26 lost), and a table that photographs brighter than the rim (9). Matte black filament helps: 28 of 32 random photos, against 27 of 34 in standard PLA and 8 of 14 in glossy.
-- **A lost chain is reported**: all 26 raise an error or a warning. Pins can then be added by hand on the photo.
+- **The whole chain is recovered in 151 of 161 simulated photos** of the snap-fit chain with cups in its heads (since 2027-01-02): 76 of 81 over 27 named environments (three photos each) and 75 of 80 random ones. The random ones are meant to be harsh. With the flat heads before, 135 of 161.
+- **What is recovered is accurate.** The worst pin of a recovered chain is off by 0.026 mm (median), 0.071 mm (95th percentile). One photo is off by 0.88 mm, the next by 0.28: both are of a 60 mm arc from far away, where tilt and curvature are hard to tell apart.
+- **Glare has gone from first to last.** A lamp reflected in flat black head tops lost 13 of the 26 chains lost before; in the cups it loses none. What is left: a table that photographs brighter than the rim (3), the table seen through the start link's tube (3), terrazzo (3) and a shadow's edge (1).
+- **A lost chain is reported**: all 10 raise an error or a warning. Pins can then be added by hand on the photo.
 
 ![Simulated photos](img/environments.jpg)
 
@@ -21,7 +21,7 @@ It draws two kinds of chain. The snap-fit chain (`scene_snap.py`) is the link's 
 
 | factor | model | range (random) |
 |---|---|---|
-| **Snap-fit chain** | The mesh in the camera's perspective, so sleeves, arms and head flanks show at a tilt. Head and arm tops carry printed lines that break a lamp's reflection into stripes, as on real prints. Rims stand 0.4 mm proud, with walls. The chain throws a shadow and darkens the table at its foot. | |
+| **Snap-fit chain** | The mesh in the camera's perspective, so sleeves, arms and head flanks show at a tilt. Every head has its cup, and the table is seen through the start link's tube, each lit by as much of the sky as it sees. The arms' tops carry printed lines that break a lamp's reflection into stripes, as on real prints. Rims stand 0.4 mm proud, with walls. The chain throws a shadow and darkens the table at its foot. | |
 | **Print** (0.4 mm nozzle) | Over-extrusion moves every rim edge, smooth wobble (~1 mm correlation), a seam blob on every circular edge, lines that modulate brightness and gloss | over-extrusion −0.08…+0.15 mm, wobble ≤0.04 mm, seams ≤0.15 mm |
 | **Filament** | black and white PLA albedo; specular reflectance and lobe width by type: matte, standard ("basic"), glossy or silk | 35% / 45% / 20% |
 | **Table** | paper, graph paper, printed text (ring-like letters), wood, black, gray, green cutting mat, woven fabric, terrazzo; glossy tables reflect the lamp | |
@@ -30,7 +30,7 @@ It draws two kinds of chain. The snap-fit chain (`scene_snap.py`) is the link's 
 | **Camera** | 12 MP, 24–28 mm equivalent; tilt, roll, chain anywhere in the frame; residual radial distortion; defocus from the real aperture; hand shake; lens blur | 3.5–17 px/mm, tilt 0–40°, k1 ±0.015 |
 | **Sensor, ISP** | centre-weighted auto-exposure with a highlight shoulder, shot and read noise, edge-preserving denoise, sharpening, sRGB, JPEG | gain 1–16×, JPEG 70–95 |
 
-`tests/test_scene.py` checks the truth: on a perfect print the detected rims land within 0.2 px of the true pins, and the chain's outline agrees with `synthetic.render_snap_photo`, which draws it another way.
+`tests/test_scene.py` checks the truth: on a perfect print the detected rims land within 0.5 px of the true pins (0.2 with flat heads, whose holes are evenly lit), and the chain's outline agrees with `synthetic.render_snap_photo`, which draws it another way.
 
 **Assumed, not measured:** the rims reflect 85% of what thick white PLA does, since 0.4 mm of white over black lets some light through. The result depends on it a little: with fully white rims the benchmark recovered 8 more chains (135 instead of 127, before the changes of §3).
 
@@ -42,28 +42,28 @@ Five poses of the 13-pin chain within its 110° bend limit (an S-curve, a 30 mm 
 
 | environment | chain | worst pin, mm |
 |---|---|---|
-| ideal (perfect print, even light) | 3/3 | 0.002 |
-| daylight (typical: paper, lamp) | 3/3 | 0.023 |
-| far / very far (5, 3.2 px/mm) | 3/3, 3/3 | 0.032, 0.126 |
-| close (18 px/mm) | 3/3 | 0.033 |
-| steep (45°) | 3/3 | 0.053 |
-| misfocus, shake, dim | 3/3 each | ≤0.037 |
-| shadow edge / shadow band | 1/3, 3/3 | 0.025, 0.034 |
-| black, gray table | 3/3, 3/3 | 0.034, 0.037 |
-| wood, graph paper, printed text, clutter | 3/3 each | ≤0.033 |
-| cutting mat, fabric | 2/3, 2/3 | 0.033, 0.023 |
-| terrazzo | 1/3 | 0.018 |
-| lens (k1 = 0.03, chain in a corner) | 3/3 | 0.081 |
-| JPEG 45 at 4 px/mm | 3/3 | 0.084 |
-| bad print | 3/3 | 0.062 |
-| worst (several at once) | 3/3 | 0.093 |
-| lamp reflected in matte / standard / glossy PLA | 3/3, 3/3, 0/3 | 0.016, 0.094, – |
-| **random environments** | **63/80** | 0.256 |
-| **all** | **135/161** | median 0.026, 95th percentile 0.092 |
+| ideal (perfect print, even light) | 3/3 | 0.044 |
+| daylight (typical: paper, lamp) | 3/3 | 0.034 |
+| far / very far (5, 3.2 px/mm) | 3/3, 3/3 | 0.041, 0.072 |
+| close (18 px/mm) | 3/3 | 0.020 |
+| steep (45°) | 3/3 | 0.071 |
+| misfocus, shake, dim | 3/3 each | ≤0.046 |
+| shadow edge / shadow band | 2/3, 3/3 | 0.025, 0.019 |
+| black, gray table | 3/3, 3/3 | 0.033, 0.023 |
+| wood, graph paper, printed text, clutter | 3/3 each | ≤0.031 |
+| cutting mat, fabric | 3/3, 3/3 | 0.033, 0.023 |
+| terrazzo | 1/3 | 0.019 |
+| lens (k1 = 0.03, chain in a corner) | 3/3 | 0.071 |
+| JPEG 45 at 4 px/mm | 3/3 | 0.040 |
+| bad print | 3/3 | 0.053 |
+| worst (several at once) | 3/3 | 0.057 |
+| lamp reflected in matte / standard / glossy PLA | 1/3, 3/3, 3/3 | 0.011, 0.026, 0.019 |
+| **random environments** | **75/80** | 0.876 |
+| **all** | **151/161** | median 0.026, 95th percentile 0.071 |
 
-Random environments with the lamp reflected on the chain: 7 of 14. Without: 56 of 66.
+Random environments with the lamp reflected on the chain: 13 of 14. Without: 62 of 66.
 
-On 120 more random environments, which nothing was tuned on, 87 chains were recovered before the rule for notched holes (§3, 2026-12-28); they have not been run again since.
+On 120 more random environments, which nothing was tuned on, 87 chains were recovered with flat heads, before the rule for notched holes (§3, 2026-12-28); they have not been run again since.
 
 Detection takes 0.15 s a photo (median; 1.5 s at most) with four photos at a time on a 4-core machine.
 
@@ -73,13 +73,12 @@ Each lost photo by its main cause:
 
 | cause | photos | which |
 |---|---|---|
-| Head tops lit by the lamp until the hole is nearly as light as the rim | 13 | glossy print (3), cutting mat, fabric, 8 random |
-| Table brighter than the rim | 9 | shadow edge, 8 random |
-| Rims too small (3–4 px/mm) | 1 | 1 random |
-| Terrazzo chips taken into the chain | 2 | terrazzo |
+| Table brighter than the rim | 3 | random-013, 022, 067 |
+| Lit table seen through the start link's tube, beside a faint rim | 3 | lamp reflected in matte PLA (2), random-062 |
+| Terrazzo chips taken into the chain | 3 | terrazzo (2), random-053 |
 | Shadow edge across a rim | 1 | shadow edge |
 
-Of the 84 pins still missed, most have no candidate anywhere near: the threshold mask breaks up the hole or the rim. Finding those takes other masks, and so time on every photo, which the owner does not want spent on edge cases (2026-12-27).
+With a cup in the start link too, the three in the second row are recovered (`--start-link cup`, 154 of 161; [snap-chain.md](snap-chain.md)).
 
 ## 3. How the detector copes
 
@@ -88,6 +87,7 @@ Of the 84 pins still missed, most have no candidate anywhere near: the threshold
 - **Candidates come from an image pyramid** (full to ⅛ size) with a 25 px threshold window at each level, so each fiducial is also seen where stripes, seams and noise have averaged away.
 - **A rim is measured from the finest level that shows its hole,** and its outline is first grown by the 3 pixels it falls short. On the two coarsest levels the threshold is looser (`_RIM_COARSE_OFFSET`), so that a reflection on a pin top splits fewer holes.
 - **A hole with a notch in it still counts.** A lamp or a window reflected beside the rim joins the rim in the mask and bites into the hole's outline. If 65% of the outline still follows its ellipse, the rim is measured from it, and a whole outline from another level comes first (`_NOTCHED_SHARE`).
+- **A loose fit gives way to a close one** (`_loose`, 2027-01-02). On a coarse level a dark cup can run together with the dark gap beside its rim, into a larger ellipse than the rim's, and the larger of two used to be kept. Of 40 photos of a rough print at 5–8 px/mm, 38 gave the whole chain before and all 40 now; in the benchmark, with either kind of head, nothing changed.
 - **Edges are fitted from gray levels** along rays, halfway between each ray's own dark and bright, so a shadow or gradient across a fiducial does not shift it.
 - **Ordering predicts each step** from the fiducial's own ellipse, and neighbours must match in size and shape, which keeps letters and washers out of the chain.
 - **An end pin with a rival warns.** A stone chip that looks like a rim, one pitch from the pin before the end, can't be told from the end pin; the measurement then says that the background has marks that can be mistaken for rims. It never said so on the 220 photos (benchmark and 120 more) whose chain was read right.

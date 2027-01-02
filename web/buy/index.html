@@ -15,7 +15,7 @@
      against printing, and how accurate splinelink is. The checkout is a Stripe payment link from the build (src/buy/buy.ts, VITE_BUY_URL from
      the organization's variable BUY_URL on GitHub); the price, the ship date and the returns are on it, not here. The header and
      footer: src/pages/shell.ts.
-     PLACEHOLDER: the two pictures of the chain are renders of models/. Replace them with photographs of a real chain and
+     PLACEHOLDER: the three pictures of the chain are renders (web/README.md, Pictures). Replace them with photographs of a real chain and
      card (docs/open-items.md, Before launch). -->
 <link rel="stylesheet" href="../src/pages/pages.css">
 <link rel="stylesheet" href="../src/buy/buy.css">
@@ -38,12 +38,13 @@
       <!-- The chain on the home page's screen (src/desktop/try.ts, D48). -->
       <p class="small">To see whether splinelink works with your phone, <a href="../#try">try it with a virtual chain</a> on a computer.</p>
     </div>
-    <div class="pic"><img src="../src/pages/img/wrap.webp" width="1686" height="721" alt="The chain pressed along the face of a wooden molding"></div>
+    <figure><div class="pic full"><img src="../src/pages/img/printed-chain.webp" width="1600" height="800" alt="The chain from close up: black links with white rims, and the fine lines of the printed layers"></div>
+      <figcaption class="small">The pictures of the chain on this page are computer renderings of its 3D model.</figcaption></figure>
   </div>
 
   <h2>In the box</h2>
   <div class="box">
-    <figure><div class="pic"><img src="../src/pages/img/flat.webp" width="1552" height="506" alt="The chain laid flat"></div>
+    <figure><div class="pic"><img src="../src/pages/img/flat.webp" width="1573" height="532" alt="The chain laid flat"></div>
       <figcaption><b>The chain.</b> 13 pins, about 16.5 cm long, printed in PETG. PETG is tougher and holds up to heat better than PLA.</figcaption></figure>
     <figure><div class="pic"><div class="card"><div id="card-code"></div><div><b>Snap-fit chain</b><span>pitch 12.94 mm<br>pin diameter 8.88 mm</span></div></div></div>
       <figcaption><b>The calibration card.</b> The code on the card holds the measured pitch and pin diameter of your chain. Scan the card once on
@@ -81,6 +82,8 @@
   <p>splinelink is accurate enough to fit a mount, a hook or a trim piece to an irregular surface, such as a banister that isn't perfectly round,
     or to fit cosplay armor to a person. splinelink is a ruler for curves, not a replacement for calipers, so use the spline as a reference to model against.</p>
   <p>In a test on a 60.4 mm cylinder, every point was within about 0.6 mm of the true shape.</p>
+  <figure class="wrapped"><div class="pic"><img src="../src/pages/img/wrap.webp" width="1702" height="734" loading="lazy" alt="The chain pressed along the face of a wooden molding"></div>
+    <figcaption>To measure a shape, press the chain along it. The chain holds the shape when you lift it off.</figcaption></figure>
 
   <p class="small last">The checkout page lists the price, ship date, shipping cost and return policy. This product contains small parts and is
     not a toy. Send questions to <a href="mailto:support@splinelink.com">support@splinelink.com</a>.</p>

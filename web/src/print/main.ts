@@ -1,5 +1,5 @@
 // /print/: how many pins to print, with the length they make and the files that print them; the files' sizes
-// (public/models/files.json, written by npm run assets from models/); and, on a computer, the calibration wizard
+// (public/models/files.json, written by npm run assets from models/); the moving picture of the snap (snap/); and, on a computer, the calibration wizard
 // (src/calibrate/computer.ts), which has the same count. A phone gets the key to its own (print.css), with the count
 // picked here.
 //
@@ -9,8 +9,9 @@ import { startCalibrating } from "../calibrate/computer";
 import { loadPresets, type Presets } from "../calibrate/design";
 import type { PinCount } from "../calibrate/view";
 import { startSetup } from "../desktop/setup-start";
-import { $ } from "../ui/dom";
+import { $, reducedMotion } from "../ui/dom";
 import { chainLength, cm, nearestPins, partCounts, PINS, readPins } from "./length";
+import { startSnap } from "./snap/demo";
 
 interface FileList { files: { file: string; bytes: number }[] }
 
@@ -84,6 +85,7 @@ function pickPins({ design, chains }: Presets, changed: () => void): PinCount {
 
 const setup = startSetup();
 void sizes().catch((e: Error) => console.warn(e.message));
+if (!reducedMotion()) startSnap($("snap"), $("snap-steps"));
 
 const presets = loadPresets(new URL("../chains.json", location.href)).catch((e: Error) => {
   console.warn(e.message);

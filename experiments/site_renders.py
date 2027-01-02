@@ -1,36 +1,35 @@
-"""The renders on /print/ and /buy/: the chain's three parts, the link from the side, the snap, and the chain laid flat and
-against a molding. Written as webp into web/src/print/img/ and web/src/pages/img/.
+"""The scenes of the eight renders on /print/ and /buy/: the chain's three parts, the link from the side, the snap, and the
+chain laid flat and against a molding. And the parts' meshes for /print/'s moving picture of the snap, which the page draws
+itself (web/src/print/snap/): this writes parts.json beside its code.
 
-    uv run --with cadquery-ocp python experiments/site_renders.py                            # all eight, ~40 s
-    uv run --with cadquery-ocp python experiments/site_renders.py side snap-b --out out/renders   # some, to look at
+    uv run --with cadquery-ocp python experiments/site_renders.py
+
+The renders are drawn from these scenes, with the parts as they are printed, by experiments/printed_look/site_pictures.py.
 
 The parts are the design's own, from models/: the link from the untilted reference, the start link and the end pin from
 the print file, which alone has them (docs/snap-chain.md). OpenCascade (cadquery-ocp) reads the STEP files; everything
-else is numpy, so the same files give the same pictures on any machine, without Blender or a graphics card.
+else is numpy, so the same files give the same meshes on any machine.
 
 Each picture is orthographic, in mm, with x right, y away from the eye and z up, and the table at z = 0. The light comes
 from the upper left, and the shadows fall to the lower right on a transparent background: the pages put their own gray
-behind it. A picture's size is what its scene takes, so after a change set the <img>'s width and height to it; the script
-prints them, and tests/test_site_renders.py checks them.
+behind it. A picture's size is what its scene takes, so after a change set the <img>'s width and height to it;
+tests/test_site_renders.py checks them.
 """
 from __future__ import annotations
 
 import argparse
-import os
+import base64
+import json
 import sys
 import tempfile
 from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import cache
-from multiprocessing import get_context
 from pathlib import Path
 
-import cv2
 import numpy as np
 import shapely
 import trimesh
-from PIL import Image
 from scipy.interpolate import CubicSpline
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,8 +37,9 @@ sys.path[:0] = [str(ROOT / "experiments"), str(ROOT / "web" / "scripts")]
 import snap_link_geometry  # noqa: E402
 import step_parts  # noqa: E402
 
-LINK_STEP = ROOT / "models" / "3DP_Link_Ver_MF.step"
-PRINT_STEP = ROOT / "models" / "3DP_Link_Ver_MF_deskew.step"
+LINK_STEP = ROOT / "models" / "3DP_Link_Ver_MF_DESIGN_Version_1JAN2027.step"
+PRINT_STEP = ROOT / "models" / "3DP_Link_Ver_MF_Print_Version_1JAN2027.step"
+SNAP_PARTS = ROOT / "web/src/print/snap/parts.json"
 PRINT_IMG, PAGES_IMG = ROOT / "web/src/print/img", ROOT / "web/src/pages/img"
 
 # The chain (data/chain-snap.yaml), mm.
@@ -49,8 +49,6 @@ RIM_FOOT = 12.65                # the rim, printed in white, is what is above th
 # ---- the parts -----------------------------------------------------------------------------------------------------
 
 BLACK, WHITE, WOOD = 0, 1, 2
-ALBEDO = np.array([[0.026, 0.026, 0.027], [0.60, 0.61, 0.58], [0.41, 0.30, 0.18]])       # linear light
-LINE = np.array([[98, 98, 101], [150, 150, 145], [150, 128, 98]], float)                 # the edges, sRGB
 CREASE = np.radians(12)         # faces that meet at more than this have an edge between them
 
 
@@ -70,25 +68,34 @@ class Solid:
         return Solid(self.corners @ turn + by, self.normals @ turn, self.stuff, self.edges @ turn + by, self.edge_stuff)
 
 
-def solid(mesh: trimesh.Trimesh, stuff: Callable[[np.ndarray], np.ndarray]) -> Solid:
+def solid(mesh: trimesh.Trimesh, stuff: Callable[[np.ndarray], np.ndarray], crease: float = CREASE) -> Solid:
     """`stuff`: what the points at these heights are made of."""
-    smooth = trimesh.graph.smooth_shade(mesh, angle=CREASE)
-    sharp = mesh.face_adjacency_angles > CREASE
+    smooth = trimesh.graph.smooth_shade(mesh, angle=crease)
+    sharp = mesh.face_adjacency_angles > crease
     edges = mesh.vertices[mesh.face_adjacency_edges[sharp]]
     of = stuff(mesh.triangles_center[:, 2])
     return Solid(smooth.triangles.view(np.ndarray), smooth.vertex_normals[smooth.faces], stuff(smooth.triangles_center[:, 2]),
                  edges, of[mesh.face_adjacency[sharp]].max(1))
 
 
-def chain_solid(mesh: trimesh.Trimesh) -> Solid:
-    return solid(mesh, lambda z: np.where(z > RIM_FOOT + 0.01, WHITE, BLACK))
+def chain_solid(mesh: trimesh.Trimesh, crease: float = CREASE) -> Solid:
+    # Cut at the color change: the start link's tube runs through it without an edge.
+    low, high = (trimesh.intersections.slice_mesh_plane(mesh, [0, 0, up], [0, 0, RIM_FOOT]) for up in (-1, 1))
+    mesh = trimesh.util.concatenate([low, high])
+    mesh.merge_vertices()
+    return solid(mesh, lambda z: np.where(z > RIM_FOOT + 0.01, WHITE, BLACK), crease)
 
 
 @cache
 def parts() -> dict[str, Solid]:
-    """The link, the start link and the end pin: pin axis on the origin, the sleeve at (-PITCH, 0), foot on the table."""
+    return {name: chain_solid(mesh) for name, mesh in part_meshes(0.005, 0.08).items()}
+
+
+def part_meshes(sag_mm: float, step_rad: float) -> dict[str, trimesh.Trimesh]:
+    """The link, the start link and the end pin: pin axis on the origin, the sleeve at (-PITCH, 0), foot on the table.
+    How finely: snap_link_geometry.load."""
     def load(step: Path) -> trimesh.Trimesh:
-        return snap_link_geometry.load(step, 0.005, 0.08)
+        return snap_link_geometry.load(step, sag_mm, step_rad)
 
     source = step_parts.StepParts(PRINT_STEP.read_text(encoding="ascii"))
     alone = {}
@@ -97,10 +104,8 @@ def parts() -> dict[str, Solid]:
             file = Path(d) / "part.step"
             file.write_text(source.write([(name, 0, 0)], name), encoding="ascii")
             alone[name] = load(file)
-    pin = alone[step_parts.END]
-    pin.apply_translation([*-pin.bounds.mean(0)[:2], -pin.bounds[0, 2]])
-    return {"link": chain_solid(snap_link_geometry.place(load(LINK_STEP))),
-            "start": chain_solid(snap_link_geometry.place(alone[step_parts.START])), "end": chain_solid(pin)}
+    return {"link": snap_link_geometry.place(load(LINK_STEP)),
+            "start": snap_link_geometry.place(alone[step_parts.START]), "end": alone[step_parts.END]}
 
 
 # ---- the scenes ----------------------------------------------------------------------------------------------------
@@ -202,12 +207,8 @@ SAME_HEIGHT = (("p-start", "p-link", "p-end"), ("snap-a", "snap-b"))
 
 # ---- the light -----------------------------------------------------------------------------------------------------
 
-KEY_WIDE, KEY_RAYS, SKY_RAYS = np.radians(8), 27, 54          # both a multiple of FINE squared
-KEY_LIGHT, SKY_LIGHT = 1.0, 0.62
-FILL, FILL_LIGHT = np.array([-0.45, -1.0, 0.35]), 0.16      # from the front, casting no shadow
-SHADOW = 0.44                               # how dark the table is where no light comes
+KEY_WIDE, KEY_RAYS, SKY_RAYS = np.radians(8), 27, 54          # as in web/src/print/snap/draw.ts
 CELL = 0.2                                  # the shadow maps' cells, mm
-FINE = 3                                    # the scene is drawn this many times larger, then brought down
 
 
 def _spiral(n: int) -> tuple[np.ndarray, np.ndarray]:
@@ -271,175 +272,46 @@ class Shade:
         return out
 
 
-# ---- drawing -------------------------------------------------------------------------------------------------------
+# ---- the moving picture's parts ------------------------------------------------------------------------------------
 
-LINE_PX = (0.67, 1.0)           # the lines' width: thinner where the parts are small, below LINE_FULL pixels to a mm
-LINE_FULL = 24
-PAD_MM = 20.0                   # room for the shadow, before what is empty is cut off
+def snap_parts() -> dict[str, dict[str, str]]:
+    """The three parts for web/src/print/snap/draw.ts, each array little-endian, in base64: `xyz` in 0.5 micrometers
+    (uint16, from the corner at (-20, -10, 0) mm), `normal` (int8) and how much of the sky each corner sees, `sky` (uint8),
+    the triangles' `corners` (uint16), the `edges`' ends (uint16, as xyz), and a coarse hull for the shadow, `shadow`
+    (uint16, three corners a triangle, as xyz)."""
+    def packed(a: np.ndarray, kind: str) -> str:
+        return base64.b64encode(np.ascontiguousarray(a).astype(kind).tobytes()).decode()
 
+    def at(p: np.ndarray) -> np.ndarray:
+        return np.round((p + [20, 10, 0]) * 2000)
 
-def raster(xyz: np.ndarray, w: int, h: int) -> tuple[np.ndarray, np.ndarray]:
-    """The triangle in front at each pixel, -1 for none, and how near the eye it is. xyz: x and y in pixels, y down."""
-    face, near = np.full((h, w), -1, np.int32), np.full((h, w), -np.inf, np.float32)
-    a, b, c = xyz[:, 0], xyz[:, 1], xyz[:, 2]
-    det = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
-    lo, hi = np.ceil(xyz[..., :2].min(1) - 0.5).astype(int), np.floor(xyz[..., :2].max(1) - 0.5).astype(int) + 1
-    for i in np.flatnonzero((det < -1e-9) & (hi > lo).all(1)):                  # y is down: these face the eye
-        (x0, y0), (x1, y1), (xc, yc, zc) = lo[i], hi[i], c[i]
-        x, y = np.arange(x0, x1) + 0.5 - xc, (np.arange(y0, y1) + 0.5 - yc)[:, None]
-        u = ((b[i, 1] - yc) * x + (xc - b[i, 0]) * y) / det[i]
-        v = ((yc - a[i, 1]) * x + (a[i, 0] - xc) * y) / det[i]
-        z = zc + u * (a[i, 2] - zc) + v * (b[i, 2] - zc)
-        at = near[y0:y1, x0:x1]
-        on = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6) & (z > at)
-        at[on] = z[on]
-        face[y0:y1, x0:x1][on] = i
-    return face, near
-
-
-def srgb(linear: np.ndarray) -> np.ndarray:
-    x = linear.clip(0, 1)
-    return 255 * np.where(x <= 0.0031308, 12.92 * x, 1.055 * x ** (1 / 2.4) - 0.055)
-
-
-def edges(solids: list[Solid], project: Callable[[np.ndarray], np.ndarray], near: np.ndarray, width: float) -> tuple[np.ndarray, np.ndarray]:
-    """(how much of each pixel a line covers, its color): the edges the eye sees, bit by bit."""
-    whole = np.concatenate([s.edges for s in solids])
-    bits = np.ceil(np.linalg.norm(whole[:, 1] - whole[:, 0], axis=1) / 0.15).astype(int).clip(1)
-    of = np.repeat(np.arange(len(whole)), bits)
-    k = (np.arange(len(of)) - np.repeat(np.cumsum(bits) - bits, bits))[:, None]
-    a, step = whole[of, 0], (whole[of, 1] - whole[of, 0]) / bits[of, None]
-    seg = project(np.stack([a + k * step, a + (k + 1) * step], 1))
-    stuff = np.concatenate([s.edge_stuff for s in solids])[of]
-    h, w = near.shape
-    # A bit is seen where its middle isn't behind what is drawn there, or right beside it.
-    mid = seg.mean(1)
-    x, y = mid[:, 0].astype(int).clip(1, w - 2), mid[:, 1].astype(int).clip(1, h - 2)
-    front = np.min([near[y + j, x + i] for i in (-1, 0, 1) for j in (-1, 0, 1)], 0)
-    seen = mid[:, 2] >= front - 0.06
-    cover, color = np.zeros((h, w), np.uint8), np.zeros((h, w, 3), np.float32)
-    ends = np.round(seg[..., :2] * 16 - 8).astype(np.int32)
-    for k in (WOOD, BLACK, WHITE):
-        mask = np.zeros((h, w), np.uint8)
-        for p, q in ends[seen & (stuff == k)]:
-            cv2.line(mask, p.tolist(), q.tolist(), 255, max(1, round(width * FINE)), cv2.LINE_AA, 4)
-        color[mask > 0] = LINE[k]
-        cover = np.maximum(cover, mask)
-    return cover / 255.0, color
-
-
-def draw(picture: Picture) -> Image.Image:
-    solids = picture.scene()
-    up, s = np.radians(picture.up), picture.scale
-    eye = np.array([0, -np.cos(up), np.sin(up)])
-    corners = np.concatenate([o.corners for o in solids])
-    view = np.array([[1, 0, 0], [0, -np.sin(up), -np.cos(up)], eye])            # right, down, towards the eye
-    flat = corners.reshape(-1, 3) @ view.T
-    pad = PAD_MM if picture.shadow else 0.0
-    lo = flat[:, :2].min(0) - pad
-    w, h = np.round((flat[:, :2].max(0) + pad - lo) * s).astype(int)
-
-    def project(p: np.ndarray) -> np.ndarray:
-        q = p @ view.T
-        return np.concatenate([(q[..., :2] - lo) * s * FINE, q[..., 2:]], -1)
-
-    seen = project(corners)
-    face, near = raster(seen, w * FINE, h * FINE)
-    shade, (key, sky) = Shade(corners), lights(picture.key)
-
-    # What is seen: where each pixel is on its triangle, and so the point, its normal and its light.
-    ys, xs = np.nonzero(face >= 0)
-    f = face[ys, xs]
-    a, b, c = (seen[f, k, :2] for k in range(3))
-    det = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
-    x, y = xs + 0.5 - c[:, 0], ys + 0.5 - c[:, 1]
-    u, v = ((b[:, 1] - c[:, 1]) * x + (c[:, 0] - b[:, 0]) * y) / det, ((c[:, 1] - a[:, 1]) * x + (a[:, 0] - c[:, 0]) * y) / det
-    k = np.stack([u, v, 1 - u - v], 1).clip(0, 1)[..., None]
-    normal = (np.concatenate([o.normals for o in solids])[f] * k).sum(1).astype(np.float32)
-    normal /= np.linalg.norm(normal, axis=1)[:, None].clip(1e-6)
-    point = (corners[f] * k).sum(1).astype(np.float32) + 0.15 * normal
-    # Each of the FINE x FINE points of a pixel takes its share of the rays, so that the pixel gets them all.
-    direct, soft, open_sky = (np.zeros(len(f), np.float32) for _ in range(3))
-    share = (ys % FINE) * FINE + xs % FINE
-    for turn in range(FINE**2):
-        mine = np.flatnonzero(share == turn)
-        p, n = point[mine], normal[mine]
-        for d in key[turn::FINE**2]:
-            direct[mine] += (n @ d).clip(0) * (shade.lit(p, d) if picture.shadow else 1) * FINE**2 / len(key)
-        for d in sky[turn::FINE**2]:
-            falls = (n @ d).clip(0) / d[2] * FINE**2 / len(sky)                 # the rays lie thick by d[2] already
-            soft[mine] += falls * shade.lit(p, d)
-            open_sky[mine] += falls
-    around = (soft / open_sky.clip(1e-3)).clip(0, 1)                            # how much of its sky a point sees
-    # The fill, and what the table gives back from below, more the more a face looks down.
-    fill = (FILL_LIGHT * (normal @ (FILL / np.linalg.norm(FILL))).clip(0) + 0.16 * (1 - normal[:, 2]) / 2) * (0.3 + 0.7 * around)
-    stuff = np.concatenate([o.stuff for o in solids])[f]
-    half = np.array(picture.key) / np.linalg.norm(picture.key) + eye
-    gleam = (normal @ (half / np.linalg.norm(half))).clip(0) ** 26 * np.array([0.03, 0.05, 0.012])[stuff] * (0.35 + direct)
-    grazing = (1 - (normal @ eye).clip(0, 1)) ** 4 * np.array([0.022, 0.0, 0.0])[stuff] * around
-    light = KEY_LIGHT * direct + SKY_LIGHT * soft.clip(0, 1.4) + fill
-    colors = srgb(ALBEDO[stuff] * light[:, None] + (gleam + grazing)[:, None])
-
-    big = np.zeros((h * FINE, w * FINE, 4), np.float32)
-    big[ys, xs, :3], big[ys, xs, 3] = colors, 1
-    cover, line = edges(solids, project, near, LINE_PX[s >= LINE_FULL])
-    cover = (cover * big[..., 3])[..., None] * 0.8                              # lines stay on the part
-    big[..., :3] = big[..., :3] * (1 - cover) + line * cover * big[..., 3:]
-    small = big.reshape(h, FINE, w, FINE, 4).mean((1, 3))                       # premultiplied: empty is 0
-
-    table = np.zeros((h, w), np.float32)
-    if picture.shadow:
-        # As finely as the shadow maps are, then as large as the picture.
-        gw, gh = int(w / s / CELL), int(h / s / CELL)
-        gx, gy = np.meshgrid((np.arange(gw) + 0.5) * w / gw / s + lo[0], -((np.arange(gh) + 0.5) * h / gh / s + lo[1]) / np.sin(up))
-        ground = np.stack([gx.ravel(), gy.ravel(), np.zeros(gw * gh)], 1).astype(np.float32)
-        got = KEY_LIGHT * np.mean([shade.lit(ground, d) for d in key], 0) + SKY_LIGHT * np.mean([shade.lit(ground, d) for d in sky], 0)
-        table = (SHADOW * (1 - got / (KEY_LIGHT + SKY_LIGHT))).reshape(gh, gw).astype(np.float32)
-        table = cv2.resize(cv2.GaussianBlur(table, (0, 0), 0.9), (w, h), interpolation=cv2.INTER_CUBIC)
-        table = ((table - 0.035) / 0.965).clip(0)                               # it ends, not far off
-    ink = np.zeros((h, w), np.float32)
-    if picture.arrow:
-        corners_at = project(np.c_[picture.arrow(), np.zeros(len(picture.arrow()))])[:, :2]
-        fine = np.zeros((h * FINE, w * FINE), np.uint8)
-        cv2.fillPoly(fine, [np.round(corners_at * 16 - 8).astype(np.int32)], 255, cv2.LINE_AA, 4)
-        ink = fine.reshape(h, FINE, w, FINE).mean((1, 3)).astype(np.float32) / 255
-    under = 1 - small[..., 3]                                                   # how much of the table is seen
-    alpha = small[..., 3] + (ink + table * (1 - ink)) * under
-    rgb = (small[..., :3] + INK * (ink * under)[..., None]) / alpha[..., None].clip(1e-4)
-    out = np.dstack([rgb, alpha * 255]).round().clip(0, 255).astype(np.uint8)
-    out[out[..., 3] == 0] = 0
-    ys, xs = np.nonzero(out[..., 3] > 3)
-    return Image.fromarray(out[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-
-
-def render(name: str) -> tuple[str, Image.Image]:
-    return name, draw(PICTURES[name])
+    # As coarse as the picture bears: the shallowest edge of the parts is 16.7 degrees, so a facet may turn 14.
+    fine, coarse = part_meshes(0.05, 0.245), part_meshes(0.3, 1.2)
+    _, sky = lights((0.0, 0.0, 1.0))
+    out = {}
+    for name, mesh in fine.items():
+        part = chain_solid(mesh, np.radians(15))
+        corners, normals = part.corners.reshape(-1, 3), part.normals.reshape(-1, 3)
+        normals = normals / np.linalg.norm(normals, axis=1)[:, None]
+        # A corner once for each way it faces.
+        _, first, index = np.unique(np.c_[at(corners), np.round(normals * 50)], axis=0, return_index=True, return_inverse=True)
+        point, normal = corners[first], normals[first]
+        shade, p = Shade(part.corners), (point + 0.15 * normal).astype(np.float32)
+        seen = sum((normal @ d).clip(0) / d[2] * shade.lit(p, d) for d in sky) / len(sky)
+        out[name] = {"xyz": packed(at(point), "<u2"), "normal": packed(np.round(normal * 127), "i1"),
+                     "sky": packed(np.round(seen.clip(0, 1) * 255), "u1"), "corners": packed(index, "<u2"),
+                     "edges": packed(at(part.edges), "<u2"), "shadow": packed(at(coarse[name].triangles.reshape(-1, 3)), "<u2")}
+    return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("names", nargs="*", metavar="PICTURE", help=f"which, of {', '.join(PICTURES)}; all if none is named")
-    ap.add_argument("--out", type=Path, help="write them here, not into the site")
+    ap.add_argument("--out", type=Path, default=SNAP_PARTS.parent, help="the folder for parts.json, if not the site's")
     a = ap.parse_args()
-    if unknown := set(a.names) - set(PICTURES):
-        ap.error(f"no such picture: {', '.join(sorted(unknown))}. There are {', '.join(PICTURES)}")
-    names = a.names or list(PICTURES)
-    # Those of one height are made together; the largest pictures come first.
-    group = {n: g for g in SAME_HEIGHT for n in g}
-    todo = [n for n in reversed(PICTURES) if set(group.get(n, [n])) & set(names)]
-    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")            # for the processes: one picture each, not one matrix
-    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1), mp_context=get_context("spawn")) as pool:
-        made = dict(pool.map(render, todo))
-    for name in names:
-        im = made[name]
-        tallest = max(made[n].height for n in group.get(name, [name]))
-        im = im.crop((0, im.height - tallest, im.width, im.height))
-        folder = a.out or PICTURES[name].folder
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{name}.webp"
-        im.save(path, quality=88, alpha_quality=90, method=6)
-        shown = path.resolve()
-        print(f'{shown.relative_to(ROOT) if shown.is_relative_to(ROOT) else shown}: width="{im.width}" height="{im.height}", {path.stat().st_size / 1024:.0f} KB')
+    path = a.out / SNAP_PARTS.name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(snap_parts(), indent=1) + "\n", encoding="utf-8")
+    print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

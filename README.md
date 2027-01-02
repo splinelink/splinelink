@@ -50,12 +50,12 @@ Two earlier designs, an assembled chain with O-rings and a print-in-place chain,
 
 ### Remix the chain
 
-Two STEP files in [`models/`](models/) hold the design:
+The design is in [`models/`](models/):
 
 | File | What it is for |
 |---|---|
-| [`3DP_Link_Ver_MF.step`](models/3DP_Link_Ver_MF.step) | **Modifying the design.** The link as designed, with a straight sleeve. |
-| [`3DP_Link_Ver_MF_deskew.step`](models/3DP_Link_Ver_MF_deskew.step) | **Printing.** The same link with its sleeve tilted 1° to correct the twist that printing adds, and the chain's start link and end pin. The files on [splinelink.com/print/](https://splinelink.com/print/) are made from this one. |
+| [`3DP_Link_Ver_MF_DESIGN_Version_1JAN2027.step`](models/3DP_Link_Ver_MF_DESIGN_Version_1JAN2027.step) | **Modifying the design.** The link as designed, with a straight sleeve. |
+| [`3DP_Link_Ver_MF_Print_Version_1JAN2027.3mf`](models/3DP_Link_Ver_MF_Print_Version_1JAN2027.3mf) | **Printing.** The same link with its sleeve tilted 1° to correct the twist that printing adds, and the chain's start link and end pin. The files on [splinelink.com/print/](https://splinelink.com/print/) are made from this one. The same parts are there as a [STEP file](models/3DP_Link_Ver_MF_Print_Version_1JAN2027.step). |
 
 If you share your version, give it a name of its own and say that it is based on splinelink. You can't sell prints, kits or the files ([license](#license)).
 

@@ -5,6 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
+from splinelink import scene_snap
 from splinelink.chain import ChainSpec, default_chain_path, load_chain_spec, pins_from_turns
 from splinelink.detect import detect_fiducials
 from splinelink.fiducials import ARUCO, BULLSEYE, RING_X, chain_design, marker_cells
@@ -142,7 +143,9 @@ def _bent(spec) -> np.ndarray:
 def test_perfect_snap_fit_rims_sit_on_the_true_pins(snap, overrides):
     env = replace(PRESETS["ideal"], **{**SMALL, **overrides})
     scene = render_scene(_bent(snap), snap, env, seed=1)
-    assert _centres_error(scene, snap).max() < 0.2
+    # The cups' shading, brighter on the side the camera sees near the rim, draws the centres by up to 0.5 px (0.08 mm)
+    # towards the photo's middle or off it; flat heads, lit evenly, were within 0.2. Measured, it is 0.03 mm at the worst pin.
+    assert _centres_error(scene, snap).max() < 0.5
 
 
 def test_the_mesh_and_the_sliced_chain_have_one_outline(snap):
@@ -155,8 +158,8 @@ def test_the_mesh_and_the_sliced_chain_have_one_outline(snap):
     assert np.sum(a & b) / np.sum(a | b) > 0.93
 
 
-def test_a_lamp_reflected_in_the_chain_lights_stripes_in_the_head_tops(snap):
-    """The known difficulty of black, glossy heads (docs/open-items.md, item 1)."""
+def test_a_lamp_reflected_in_the_chain_leaves_the_cups_dark(snap):
+    """What the cups are for: a flat, glossy head lights up as far as its rim, a cup has a glint on its wall or its floor."""
     def holes(name):
         env = replace(PRESETS[name], image_size=(2000, 1500), px_per_mm=10.0, background="grey")
         scene = render_scene(s_curve_pins(snap)[2:8], replace(snap, n_pins=6), env, seed=1)
@@ -164,8 +167,26 @@ def test_a_lamp_reflected_in_the_chain_lights_stripes_in_the_head_tops(snap):
         return [scene.image[int(y) - half:int(y) + half, int(x) - half:int(x) + half] for x, y in scene.pins_px]
 
     plain, lit = holes("daylight"), holes("glossy-print")
-    assert np.mean([h.mean() for h in lit]) > 1.5 * np.mean([h.mean() for h in plain])
-    assert np.mean([h.std() for h in lit]) > 2 * np.mean([h.std() for h in plain])
+    assert np.mean([h.mean() for h in lit]) < 1.2 * np.mean([h.mean() for h in plain])
+    assert max(h.max() for h in lit[1:]) > 2 * np.median(lit[1:])           # the glint
+
+
+def test_the_table_shows_through_the_start_links_tube(snap):
+    """Looking straight down it, under a lamp overhead: the paper at its foot, unless a floor closes the tube."""
+    pins = s_curve_pins(snap)[:6]
+    away = pins.mean(axis=0) - pins[0]
+    env = replace(PRESETS["ideal"], image_size=(2000, 1500), px_per_mm=8.0, tilt_deg=0.0, roll_deg=0.0, ambient=0.4, pla_gloss=0.0,
+                  offset_frac=(2 * away[0] * 8 / 2000, -2 * away[1] * 8 / 1500), lamp_mm=(-away[0], -away[1], 1500.0))
+
+    def hole() -> float:
+        scene = render_scene(pins, replace(snap, n_pins=6), env, seed=1)
+        x, y = scene.pins_px[0].astype(int)
+        return float(scene.image[y - 8:y + 8, x - 8:x + 8].mean())
+
+    open_tube = hole()
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(scene_snap._Faces, "start_link", "floor")
+        assert open_tube > 2 * hole()
 
 
 def test_the_snap_fit_chain_renders_in_every_kind_of_environment(snap):

@@ -18,17 +18,35 @@
 .parts img { max-height: 176px; }
 .parts figcaption b { font: 500 20px/1.2 var(--f-data); margin-right: 6px; }
 .recipe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 10px; }
-.recipe .pic { margin-top: 6px; padding: 0; }
+.looks { display: grid; gap: 16px; margin-top: 6px; }
+.recipe .pic { padding: 0; }
 .recipe svg { display: block; width: 100%; }
-.join { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
-.join .pic { height: 250px; }
-.join img { max-height: 210px; }
+.join { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 28px; align-items: center; margin-top: 16px; }
+/* The renders, or the moving picture in their place (src/print/snap/demo.ts): then the whole of it is a button. */
+#snap { position: relative; aspect-ratio: 8 / 5; grid-template-columns: 7fr 5fr; gap: 16px; }
+#snap canvas, #snap button, #snap output { position: absolute; display: none; }
+#snap.moving { cursor: pointer; }
+#snap.moving img { visibility: hidden; }
+#snap.moving canvas { display: block; inset: 0; width: 100%; height: 100%; }
+#snap.moving button, #snap.moving output:not(:empty) { display: block; bottom: 8px; background: var(--card); color: var(--ink); border: 1px solid var(--rule-2);
+  border-radius: var(--radius); padding: 7px 12px; font-size: 14.5px; line-height: 1.4; }
+#snap button { right: 8px; }
+#snap button:hover { background: var(--key); }
+#snap button:disabled { visibility: hidden; }
+#snap output { left: 8px; }
+/* A finger's worth round the button. */
+#snap button::after { content: ""; position: absolute; inset: -8px; }
+.join ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 14px; }
+.join li { counter-increment: step; position: relative; padding-left: 34px; transition: color .25s; }
+.join li::before { content: counter(step); position: absolute; left: 0; top: 0; font: 500 20px/1.2 var(--f-data); }
+.join li b { font-weight: 600; }
+.join ol.moving li:not(.on) { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .join li { transition: none; } }
 @media (max-width: 760px) {
   .recipe, .join { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #snap { aspect-ratio: 7 / 5; padding: 10px; }
   .parts { gap: 8px; }
   .parts .pic { height: 104px; padding: 6px; }
   .parts img { max-height: 92px; }
-  .join .pic { height: 190px; }
-  .join img { max-height: 160px; }
   .for-phone .btn { width: 100%; }
 }

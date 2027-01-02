@@ -550,15 +550,16 @@ def _accept(fit: dict, target_ratio: float, polarity: int) -> Fiducial | None:
     )
 
 
-def _dedupe(rings: list[Fiducial]) -> list[Fiducial]:
+def _dedupe(rings: list[Fiducial], loose=lambda r: False) -> list[Fiducial]:
+    """One of those that lie together: the largest, a loose one only if there is no other. Largest first."""
     kept: list[Fiducial] = []
     claims = _Claims()
-    for r in sorted(rings, key=lambda r: -r.outer_axes_px[1]):
+    for r in sorted(rings, key=lambda r: (loose(r), -r.outer_axes_px[1])):
         if all(np.hypot(r.center_px[0] - k.center_px[0], r.center_px[1] - k.center_px[1])
                > 0.5 * k.outer_axes_px[1] or r.polarity != k.polarity for k in claims.near(r.center_px, kept)):
             kept.append(r)
             claims.add(r.center_px, 0.5 * r.outer_axes_px[1], r)
-    return kept
+    return sorted(kept, key=lambda r: -r.outer_axes_px[1])
 
 
 # ---------------------------------------------------------------------------
@@ -757,10 +758,16 @@ def detect_rims(image: np.ndarray, inner_outer_ratio: float, min_diameter_px: fl
         for notched in (False, True):
             alike = [c for c in group if c.notched == notched]
             r = _refine_rim(grayf, inverted, min(alike, key=lambda c: c.scale), inner_outer_ratio) if alike else None
-            if r is not None and not (notched and r.residual_px > max(0.6, _NOTCHED_RESIDUAL * r.inner_axes_px[1])):
+            if r is not None and not (notched and _loose(r)):
                 rims.append(r)
                 break
-    return _dedupe(rims)
+    return _dedupe(rims, _loose)
+
+
+def _loose(rim: Fiducial) -> bool:
+    """Whether its edge is further from its ellipse than a real rim's. Such a fit gives way to a close one of the same
+    rim: on a coarse level a dark hole may run together with the dark beside the rim, and the two make a larger one."""
+    return rim.residual_px > max(0.6, _NOTCHED_RESIDUAL * rim.inner_axes_px[1])
 
 
 # On the quarter and eighth size levels a pixel belongs to a hole up to this

@@ -34,24 +34,22 @@
             type="button" data-step="1" aria-label="One pin more">+</button><button type="button" data-step="-1" aria-label="One pin fewer">−</button></div></div>
         <div aria-live="polite"><span class="lg">Length</span><b id="length">16.5 cm</b></div>
       </div>
-      <!-- PLACEHOLDER: the ready-to-print 3MF is still to come, and is to be the main download. Once it is in models/ and
-           scripts/assets.py copies it, point this button at it and say 3MF beside it. -->
-      <div class="keys" id="plate"><a class="btn heavy" data-file="plate" href="../models/3DP_Link_Ver_MF_deskew_13_pins.step" download>Download the print file</a>
-        <span class="small">STEP<span data-size="plate"></span><br>All 13 parts, arranged on one plate</span></div>
+      <div class="keys" id="plate"><a class="btn heavy" data-file="plate" href="../models/3DP_Link_Ver_MF_Print_Version_1JAN2027_13_pins.3mf" download>Download the print file</a>
+        <span class="small">3MF<span data-size="plate"></span><br>All 13 parts, arranged on one plate</span></div>
       <!-- Any other number of pins: each part's own file, to lay out as many as it takes. -->
       <div class="own" id="own" hidden>
         <p>Download each part, then set the number of copies in your slicer.</p>
         <ul>
-          <li><b data-count="start">1×</b><span>start link</span><a class="btn" data-file="start" href="../models/3DP_Link_Ver_MF_deskew_start_link.step"
-            download aria-label="Download the start link">Download</a><span class="small">STEP<span data-size="start"></span></span></li>
-          <li><b data-count="link">11×</b><span>link</span><a class="btn" data-file="link" href="../models/3DP_Link_Ver_MF_deskew_link.step"
-            download aria-label="Download the link">Download</a><span class="small">STEP<span data-size="link"></span></span></li>
-          <li><b data-count="end">1×</b><span>end pin</span><a class="btn" data-file="end" href="../models/3DP_Link_Ver_MF_deskew_end_pin.step"
-            download aria-label="Download the end pin">Download</a><span class="small">STEP<span data-size="end"></span></span></li>
+          <li><b data-count="start">1×</b><span>start link</span><a class="btn" data-file="start" href="../models/3DP_Link_Ver_MF_Print_Version_1JAN2027_start_link.3mf"
+            download aria-label="Download the start link">Download</a><span class="small">3MF<span data-size="start"></span></span></li>
+          <li><b data-count="link">11×</b><span>link</span><a class="btn" data-file="link" href="../models/3DP_Link_Ver_MF_Print_Version_1JAN2027_link.3mf"
+            download aria-label="Download the link">Download</a><span class="small">3MF<span data-size="link"></span></span></li>
+          <li><b data-count="end">1×</b><span>end pin</span><a class="btn" data-file="end" href="../models/3DP_Link_Ver_MF_Print_Version_1JAN2027_end_pin.3mf"
+            download aria-label="Download the end pin">Download</a><span class="small">3MF<span data-size="end"></span></span></li>
         </ul>
       </div>
     </div>
-    <div class="pic"><img src="../src/pages/img/flat.webp" width="1552" height="506" alt="The chain, thirteen black links with white rims, holding the shape of a molding"></div>
+    <div class="pic"><img src="../src/pages/img/flat.webp" width="1573" height="532" alt="The chain, thirteen black links with white rims, holding the shape of a molding"></div>
   </div>
 
   <p>To see how splinelink works before you print, <a href="../#try">try it with a virtual chain</a> on a computer.</p>
@@ -66,9 +64,9 @@
 
   <h2 id="print">Print</h2>
   <div class="parts">
-    <figure><div class="pic"><img src="../src/print/img/p-start.webp" width="812" height="472" alt=""></div><figcaption><b data-count="start">1×</b>start link</figcaption></figure>
-    <figure><div class="pic"><img src="../src/print/img/p-link.webp" width="811" height="472" alt=""></div><figcaption><b data-count="link">11×</b>link</figcaption></figure>
-    <figure><div class="pic"><img src="../src/print/img/p-end.webp" width="481" height="472" alt=""></div><figcaption><b data-count="end">1×</b>end pin</figcaption></figure>
+    <figure><div class="pic"><img src="../src/print/img/p-start.webp" width="815" height="483" alt=""></div><figcaption><b data-count="start">1×</b>start link</figcaption></figure>
+    <figure><div class="pic"><img src="../src/print/img/p-link.webp" width="816" height="483" alt=""></div><figcaption><b data-count="link">11×</b>link</figcaption></figure>
+    <figure><div class="pic"><img src="../src/print/img/p-end.webp" width="499" height="483" alt=""></div><figcaption><b data-count="end">1×</b>end pin</figcaption></figure>
   </div>
   <div class="recipe">
     <table class="kv"><tbody>
@@ -76,12 +74,22 @@
       <tr><th scope="row">Links</th><td>black PETG</td></tr>
       <tr><th scope="row">Rims</th><td>white PETG<small>the top 0.4 mm</small></td></tr>
       <tr><th scope="row">Change to white at</th><td>12.65 mm<small>check the height in your slicer's preview</small></td></tr>
-      <!-- PLACEHOLDER: the walls, infill, temperatures and print orientation, once known (docs/open-items.md, Before launch), a row each. -->
+      <tr><th scope="row">Walls</th><td>3</td></tr>
+      <tr><th scope="row">Top and bottom layers</th><td>5 and 4</td></tr>
+      <tr><th scope="row">Infill</th><td>10% gyroid</td></tr>
+      <tr><th scope="row">Nozzle</th><td>240 °C</td></tr>
+      <tr><th scope="row">Bed</th><td>90 °C<small>85 °C for the first layer</small></td></tr>
+      <tr><th scope="row">Orientation</th><td>rims up<small>as the parts are in the files</small></td></tr>
+      <tr><th scope="row">Supports and brim</th><td>none</td></tr>
     </tbody></table>
-    <div class="pic"><svg viewBox="0 0 300 176" role="img" aria-label="A link from the side. The rim, which is the top 0.4 mm, is white.">
-      <image href="../src/print/img/side.webp" x="60" y="22" width="222"/>
-      <path d="M8 27H292" stroke="#c9420a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="8" y="17" font-size="10.5" fill="#151515">white above 12.65 mm</text>
+    <div class="looks">
+      <div class="pic"><svg viewBox="0 0 300 176" role="img" aria-label="A link from the side. The rim, which is the top 0.4 mm, is white.">
+      <image href="../src/print/img/side.webp" x="60" y="22.5" width="222"/>
+      <path d="M8 26.6H292" stroke="#c9420a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="8" y="17" font-size="10.5" fill="#151515">white above 12.65 mm</text>
       <path d="M8 155H292" stroke="#6a6a64"/><text x="8" y="168" font-size="10.5" fill="#4a4a46">print bed</text></svg></div>
+      <figure><div class="pic full"><img src="../src/print/img/printed-parts.webp" width="1200" height="864" loading="lazy" alt="A link, a start link and an end pin as they are printed, standing with their white rims up"></div>
+        <figcaption class="small">The start link is at the back on the left, the end pin is at the back on the right, and a link is in front. The pictures of the chain on this page are computer renderings of its 3D model.</figcaption></figure>
+    </div>
   </div>
   <p class="small">Only these materials and settings have been tested. Others may work. If your chain isn't white on black, choose its colors in the
     phone settings.</p>
@@ -90,8 +98,21 @@
 
   <h2 id="assemble">Assemble chain</h2>
   <div class="join">
-    <figure><div class="pic"><img src="../src/print/img/snap-a.webp" width="723" height="497" alt="Two links apart. The pin of one link points into the opening of the hook on the other link, and an arrow shows the direction to push."></div><figcaption>Point the pin of the next link into the opening of the hook, with the link straight behind its pin. Push the link in that direction until the hook snaps around the pin, just below the head of the pin.</figcaption></figure>
-    <figure><div class="pic"><img src="../src/print/img/snap-b.webp" width="521" height="497" alt="The two links joined and still folded together"></div><figcaption>The two links are still folded together after they snap. Unfold them, then add the next link the same way. Begin with the start link and finish with the end pin.</figcaption></figure>
+    <!-- The moving picture (src/print/snap/). The two renders stand there until it runs, and for good with reduced motion. -->
+    <div class="pic" id="snap">
+      <img src="../src/print/img/snap-a.webp" width="720" height="509" alt="Two links apart. The pin of one link points into the opening of the hook on the other link, and an arrow shows the direction to push.">
+      <img src="../src/print/img/snap-b.webp" width="516" height="509" alt="The two links joined and still folded together">
+      <canvas role="img" aria-label="Links snap onto the chain one after another. Each link meets the hook in a straight line and doesn't go in, turns until it is folded back with its pin pointing into the opening of the hook, snaps in, and unfolds."></canvas>
+      <output></output>
+      <button type="button">Add the end pin</button>
+    </div>
+    <ol id="snap-steps">
+      <li><b>Fold the next link back,</b> until its pin points into the opening of the hook and the link lies straight behind its pin. A link held in
+        line with the chain doesn't snap in.</li>
+      <li><b>Push the link in</b> along its own length, until the hook snaps around the pin, just below the head of the pin.</li>
+      <li><b>Unfold the link,</b> then add the next link the same way.</li>
+      <li><b>Finish with the end pin.</b> The first part of the chain is the start link.</li>
+    </ol>
   </div>
 
   <h2 id="calibrate">Calibrate the chain</h2>

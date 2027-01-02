@@ -7,6 +7,7 @@
 .now #stock { font-weight: 600; white-space: nowrap; }
 .now #stock:not(:empty) { margin-left: 16px; }
 .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; pointer-events: none; }
+.wrapped { max-width: 640px; margin-top: 20px; }
 .box { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
 .box .pic { height: 230px; }
 .box img { max-height: 190px; }
@@ -24,6 +25,6 @@
 @media (max-width: 760px) {
   .box { grid-template-columns: minmax(0, 1fr); }
   .hero { display: flex; flex-direction: column; align-items: stretch; }
-  .hero .pic { order: -1; }
+  .hero figure { order: -1; }
   .vs { font-size: 15px; }
 }

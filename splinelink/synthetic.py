@@ -69,7 +69,7 @@ def circle_wrap_pins(spec: ChainSpec, radius_mm: float, concave: bool = False) -
 
 
 # The snap-fit chain's relief, mm below the top of its rims (the link
-# 3DP_Link_Ver_MF, 2026-11-17; numbers from experiments/snap_link_geometry.py).
+# 3DP_Link_Ver_MF, 2027-01-01; numbers from experiments/snap_link_geometry.py).
 # Each pin hangs from a head, a cone that narrows downwards 16.7 degrees from
 # vertical: the rim's full width at the rim's foot, 3.15 mm radius at the
 # head's foot. Under the head the next link's sleeve, its outside a zigzag
@@ -81,6 +81,9 @@ SNAP_HEAD_FOOT_MM = 4.55
 SNAP_HEAD_SLOPE = 0.3            # radius lost per mm down (tan 16.7 degrees)
 SNAP_PIN_MM = 3.0                # the pin's radius below the head (the first pin has no sleeve)
 SNAP_ARM_MM = 5.0                # arm width
+# The cup in every head's top, against glare: a cone from the rim's hole down to a small flat floor.
+SNAP_CUP_FLOOR_MM = 5.4          # below the rim's top
+SNAP_CUP_FLOOR_RADIUS_MM = 0.5
 # The sleeve's outside: (depth, how much narrower than its widest).
 SNAP_SLEEVE_PROFILE = ((5.07, 0.71), (5.95, 0.0), (8.40, 0.71), (10.9, 0.0), (12.6, 0.0), (13.05, 0.11))
 SNAP_SLEEVE_MM = SNAP_SLEEVE_PROFILE[0][0]     # the sleeve tops
@@ -109,9 +112,12 @@ def render_snap_photo(
     chain is drawn as a stack of flat slices, deepest first, each put where
     the camera sees it on the rim plane (z = 0, where pins_mm are): sleeves
     and arms, the heads, then the white rims with their 0.4 mm walls.
-    The chain starts with the start link, whose pin is a plain column as
+    The chain starts with the start link, whose pin is a straight tube as
     wide as its rim down to the table, and ends with the end pin, a lone
-    pin and head in the last link's sleeve (3DP_Link_Ver_MF_deskew.step).
+    pin and head in the last link's sleeve (models/README.md). There is no
+    light and shade here, so what the rims' holes show, a head's cup or the
+    table deep in the start link's tube (7% of the sky reaches it), is all
+    the link's own gray; scene_snap.py lights both.
 
     link_gray and rim_gray override the chain's shades (_shades). Given as
     (R, G, B), any of the table, link, rim or noise makes a colour photo,
@@ -160,7 +166,7 @@ def render_snap_photo(
             sleeve = spec.half_width_mm - float(np.interp(depth_mm, sleeve_d, sleeve_dr))
         head = spec.fiducial_mm / 2 - SNAP_HEAD_SLOPE * (depth_mm - SNAP_RIM_MM)
         for k, p in enumerate(pins_mm):
-            if k == 0:                                  # the start link: a plain column as wide as the rim, to the table
+            if k == 0:                                  # the start link: a tube as wide as the rim, to the table
                 disc(mask, p, spec.fiducial_mm / 2)
             elif depth_mm <= SNAP_HEAD_FOOT_MM:
                 disc(mask, p, head)

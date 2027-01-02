@@ -9,7 +9,7 @@ What should be done. What might be done later is in [future-work.md](future-work
 | | What | Needs | Where |
 |---|---|---|---|
 | 1 | **Android.** The first readings were poor: 1–2 frames a second on one phone, and no lock on a Galaxy until its lens was set. Changed since (2026-12-26), not tried on a phone | an Android phone | *Android, in one sitting* |
-| 2 | **What the pages need for launch:** Stripe, the 3MF, print settings, photographs | the owner | *Before launch* |
+| 2 | **What the pages need for launch:** Stripe, photographs | the owner | *Before launch* |
 | 3 | **What is new on the phone page since 2026-12-02,** mostly not tried on a phone | an iPhone | *iPhone: what is new* |
 | 4 | **The add-ins:** Onshape's feature has never been run, and nothing has been tried in Fusion on a Mac | Onshape, a Mac | *Workflow and CAD* |
 | 5 | **The rest of the move to splinelink.com:** add-ins | the owner | *The move to splinelink.com* |
@@ -32,7 +32,7 @@ The site, the relay, the redirects from the old addresses, email and the guards 
 - **A pipe of about 45 mm across:** the chain's two ends then sit one pitch apart, and nothing tells the opening between them from a link, so the curve can be cut in the wrong place (2026-12-26, simulated).
 - **Focal length.** The iPhone 16 Pro's camera data says 24 mm and is about 5% short: plaque photos fit best at about 25.0 mm (24.2–26.7), a provisional figure from half-size uploads of one phone. In simulation a 2% focal error costs up to 0.05 mm at 25° of tilt and 0.11 mm at 40°; 5% costs up to 0.12 and 0.27 mm. To settle it: 4–6 full-size photos of the S plaque at 30–40° on the test page, then a correction for each lens. Firefox, which measures a video frame with a remembered focal length, has not been compared.
 - **Lens distortion.** Near the edge of the frame the S plaque measured 0.33–0.64 mm at worst, against 0.08–0.20 mm in the center, both with the best-fit focal length. Fit it from plaque photos taken in the corners. Until then, keep the chain near the middle.
-- **Black, glossy head tops** reflect lamps, and rims are then lost (improved 2026-11-30 and 2026-12-28, not cured). Matte tops would remove the cause. Cup-shaped heads are on trial: *Snap-fit chain hardware*.
+- **Black, glossy head tops** reflect lamps, and rims are then lost (improved 2026-11-30 and 2026-12-28, not cured). Matte tops would remove the cause. The heads have cups since 2027-01-01, which in simulation mends nearly all of it; not seen on a real chain yet: *Snap-fit chain hardware*.
 - **How white the rims are.** The simulator assumes that they reflect 85% of what thick white plastic does ([cv-robustness.md](cv-robustness.md)). A photo of a real print beside a thick white one would settle it.
 - **The bend limit** (`max_bend_deg: 110`) stays until real photos say otherwise: in simulation some bends of 100–102° read as cut, with a warning, at 35–40° of tilt.
 - **The rest of the test series:** the gauges (phase 2) with the current chain, and creep.
@@ -40,9 +40,11 @@ The site, the relay, the redirects from the old addresses, email and the guards 
 
 ## Snap-fit chain hardware
 
-The launch chain is frozen: `models/3DP_Link_Ver_MF_deskew.step` with its start link and end pin, and its bend stops as they are. Its measured pitch and pin diameter are in [snap-chain.md](snap-chain.md), *The owner's print, measured*. Still to learn from real chains:
+The chain for launch is the version of 2027-01-01 (cups in the heads, a hollow start link; [snap-chain.md](snap-chain.md)), its bend stops as they are. The measured pitch and pin diameter are the version before's (*The owner's print, measured*). Still to learn from real chains:
 
-- [ ] **Flat or cup-shaped heads, under an overhead light** (2026-12-28; needs a chain of each). The cups are on trial against glare and are not in `models/`; what the simulation says of them is in [snap-chain.md](snap-chain.md), *Cup-shaped heads*. Lay a flat-head and a cup-head chain side by side under a ceiling light and take one photo from straight above and one at about 25°: how many pins does each give? If another cup is printed, give it a floor of 1–2 mm. The photos also decide whether the coach gets a message for an overhead light's glare (holes that turn bright: "move the phone to one side"), and set its limit.
+- [ ] **The start link's open tube, on a real chain.** It stays open (the owner, 2027-01-02). In simulation the table shows through it under an overhead lamp, which costs the start pin in 3 of 161 photos ([snap-chain.md](snap-chain.md), *The cups and the tube in simulated photos*). Try it: white paper, a ceiling light right above, the phone over the start link. Does the page find all 13 pins? If the link ever changes, its files go through the two scripts there, then the site's pictures are made again (`web/README.md`, *Pictures*).
+- [ ] **Calibrate the new print** (2027-01-01's version). Until then its card is taken to be the last one's, 12.94 mm and 8.88 mm.
+- [ ] **The cups under an overhead light.** Lay the chain beside one with flat heads and take one photo from straight above and one at about 25°: how many pins does each give? The photos also decide whether the coach gets a message for an overhead light's glare (holes that turn bright: "move the phone to one side"), and set its limit.
 - **Pitch from link to link.** How even is it, and does it drift with wear? An error in the pitch goes straight into the curve's size.
 - **Joint friction.** Does the snap clip hold a pose firmly and evenly across the joints, and does its grip relax with use (PLA creep)?
 - **Lengths other than 13 pins.** `/print/` offers 7 to 100 (D40). In simulation all of them measure, with the worst pin 0.06 mm off at 100. No real chain of another length has been tried, nor the camera view on a long one.
@@ -158,10 +160,9 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
 
 **Print page**
 
-- [ ] **The ready-to-print 3MF** in `models/`, which has only STEP and STL files now. The page offers the 13-pin STEP until then.
-- [ ] **Print settings:** walls, infill, temperatures and print orientation. There is no tuned profile at launch, so people will rely on them.
-- [ ] **The 13-pin file in a slicer** (D40; checked in a CAD kernel only). Does it come in ready to print, or does the slicer ask to split it? And is the color change at 12.65 mm right in the preview? The height is worked out from the model as it is laid to print, and the page tells people to check it.
-- [ ] **Snapping the links together:** what breaks a link. The page shows how they go together (the owner's photos, 2026-12-23).
+- [ ] **The 13-pin 3MF in a slicer** (D42; its meshes are closed and level, and PrusaSlicer 2.7.2 on the command line slices it as 13 separate parts, all on the bed; not seen in a slicer's window). Does it come in ready to print? And is the color change at 12.65 mm right in the preview? The height is worked out from the model as it is laid to print, and the page tells people to check it.
+- [ ] **Snapping the links together:** what breaks a link.
+- [ ] **The moving picture of the snap, on real devices** (D52; seen in Chromium only). On the iPhone and on an Android phone, under *Assemble chain* on `/print/`: does it run smoothly, and is it clear without reading the steps that a link has to be folded back? Tap it: does the end pin go on?
 
 **Privacy**
 
@@ -179,7 +180,7 @@ On the live site since 2026-12-22 (Deploy run 95) the Buy button is off and ther
   - One number has several names: *Pitch* in setup is *Link length* beside a curve, and the error is *Links*, *Link error* or *Link length error*.
   - The retired O-ring chain is still in the chain menus, and a newcomer can't tell what it is.
   - `/buy/`'s button is off with no reason given, while the page sends people to the checkout page for price, shipping and returns. Stripe settles it (above).
-  - `/print/` says "as long as you need", but its picker stops at 100 pins and only 13 has been tried on a real chain. Its print file is a STEP until the 3MF is there (*Print page*, above).
+  - `/print/` says "as long as you need", but its picker stops at 100 pins and only 13 has been tried on a real chain.
 - [ ] **Email the card, on real devices** (D50; checked only as far as the link in Chromium). At the end of the calibration on the iPhone, and on a computer: does the email open filled in? Send it, then tap its link on the phone, in Mail and in Gmail: is the whole link tappable, to the last character, and is the chain set?
 - [ ] **Recommend Add to Home Screen** in *How do I avoid losing my chain's calibration?*, if the iPhone checks pass (*iPhone: what is new*, 7).
 

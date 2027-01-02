@@ -40,14 +40,16 @@ The chain's joints (**pins**) are a fixed **pitch** apart, and each has an unlab
 | Every icon | `npm run icons`, from the master logo in `brand/` |
 | `web/public/link-preview.png` | `npm run link-preview`, from the opening's drawing |
 | `web/src/opening/scenes/` | `experiments/demo_video/export_web.py` |
-| The renders on `/print/` and `/buy/` | `experiments/site_renders.py`, from `models/` |
+| The renders on `/print/` and `/buy/` | `experiments/printed_look/site_pictures.py`, from `models/` and the scenes in `experiments/site_renders.py` |
+| `web/src/print/snap/parts.json` | `experiments/site_renders.py`, from `models/` |
+| `printed-chain.webp`, `printed-parts.webp` (the chain with its layer lines) | `experiments/printed_look/`, from a sliced file that only the owner has |
 | `curvedata.py` in `freecad/` and `blender/` | copied from `fusion/splinelink/curvedata.py` |
 
 ## When touching…
 
 - **Words a visitor reads** (the pages, their messages, the README): `docs/web-build.md`, *The words on the site (D41)*. Complete, impersonal sentences in American spelling; "the website", never "the app". Names in the code may keep British spelling.
 - **The look of a page:** `docs/web-build.md`, *The look of the pages*. **A picture, drawing, render or icon:** the `make-asset` skill.
-- **The chain or `models/`:** `docs/snap-chain.md`. Render and calculate from the untilted `3DP_Link_Ver_MF.step`. `3DP_Link_Ver_MF_deskew.step` is for printing: its sleeve is tilted 1° to correct the print, so it looks twisted assembled. Only the start link and end pin are taken from it.
+- **The chain or `models/`:** `docs/snap-chain.md`. Render and calculate from the design version (`…_DESIGN_Version_1JAN2027.step`). The print version has its sleeve tilted 1° to correct the print, so it looks twisted assembled; only the start link and end pin are taken from it. A new export of it goes through `web/scripts/step_parts.py` and `print_3mf.py` first.
 - **Licensing:** the code is MIT, `models/` is CC BY-NC-SA 4.0 with an additional permission (`models/LICENSE`), and the name and logo are under `TRADEMARKS.md`.
 - **CAD import steps:** `docs/cad-import.md` and `web/src/desktop/help.ts` say the same thing; change both.
 - **The Fusion App Store bundle:** `docs/fusion-app-store.md`.

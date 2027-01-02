@@ -21,6 +21,7 @@ and lists the photos whose result differs.
     uv run python experiments/cv_benchmark.py                 # render (once) + evaluate
     uv run python experiments/cv_benchmark.py --random 160    # more random environments
     uv run python experiments/cv_benchmark.py --baseline HEAD --json out/bench.json
+    uv run python experiments/cv_benchmark.py --start-link cup  # its tube with the other heads' cup, or a floor
 """
 from __future__ import annotations
 
@@ -84,7 +85,9 @@ def scene_list(n_random: int, seeds: int = 3) -> list[tuple]:
 
 
 def render_one(args) -> str:
+    from splinelink import scene_snap
     from splinelink.scene import render_scene
+    scene_snap._Faces.start_link = os.environ.get("SNAP_START_LINK", "tube")
     sid, env, pins, shape, seed, out_dir, spec = args
     img_path = out_dir / f"{sid}.png"
     meta_path = out_dir / f"{sid}.json"
@@ -259,12 +262,17 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, default=3, help="photos per preset")
     ap.add_argument("--baseline", help="also evaluate the package as of this git revision")
     ap.add_argument("--only", nargs="*", help="only these environments")
+    ap.add_argument("--start-link", choices=("tube", "floor", "cup"), default="tube",
+                    help="draw its pin as designed, closed at the table, or with a cup, each into a cache of its own")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--out", type=Path, default=OUT, help=f"render cache (default {OUT})")
     ap.add_argument("--json", type=Path, help="write per-photo records here")
     ap.add_argument("--evaluate", type=Path, help=argparse.SUPPRESS)   # internal: see evaluate()
     ap.add_argument("--ids", nargs="*", help=argparse.SUPPRESS)
     args = ap.parse_args()
+    if args.start_link != "tube":
+        os.environ["SNAP_START_LINK"] = args.start_link                 # for the processes that render
+        args.out = args.out.with_name(f"{args.out.name}-{args.start_link}")
 
     if args.evaluate:
         recs = evaluate(args.ids, args.out, args.workers)

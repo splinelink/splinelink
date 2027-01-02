@@ -185,7 +185,7 @@ because a phone passes on `/phone/`. These addresses are absolute, unlike the re
 
 | Page | Code |
 |---|---|
-| `/print/` | `src/print/`: `length.ts` the pin count and the length it makes (D40), `calibrate.ts` the calibration's arithmetic. The model files come from `models/`, by `scripts/step_parts.py` in `npm run assets` |
+| `/print/` | `src/print/`: `length.ts` the pin count and the length it makes (D40), `calibrate.ts` the calibration's arithmetic, `snap/` the moving picture of how links snap together: `motion.ts` where every part is at any moment, `draw.ts` the WebGL 2 drawing, `demo.ts` the page's part of it. Without WebGL 2, or with reduced motion, two renders stand there. The model files come from `models/`, by `scripts/print_3mf.py` in `npm run assets` |
 | The calibration wizard, on `/print/` and `/phone/calibrate/` | `src/calibrate/`: `wizard.ts` the steps, `view.ts` their drawing, `jaws.ts` and `calipers.ts` the pictures; `computer.ts` ends in a pairing code and a card to print, `phone.ts` saves the chain on the phone; `card-mail.ts` the card as an email (D50) |
 | `/buy/` | `src/buy/`: `buy.ts` the checkout's button, from `VITE_BUY_URL`; `stock.ts` the count. There is no price in the code |
 | `/about/` | `src/about/`: the opening's words and demo, from `src/opening/` |
@@ -382,15 +382,23 @@ The site needs no server configuration:
 ## Pictures
 
 The pictures on `/print/` and `/buy/` (`src/print/img/`, `src/pages/img/`) are renders of the link's own files in
-`models/`, not photographs: the three parts, the side view, the snap and the chain flat and wrapped. One script makes
-them all, in about a minute, from the repository's root (run it again after a change to `models/`):
+`models/`, not photographs, and a caption on each page says so: the three parts, the side view, the snap and the chain flat
+and wrapped, with the layer lines that the print settings on `/print/` give. From the repository's root (run it again after a
+change to `models/`):
 
 ```bash
-uv run --with cadquery-ocp python experiments/site_renders.py                             # all eight, into the site
-uv run --with cadquery-ocp python experiments/site_renders.py side wrap --out out/renders  # some, to look at first
+sudo apt-get install prusa-slicer                                   # once; 2.7.2 made these
+uv run python experiments/printed_look/slice.py                     # the parts, printed as print.ini says: out/design/, 10 s
+uv run --no-project --python 3.13 --with bpy --with opencv-python-headless --with shapely --with trimesh --with scipy \
+  --with pillow --with mapbox-earcut python experiments/printed_look/site_pictures.py snap-a wrap --out out/renders   # look at these first
+# the same without names and --out: all eight, into the site (~5 min)
 ```
 
-It prints each picture's size: set the `<img>`'s `width` and `height` to it (`tests/test_site_renders.py` checks). Replace
+Two more are larger views in perspective: `src/pages/img/printed-chain.webp` at the top of `/buy/` and
+`src/print/img/printed-parts.webp` on `/print/`. They are made from a sliced file, which isn't in the repository, in Blender
+(`experiments/printed_look/README.md`).
+
+`uv run --with cadquery-ocp python experiments/site_renders.py` writes `src/print/snap/parts.json`, the parts' meshes for the moving picture of the snap. `site_pictures.py` prints each picture's size: set the `<img>`'s `width` and `height` to it (`tests/test_site_renders.py` checks). Replace
 them with photographs of a real chain when there are some (docs/open-items.md, *Before launch*). Everything else drawn on
 the pages is SVG made in code, most of it from the chain's numbers (`src/drawing/chain-art.ts`; the wizard's chain and calipers, `src/calibrate/`). To make or replace a picture, follow the
 `make-asset` skill (`.claude/skills/make-asset/`), whose `preview.mjs` shows one at the widths it has on the page.

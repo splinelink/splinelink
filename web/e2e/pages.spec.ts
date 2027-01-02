@@ -22,7 +22,7 @@ test("/print/: the print file and the license; the wizard on the page", async ({
     const href = await page.getByRole("link", { name }).getAttribute("href");
     expect((await request.get(new URL(href!, page.url()).href)).status(), name).toBe(200);
   }
-  await expect(page.getByRole("link", { name: "Download the print file" })).toHaveAttribute("href", /_deskew_13_pins\.step$/);
+  await expect(page.getByRole("link", { name: "Download the print file" })).toHaveAttribute("href", /_13_pins\.3mf$/);
   expect((await (await request.get("./models/LICENSE.txt")).text())).toContain("CC BY-NC-SA 4.0");
   // Every picture is there.
   for (const img of await page.locator("main img").all()) {
@@ -57,10 +57,11 @@ test("/print/: 13 pins as one file; any other count its length, and each part's 
   await expect(page.locator("#length")).toHaveText("25.6 cm");
   await expect(own.locator("[data-count]")).toHaveText(["1×", "18×", "1×"]);
   await page.screenshot({ path: path.join(SHOTS, "print-20.png") });
-  for (const [name, solid] of [["Download the start link", "Start Link"], ["Download the link", "Main Link Deskew"], ["Download the end pin", "End Pin"]] as const) {
+  // What is in each file: tests/test_step_parts.py.
+  for (const [name, part] of [["Download the start link", "start_link"], ["Download the link", "link"], ["Download the end pin", "end_pin"]] as const) {
     const href = await page.getByRole("link", { name }).getAttribute("href");
-    const step = await (await request.get(new URL(href!, page.url()).href)).text();
-    expect(step.match(/MANIFOLD_SOLID_BREP\('([^']*)'/g), name).toEqual([`MANIFOLD_SOLID_BREP('${solid}'`]);
+    expect(href, name).toMatch(new RegExp(`2027_${part}\\.3mf$`));
+    expect((await (await request.get(new URL(href!, page.url()).href)).body()).subarray(0, 2).toString(), name).toBe("PK");
   }
   // Out of range: the nearest count, and no key beyond it. Not a number: the count as it was.
   await pins.fill("500");
@@ -79,6 +80,37 @@ test("/print/: 13 pins as one file; any other count its length, and each part's 
   await pins.fill("13");
   await expect(plate).toBeVisible();
   await expect(own).toBeHidden();
+});
+
+test("/print/, Assemble chain: links go on until a click, the end pin finishes the chain, and it starts again", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto("./print/");
+  const snap = page.locator("#snap"), steps = page.locator("#snap-steps li"), button = snap.getByRole("button");
+  await expect(snap.locator("canvas")).toBeHidden();
+  await snap.scrollIntoViewIfNeeded();
+  await expect(snap.locator("canvas")).toBeVisible();
+  await expect(steps.nth(1)).toHaveClass("on", { timeout: 20_000 });
+  await page.screenshot({ path: path.join(SHOTS, "print-snap.png") });
+  // Anywhere on the picture.
+  await snap.click({ position: { x: 40, y: 40 } });
+  await expect(button).toBeHidden();
+  await expect(snap.locator("output")).toHaveText(/^This chain has \d+ pins\.$/, { timeout: 30_000 });
+  await expect(steps.nth(3)).toHaveClass("on");
+  await page.screenshot({ path: path.join(SHOTS, "print-snap-done.png") });
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(snap.locator("output")).toBeEmpty();
+  await expect(snap.getByRole("button", { name: "Add the end pin" })).toBeVisible();
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("/print/, Assemble chain: the two pictures, and nothing moves", async ({ page }) => {
+    await page.goto("./print/");
+    await page.locator("#snap").scrollIntoViewIfNeeded();
+    for (const img of await page.locator("#snap img").all()) await expect(img).toBeVisible();
+    await expect(page.locator("#snap canvas")).toBeHidden();
+    await expect(page.locator("#snap button")).toBeHidden();
+  });
 });
 
 test("the wizard on /print/: one reading a step, the pitch as it is typed, a miscount said, and a code that pairs and sends the chain", async ({ page }) => {

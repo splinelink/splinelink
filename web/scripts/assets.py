@@ -9,7 +9,7 @@
   -> public/splinelink-blender-extension.zip, onshape/splinelink.fs
   -> public/splinelink-onshape.fs
 - the chain's model files and their license (models/) -> public/models/: the default chain
-  laid out to print and each part alone (both made by step_parts.py), with public/models/files.json listing them for the /print/ page
+  laid out to print and each part alone (both made by print_3mf.py), with public/models/files.json listing them for the /print/ page
 
 First it checks that web/package.json's version (what the pages show) is
 splinelink's __version__: one product, one number.
@@ -23,7 +23,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from step_parts import write_parts
+from print_3mf import write_parts
 
 WEB = Path(__file__).resolve().parents[1]
 ROOT = WEB.parent
@@ -57,16 +57,14 @@ def addin_zip(dest: Path, src: Path = ROOT / "fusion" / "splinelink", folder: st
             z.writestr(info, p.read_bytes())
 
 
-# The models /print/ offers (models/README.md says which file is which). The file to print, whose
-# three parts lie in one place, goes out as the default chain's plate and each part alone (step_parts.py);
-# the untilted link, for changing the design, is only in the repository (README.md, Remix the chain), and so is the mesh.
-PRINT_FILE = "3DP_Link_Ver_MF_deskew.step"
+# The models /print/ offers (models/README.md says which file is which). The print version's three parts go out as the
+# default chain's plate and each part alone; the STEP files, for changing the link, are only in the
+# repository (README.md, Remix the chain), and so is the mesh.
+PRINT_FILE = "3DP_Link_Ver_MF_Print_Version_1JAN2027.3mf"
 
 
 def models(dest: Path, pins: int) -> list[dict]:
     """The model files and their license in dest, and their list (files.json). `pins`: the default chain's."""
-    # PLACEHOLDER: the ready-to-print 3MF (docs/open-items.md, Before launch) isn't in models/ yet. Once it is, copy it here,
-    # list it, and point print/index.html's download at it.
     src = ROOT / "models"
     if dest.is_dir():
         shutil.rmtree(dest)

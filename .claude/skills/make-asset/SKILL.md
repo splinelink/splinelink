@@ -17,7 +17,8 @@ Most pictures here are made by code. Change the maker, not its output.
 | The calibration wizard's drawings | `web/src/calibrate/jaws.ts`, one SVG string a step (the chain, and where the jaws go), and `calipers.ts`, the calipers in mm | Edit them |
 | The opening's four things and the chain on them | `web/src/opening/things.ts` (each drawn once, in mm), `drawn.ts` | Edit them. Their edges are `scenes/*.json`, written by `uv run python experiments/demo_video/export_web.py`: never edit those by hand |
 | Phone page tiles and strip; the curve's drawing; QR codes | `web/src/phone/drawings.ts`; `web/src/desktop/plot.ts`; `web/src/desktop/qr.ts` | Edit them |
-| Renders of the parts on `/print/` and `/buy/` | `experiments/site_renders.py`, from `models/`, into `web/src/print/img/` and `web/src/pages/img/` | See *Renders*, below |
+| Renders of the parts on `/print/` and `/buy/` | `experiments/printed_look/site_pictures.py`, from `models/` and the scenes in `experiments/site_renders.py`, into `web/src/print/img/` and `web/src/pages/img/` | See *Renders*, below |
+| The moving picture of the snap on `/print/` | `web/src/print/snap/`: `motion.ts` where the parts are, `draw.ts` the drawing (WebGL 2; the layer lines are shading, as fine as the screen can show), `parts.json` the meshes, by `site_renders.py` | Edit `motion.ts`; its test and `tests/test_site_renders.py` say what it must not do |
 | Every icon (favicons, add-in buttons, stores) | `brand/logo.svg` and `brand/logo-dark.svg`, by `npm run icons` in `web/` | Replace the two masters, run it, commit what changed (`brand/README.md`). The Paste icon is drawn in `web/scripts/icons.ts` |
 | The picture that a link to the site shows (`web/public/link-preview.png`) | `web/scripts/link-preview.ts`, by `npm run link-preview` in `web/`, from the opening's ukulele | Edit the script. Look at it 240 px wide too: messengers show it small |
 | `web/public/models/`, `chains.json`, the zips | `npm run assets` in `web/` | Not in git: change `models/`, `data/` or the add-on |
@@ -42,7 +43,7 @@ as a photograph, or make up a number that a picture shows; what is missing is ma
 
   The links snap together only folded, the next link's pin pointing into the opening of the hook with its arm straight behind
   (`docs/snap-chain.md`, *Snapping together*): don't show two links in a straight line about to join.
-  Draw from the untilted reference link. `3DP_Link_Ver_MF_deskew.step` is tilted 1° for the printer and looks twisted.
+  Draw from the design version of the link. The print version is tilted 1° for the printer and looks twisted.
 - **Something else** (a tool, a phone, an object): find the maker's dimension drawing or data sheet and read lengths off
   it against one known length. If no source is found, say so and ask for one or call the drawing approximate.
 - **Another maker's product is a reference for its form only.** Leave out its name, logo, model number and any of its
@@ -131,23 +132,30 @@ From `web/`, for a change to the site: `npx vitest run src/<folder>` while worki
 
 ## Renders
 
-The eight webps are orthographic renders of the parts in `models/`: near-black parts, white rims, thin gray lines on the
-edges, a soft shadow to the lower right, transparent background. One script makes them, without Blender; the same input
-gives the same bytes:
+The eight webps are orthographic renders of the parts in `models/` as they are printed, with their layer lines: black parts,
+white rims, a soft shadow to the lower right, transparent background. PrusaSlicer slices the parts, and Blender (a wheel of
+about 1.1 GB, fetched by `uv`) draws the plastic that the G-code lays:
 
 ```bash
-uv run --with cadquery-ocp python experiments/site_renders.py snap-a wrap --out out/renders    # look at these first
-uv run --with cadquery-ocp python experiments/site_renders.py                                  # all eight, into the site (~1 min)
+sudo apt-get install prusa-slicer                                   # once; 2.7.2 made these
+uv run python experiments/printed_look/slice.py                     # the parts, printed as print.ini says: out/design/, 10 s
+uv run --no-project --python 3.13 --with bpy --with opencv-python-headless --with shapely --with trimesh --with scipy \
+  --with pillow --with mapbox-earcut python experiments/printed_look/site_pictures.py snap-a wrap --out out/renders   # look at these first
+# the same without names and --out: all eight, into the site (~5 min)
 ```
 
-- **Change one:** `PICTURES` holds each picture's scene, the eye's height, the scale and the light; the scenes are the
-  functions above it, in mm. The chain's pose is `S_HEADINGS`, one heading a link.
-- **Add one:** write a scene that returns `Solid`s (`parts()` has the link, the start link and the end pin; `.at(heading, x, y)`
-  places one; `solid()` takes any trimesh mesh) and add it to `PICTURES`.
-- **Change the look** (`ALBEDO`, `LINE`, the light): redo all eight, so that they stay one set.
-- **After a change to `models/`:** run it again.
+- **Change one:** `PICTURES` in `experiments/site_renders.py` holds each picture's scene, the eye's height, the scale and the
+  light's direction; the scenes are the functions above it, in mm. The chain's pose is `S_HEADINGS`, one heading a link.
+- **Add one:** write a scene that returns parts (`parts()` has the link, the start link and the end pin; `.at(heading, x, y)`
+  places one; `solid()` takes any trimesh mesh, drawn as wood) and add it to `PICTURES`.
+- **Change the look** (the plastic and the lights, in `site_pictures.py`): redo all eight, so that they stay one set.
+- **After a change to `models/`:** run both again, and `uv run --with cadquery-ocp python experiments/site_renders.py`, which
+  writes the moving picture's `parts.json`.
 
 In the page, set the `<img>`'s `width` and `height` to the size the script prints, so that nothing moves as it loads;
 `tests/test_site_renders.py` fails if they differ. `side` is drawn to scale under the print bed's line, so it is cut to the
 part exactly. For a film or a scene with a real material, `experiments/demo_video/render.py` uses Blender (about 1.1 GB; its
 README has the setup).
+
+The top picture on `/buy/` and the three parts together on `/print/` are larger views in perspective, from the same folder
+(its README). Pictures this realistic say that they are renderings: each page has one caption for all of its own.

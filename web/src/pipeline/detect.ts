@@ -160,14 +160,17 @@ export function detectRims(gray: Gray, innerOuterRatio: number, minDiameterPx = 
     for (const notched of [false, true]) {
       const alike = group.filter((c) => c.notched === notched);
       const r = alike.length ? refineRim(grayf, inverted, alike.reduce((a, b) => (b.scale < a.scale ? b : a)), innerOuterRatio) : null;
-      if (!r || (notched && decide("detect", "notched_residual", key(r.center_px[0], r.center_px[1]), r.residual_px, ">",
-        Math.max(0.6, NOTCHED_RESIDUAL * r.inner_axes_px[1]), "px"))) continue;
+      if (!r || (notched && loose(r))) continue;
       rims.push(r);
       break;
     }
   }
-  return found(rims);
+  return found(rims, loose);
 }
+
+/** Whether a rim's edge is further from its ellipse than a real one's (detect._loose). */
+const loose = (rim: Fiducial): boolean => decide("detect", "notched_residual", key(rim.center_px[0], rim.center_px[1]), rim.residual_px, ">",
+  Math.max(0.6, NOTCHED_RESIDUAL * rim.inner_axes_px[1]), "px");
 
 /** The blobs to refine, at most MAX_CANDIDATES. */
 function refinable(kept: Candidate[][], candidates: number): Candidate[][] {
@@ -180,8 +183,8 @@ function refinable(kept: Candidate[][], candidates: number): Candidate[][] {
 }
 
 /** The refined fiducials, one per pin. */
-function found(refined: Fiducial[]): Fiducial[] {
-  const out = dedupe(refined);
+function found(refined: Fiducial[], isLoose?: (f: Fiducial) => boolean): Fiducial[] {
+  const out = dedupe(refined, isLoose);
   stage("detect.fiducials", () => ({ refined: refined.length, fiducials: out }));
   return out;
 }
@@ -387,10 +390,10 @@ function groupCandidates(cands: Candidate[]): Candidate[][] {
   return kept;
 }
 
-/** One fiducial per pin, the largest kept (detect._dedupe). */
-function dedupe(found: Fiducial[]): Fiducial[] {
-  const sorted = found.map((f, i) => [f, i] as const)
-    .sort((p, q) => q[0].outer_axes_px[1] - p[0].outer_axes_px[1] || p[1] - q[1]).map((p) => p[0]);
+/** One fiducial per pin, the largest kept, a loose one only if there is no other; largest first (detect._dedupe). */
+function dedupe(found: Fiducial[], isLoose: (f: Fiducial) => boolean = () => false): Fiducial[] {
+  const bySize = (p: Fiducial, q: Fiducial) => q.outer_axes_px[1] - p.outer_axes_px[1];
+  const sorted = found.map((f) => [f, Number(isLoose(f))] as const).sort((p, q) => p[1] - q[1] || bySize(p[0], q[0])).map((p) => p[0]);
   const kept: Fiducial[] = [];
   const claims = new Claims<Fiducial>();
   for (const r of sorted) {
@@ -404,7 +407,7 @@ function dedupe(found: Fiducial[]): Fiducial[] {
       claims.add(x, y, 0.5 * r.outer_axes_px[1], r);
     }
   }
-  return kept;
+  return kept.sort(bySize);
 }
 
 /** Kept detections by grid cell, each listed in every cell its reach touches

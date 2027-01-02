@@ -3,7 +3,7 @@
 The link is designed by hand in Fusion; data/chain-snap.yaml and the snap
 renderer (synthetic.render_snap_photo) take their numbers from it. This
 reads the solid and prints what they need: the pitch, the rim, the heights
-of the head and the sleeve below the rim, the radius that touches the
+of the head and the sleeve below the rim, the cup in the head, the radius that touches the
 target at the pin (the head) and at the sleeve, the joint's range, found
 by turning a second link about the pin until the two solids overlap, and
 how the links snap together: the turn at which the least of the hook is in
@@ -16,10 +16,9 @@ the pin's way.
 fixed-chain test plaque), placed with its pin axis on the origin, its sleeve
 axis on the -x axis and its foot on z = 0, so nothing else needs OpenCascade.
 
-The default file is models/3DP_Link_Ver_MF.step (2026-11-17),
-the reference. Don't point this at 3DP_Link_Ver_MF_deskew.step, the file the
-owner prints: its sleeve is tilted 1 degree to correct the print and it holds
-three bodies (docs/snap-chain.md).
+The default file is the design version in models/ (2027-01-01), the
+reference. Don't point this at the print version: its sleeve is tilted 1
+degree to correct the print and it holds three bodies (docs/snap-chain.md).
 The link lies with its pin axis and sleeve axis along x, the pin's at the
 larger x, both vertical, the part standing on z = its lowest point.
 """
@@ -32,7 +31,7 @@ import numpy as np
 import shapely
 import trimesh
 
-STEP = Path(__file__).resolve().parent.parent / "models" / "3DP_Link_Ver_MF.step"
+STEP = Path(__file__).resolve().parent.parent / "models" / "3DP_Link_Ver_MF_DESIGN_Version_1JAN2027.step"
 
 
 def load(path: Path, sag_mm: float = 0.005, step_rad: float = 0.05) -> trimesh.Trimesh:
@@ -200,6 +199,21 @@ def main() -> None:
     solid_top = next(z for z in zs[::-1] if _section(mesh, z).area > 1.5 * top.area)
     print(f"rim: {outer:.3f} mm outside, {inner:.3f} inside ({inner / outer:.3f}), band {(outer - inner) / 2:.3f} mm, "
           f"{z1 - solid_top:.2f} mm tall")
+
+    # The cup in the head's top: a cone from the rim's hole down to a small floor.
+    def hole(depth: float) -> float:
+        holes = [np.array(i.coords) for g in shapely.get_parts(_section(mesh, z1 - depth)) for i in g.interiors]
+        return max((np.linalg.norm(h - pin, axis=1).max() for h in holes if np.linalg.norm(h.mean(0) - pin) < 0.2), default=0.0)
+
+    below = z1 - solid_top
+    depths = np.arange(below + 0.02, z1 - z0, 0.05)
+    cup = [(d, r) for d in depths if (r := hole(d)) > 0]
+    if cup:
+        floor, r_floor = cup[-1]
+        print(f"cup: {2 * cup[0][1]:.2f} mm across at the rim's foot, {2 * r_floor:.2f} at its floor, {floor - below:.2f} mm down; "
+              f"its wall {np.degrees(np.arctan2(cup[0][1] - r_floor, floor - cup[0][0])):.1f} degrees from vertical")
+    else:
+        print("cup: none, the head's top is flat")
 
     # Radii about each axis, by depth below the rim's top (every 0.05 mm, printed every 0.5).
     print("depth below the rim top: head radius (about the pin), sleeve radius (about the sleeve, away from the arm)")

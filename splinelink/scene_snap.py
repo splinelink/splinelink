@@ -8,12 +8,13 @@ draws, over scene.py's tables and through its lamp, lens and sensor:
 
 - the links from the real one's mesh (models/snap-link.stl.gz, read as
   fixed_chain does, so this needs a checkout of the repository), one per
-  pair of pins, with the start link's full-width column at the first pin and
-  the end pin at the last;
+  pair of pins, with the start link's full-width tube at the first pin,
+  through which the table is seen, and the end pin at the last; every other
+  head has its cup;
 - the black plastic lit by the lamp and the room, point by point, with its
   printed lines as ridges: a lamp whose reflection falls near the chain then
-  shows as bright stripes in the head tops and on the arms, along a
-  different direction on every link, as in the owner's photos
+  shows as bright stripes on the arms, along a different direction on every
+  link, and as a glint in the cups, as in the owner's photos of flat heads
   (web/src/overlay/test-data/);
 - the white rims, 0.4 mm tall, with the printer's defects on both edges
   (offset, wobble, a seam blob);
@@ -55,7 +56,15 @@ from splinelink.scene import (
     _smooth_noise,
     project_points,
 )
-from splinelink.synthetic import SNAP_HEAD_FOOT_MM, SNAP_HEAD_SLOPE, SNAP_PIN_MM, SNAP_RIM_MM, SNAP_TABLE_MM
+from splinelink.synthetic import (
+    SNAP_CUP_FLOOR_MM,
+    SNAP_CUP_FLOOR_RADIUS_MM,
+    SNAP_HEAD_FOOT_MM,
+    SNAP_HEAD_SLOPE,
+    SNAP_PIN_MM,
+    SNAP_RIM_MM,
+    SNAP_TABLE_MM,
+)
 
 # The rims are two layers of white over black. White PLA lets light through,
 # so they are darker than a thick white print: by how much is assumed here,
@@ -96,7 +105,8 @@ def render_snap_scene(pins_mm: np.ndarray, spec: ChainSpec, env: Environment, se
     shadow = _Shadow(faces, lamp)
     radiance = _light(env, pins_mm, center3, X, Y, albedo, None, gloss, metal,
                       occlusion=(1 - _sample(shadow.on_table, shadow.layer, X, Y, 0),
-                                 1 - _sample(_foot(pins_mm, spec, shadow.layer), shadow.layer, X, Y, 0)))
+                                 (1 - _sample(_foot(pins_mm, spec, shadow.layer), shadow.layer, X, Y, 0))
+                                 * _down_the_tube(pins_mm[0], spec, X, Y)))
     del X, Y, albedo, gloss, metal
 
     # The chain over it, drawn finer than the photo and averaged down.
@@ -131,13 +141,13 @@ def _link() -> np.ndarray:
     return _fine(tris[tris[:, :, 2].max(axis=1) <= -SNAP_RIM_MM + 1e-3])
 
 
-def _fine(tris: np.ndarray) -> np.ndarray:
-    """The triangles, the long ones halved until no edge is over _FINE_MM."""
+def _fine(tris: np.ndarray, longest_mm: float = _FINE_MM) -> np.ndarray:
+    """The triangles, the long ones halved until no edge is over longest_mm."""
     done = []
     while len(tris):
         edges = np.linalg.norm(tris - np.roll(tris, -1, axis=1), axis=2)        # edge k: corner k to k + 1
         k = edges.argmax(axis=1)
-        long = edges.max(axis=1) > _FINE_MM
+        long = edges.max(axis=1) > longest_mm
         done.append(tris[~long])
         t, k = tris[long], k[long]
         rows = np.arange(len(t))
@@ -160,33 +170,54 @@ def _turned(profile, n: int = 72) -> np.ndarray:
     return _fine(tris[area > 1e-9])
 
 
+def _inside(part: np.ndarray, hole: float) -> np.ndarray:
+    """Which triangles of a part line the hole in its head: they face its pin's axis, or up from its floor."""
+    middle = part.mean(axis=1)
+    n = np.cross(part[:, 1] - part[:, 0], part[:, 2] - part[:, 0])
+    r = np.hypot(middle[:, 0], middle[:, 1])
+    inward = np.einsum("ij,ij->i", n[:, :2], middle[:, :2]) < -0.1 * np.linalg.norm(n, axis=1) * r
+    floor = n[:, 2] > 0.9 * np.linalg.norm(n, axis=1)
+    return (r < hole) & (inward | floor)
+
+
 class _Faces:
     """The black part of the chain in this pose, as triangles with their
-    outward normals n, their planes' n . x, and the angle of their link."""
+    outward normals n, their planes' n . x, the angle of their link, and
+    whether they are inside a cup or the start link's tube."""
+
+    # The start link's pin as designed, an open "tube"; or, to compare (cv_benchmark.py, --start-link), closed by a "floor"
+    # 1 mm thick at the table, or with the other heads' "cup" in its top.
+    start_link = "tube"
 
     def __init__(self, pins_mm: np.ndarray, spec: ChainSpec):
         top, foot, table = -SNAP_RIM_MM, -SNAP_HEAD_FOOT_MM, -SNAP_TABLE_MM
         rim = spec.fiducial_mm / 2
         link = _link()
-        # Under every rim the head's top, whole, so that a badly printed rim shows black beside it.
-        head = _turned([(0, top), (rim, top)])
-        column = _turned([(rim, top), (rim, table)])                 # the start link's pin
+        # Under every rim black as wide as the design's rim, so that a badly printed one shows black beside it.
+        hole, floor = spec.ring_inner_mm / 2, -SNAP_CUP_FLOOR_MM
+        head = _turned([(0, floor), (SNAP_CUP_FLOOR_RADIUS_MM, floor), (hole, top), (rim, top)])
+        # The start link: a tube in place of its pin and head, and of the link only what is outside it.
+        bore = {"tube": [(hole, table)], "floor": [(0, table + 1), (hole, table + 1)],
+                "cup": [(0, floor), (SNAP_CUP_FLOOR_RADIUS_MM, floor)]}[self.start_link]
+        tube = _turned([*bore, (hole, top), (rim, top), (rim, table)])
+        near = np.hypot(*link.mean(axis=1)[:, :2].T) < rim + _FINE_MM
+        arm = np.concatenate([link[~near], _fine(link[near], 0.4)])               # finer, to end inside the tube's wall
+        arm = arm[np.hypot(*arm.mean(axis=1)[:, :2].T) > rim]
         end_pin = _turned([(rim, top), (rim - SNAP_HEAD_SLOPE * (SNAP_HEAD_FOOT_MM - SNAP_RIM_MM), foot),
                            (SNAP_PIN_MM, foot), (SNAP_PIN_MM, table)])
         steps = np.diff(pins_mm, axis=0)
         angles = np.arctan2(steps[:, 1], steps[:, 0]) - math.pi      # the link's sleeve lies along -x
-        tris, turn = [], []
+        tris, turn, inside = [], [], []
         for k, p in enumerate(pins_mm):
             a = angles[min(k, len(angles) - 1)]
-            part = np.concatenate([head, column] if k == 0 else [head]
-                                  + ([end_pin] if k == len(pins_mm) - 1 else []))
-            if k < len(pins_mm) - 1:
-                part = np.concatenate([part, link])
+            part = np.concatenate([tube, arm] if k == 0 else [head, end_pin] if k == len(pins_mm) - 1 else [head, link])
             R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+            inside.append(_inside(part, hole))
             tris.append(np.concatenate([part[:, :, :2] @ R.T + p, part[:, :, 2:]], axis=2))
             turn.append(np.full(len(part), a))
         self.tris = np.concatenate(tris)
         self.turn = np.concatenate(turn).astype(np.float32)
+        self.inside, self.hole = np.concatenate(inside), hole
         n = np.cross(self.tris[:, 1] - self.tris[:, 0], self.tris[:, 2] - self.tris[:, 0])
         n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
         self.normal = n.astype(np.float32)
@@ -250,6 +281,18 @@ def _foot(pins_mm: np.ndarray, spec: ChainSpec, layer: _Layer) -> np.ndarray:
     for a, b in zip(pts[:-1], pts[1:]):
         cv2.line(m, tuple(a.tolist()), tuple(b.tolist()), 255, int(round(1.6 * spec.half_width_mm * layer.tau)), cv2.LINE_8, 4)
     return cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 4.0 * layer.tau) * 0.8
+
+
+def _sky(radius_mm: float, depth_mm):
+    """The share of a level surface's sky that it sees from the middle of a round hole, this far down."""
+    return radius_mm ** 2 / (radius_mm ** 2 + depth_mm ** 2)
+
+
+def _down_the_tube(pin: np.ndarray, spec: ChainSpec, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
+    """The share of the room's light that reaches the table: little of it under the start link's tube."""
+    hole = spec.ring_inner_mm / 2
+    under = np.hypot(X - np.float32(pin[0]), Y - np.float32(pin[1])) < hole
+    return np.where(under, np.float32(_sky(hole, SNAP_TABLE_MM)), np.float32(1))
 
 
 # ---------------------------------------------------------------------------
@@ -364,6 +407,7 @@ class _Light:
         n = n + ridge[:, None] * lean
         n /= np.linalg.norm(n, axis=1)[:, None]
         room = 0.5 * (1 + n[:, 2]) * (1 + 0.6 * np.clip(p[:, 2] / SNAP_TABLE_MM, -1, 0))     # less of it low down
+        room = np.where(self.faces.inside[k], 0.5 * (1 + n[:, 2]) * _sky(self.faces.hole, np.minimum(p[:, 2], 0)), room)
         lit = self.shadow.lit(p)
         return self._radiance(p, n, self.env.black_albedo, room, lit)
 

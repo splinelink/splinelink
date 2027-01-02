@@ -44,6 +44,9 @@ figcaption { margin-top: 8px; }
 .hero > div:first-child { display: grid; gap: 18px; justify-items: start; }
 .pic { background: #c9c9c5; border: 1px solid var(--rule-2); border-radius: var(--radius-2); display: grid; place-items: center; padding: 20px; overflow: hidden; }
 .pic img { display: block; width: auto; max-width: 100%; height: auto; }
+/* A picture with a background of its own. */
+.pic.full { padding: 0; }
+.pic.full img { width: 100%; }
 /* Rows. */
 .kv { width: 100%; border-collapse: collapse; }
 .kv th, .kv td { padding: 10px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; text-align: left; font-weight: 400; }

@@ -5,9 +5,10 @@
 # tail that clips round the next link's pin, under that link's head. The
 # heads and sleeves, round and centred on the pins, are what touches the
 # target; the arm between them is narrower. A white rim round the top edge
-# of every head is the fiducial. The link is 3DP_Link_Ver_MF (2026-11-17);
+# of every head is the fiducial. The link is 3DP_Link_Ver_MF (2026-11-17, and
+# 2027-01-01 with a cup in each head, which changes none of these numbers);
 # experiments/snap_link_geometry.py reads these numbers from its STEP file.
-# The printed file, 3DP_Link_Ver_MF_deskew.step, tilts the sleeve 1 degree
+# The print version's files tilt the sleeve 1 degree
 # to correct the print; the untilted link is the reference (docs/snap-chain.md).
 
 # Pin axis to sleeve axis of one link.
