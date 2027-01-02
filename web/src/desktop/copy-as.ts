@@ -28,7 +28,7 @@ export function curveSvg(points: readonly Point[], corners: readonly number[] = 
     seg.length === 2 ? `L ${xy(seg[1]!)}` : `C ${xy(seg[1]!)} ${xy(seg[2]!)} ${xy(seg[3]!)}`)].join(" ");
   const name = title ? `<title>${escapeXml(title)}</title>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${num(w)}mm" height="${num(h)}mm" viewBox="0 0 ${num(w * PX_PER_MM)} ${num(h * PX_PER_MM)}">`
-    + `${name}<path id="splinelink-curve" d="${d}" fill="none" stroke="#000" stroke-width="${num(0.1 * PX_PER_MM)}"/></svg>\n`;
+    + `${name}<path id="splinelink-spline" d="${d}" fill="none" stroke="#000" stroke-width="${num(0.1 * PX_PER_MM)}"/></svg>\n`;
 }
 
 /** CSS px per mm: 96 per inch. */
@@ -57,12 +57,12 @@ export function curveScad(points: readonly Point[], corners: readonly number[] =
   const name = title ? ` "${title.replace(/[\r\n]+/g, " ")}"` : "";
   return [
     `// splinelink spline${name}: ${points.length} points in mm${sharp}.`,
-    `// splinelink_points: the measured points. splinelink_curve: the spline through them,`,
+    `// splinelink_points: the measured points. splinelink_spline: the spline through them,`,
     `// sampled every ${num(step)} mm or less, as the splinelink page draws it.`,
     `splinelink_points = ${list(points)};`,
-    `splinelink_curve = ${list(curve)};`,
+    `splinelink_spline = ${list(curve)};`,
     `// The spline as a thin 2D line. Delete the call below, or use the lists in your own model.`,
-    `module splinelink_line(points = splinelink_curve, width = 0.4) {`,
+    `module splinelink_line(points = splinelink_spline, width = 0.4) {`,
     `    for (i = [0 : len(points) - 2])`,
     `        hull() { translate(points[i]) circle(d = width, $fn = 12); translate(points[i + 1]) circle(d = width, $fn = 12); }`,
     `}`,

@@ -28,6 +28,7 @@ import type { PhoneSeen } from "./status";
 import { swapped } from "./swap";
 import { TITLE, UnseenTitle } from "./title";
 import { CurveEdits } from "./undo";
+import { dropUnreadable } from "./use-chain";
 
 export const APP = `splinelink ${import.meta.env.APP_VERSION}`;
 export const BUILD = import.meta.env.BUILD_ID;
@@ -51,8 +52,8 @@ export const PHONE_KEY = "phone";
 export const PHONE_CHAIN_KEY = "phone-chain";
 /** The preset whose own numbers the phone's chain is, while PHONE_CHAIN_KEY is "" (its `chain` message's base). */
 export const PHONE_DESIGN_KEY = "phone-design";
-/** The paired phone's lens as it last said: its 35 mm focal length, "0" while it knows none, "1" when it only said
- * that it knows one (a phone page from before 2026-12-22). For the Phone column (setup.ts). */
+/** The paired phone's lens as it last said: its 35 mm focal length, or "0" while it knows none. For the Phone column
+ * (setup.ts). */
 export const PHONE_FOCAL_KEY = "phone-focal";
 /** The Into CAD panel is shown until dismissed, or a first Copy points or download (kept), while no CAD program is
  * picked. */
@@ -209,10 +210,11 @@ function presetOf(c: Curve): string | undefined {
   return Object.keys(page.chains).find((k) => chainLabel(k) === c.chain.name);
 }
 
-/** ", calibrated" after a curve's pitch or pin diameter when it is not its preset's (a calibrated chain, D30). */
+/** ", calibrated" after a curve's pitch or pin diameter when it is not its preset's (a calibrated chain, D30). Twice each
+ * is compared: a pin diameter has 3 decimals, and its half, which the curve keeps, a fourth. */
 export function calibrated(c: Curve, field: "pitch_mm" | "half_width_mm"): string {
   const key = presetOf(c);
-  return key && fmtMm(page.chains[key]![field]) !== fmtMm(c.chain[field]) ? ", calibrated" : "";
+  return key && fmtMm(2 * page.chains[key]![field]) !== fmtMm(2 * c.chain[field]) ? ", calibrated" : "";
 }
 
 /** The phone that last said hello or sent a curve on this pairing; null before any has. */
@@ -279,7 +281,7 @@ export const desktopOnly = (): boolean => !FUSION && store.get(DESKTOP_ONLY_KEY)
 export function phoneLens(): Lens | undefined {
   const said = Number(store.get(PHONE_FOCAL_KEY) ?? NaN);
   if (Number.isNaN(said)) return undefined;
-  return said === 0 ? { known: false } : { known: true, focal35: said === 1 ? null : said };
+  return said === 0 ? { known: false } : { known: true, focal35: said };
 }
 
 /** The pairing code's address: with the chain measured here with the calibration wizard (USE_CHAIN_KEY, as `use=`,
@@ -311,7 +313,9 @@ let presets: Promise<Record<string, ChainSpec>> | null = null;
 export function loadPresets(): Promise<Record<string, ChainSpec>> {
   presets ??= fetch(new URL("chains.json", SITE_ROOT)).then(async (r) => {
     if (!r.ok) throw new Error(`chains.json: HTTP ${r.status}`);
-    return page.chains = (await r.json()) as Record<string, ChainSpec>;
+    const chains = (await r.json()) as Record<string, ChainSpec>;
+    dropUnreadable(store, [PHONE_CHAIN_KEY, USE_CHAIN_KEY], chains);
+    return page.chains = chains;
   }).catch((e: Error) => {
     presets = null;                // the drawings go without their chains; the next call tries again
     throw e;

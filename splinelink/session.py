@@ -423,9 +423,9 @@ class PhotoSession:
 # process_photo name downloads and files the same way.
 OUTPUT_NAMES = {
     "json": "{stem}.json",
-    "csv": "{stem}-curve.csv",
-    "svg": "{stem}-curve.svg",
-    "dxf": "{stem}-curve.dxf",
+    "csv": "{stem}-spline.csv",
+    "svg": "{stem}-spline.svg",
+    "dxf": "{stem}-spline.dxf",
     "fusion_csv": "{stem}-fusion-cm.csv",
 }
 

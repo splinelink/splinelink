@@ -21,8 +21,8 @@ def json_text(m: Measurement, extra: dict | None = None) -> str:
     doc = {
         "schema": SCHEMA,
         "units": "mm",
-        # Points on the target curve, in order. Fit a spline through these in CAD.
-        "curve_points": _round(m.contacts_mm),
+        # Points on the object's edge, in order. Fit a spline through these in CAD.
+        "spline_points": _round(m.contacts_mm),
         # Measured pin centers (the chain's own pin line).
         "pin_points": _round(m.pins_mm),
         "object_side": m.object_side,
@@ -54,7 +54,7 @@ def csv_text(points_mm: np.ndarray) -> str:
 
 def dxf_text(curve_points_mm: np.ndarray) -> str:
     """DXF in mm for CAD import (Fusion: Insert > Insert DXF): one spline
-    through the curve points on layer CURVE, the points on CURVE_POINTS.
+    through the measured points on layer SPLINE, the points on SPLINE_POINTS.
     Our entities in ezdxf's R2000 document, frozen (splinelink/dxf.py), the
     same every time for the same curve."""
     return _dxf_text(curve_points_mm)
@@ -79,9 +79,9 @@ def points_tsv(points_mm: np.ndarray) -> str:
 
 
 def svg_text(m: Measurement, margin_mm: float = 5.0) -> str:
-    """1:1 scale drawing in mm: the fitted curve plus measured points.
+    """1:1 scale drawing in mm: the spline plus the measured points.
 
-    The curve is the only path in the file's "curve" group, so it can be
+    The spline is the only path in the file's "spline" group, so it can be
     brought into a CAD sketch via SVG import.
     """
     curve = spline_samples(m.contacts_mm)
@@ -97,11 +97,11 @@ def svg_text(m: Measurement, margin_mm: float = 5.0) -> str:
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.3f}mm" height="{h:.3f}mm" '
         f'viewBox="0 0 {w:.3f} {h:.3f}">',
-        f'<g id="curve"><path d="{path_d}" fill="none" stroke="#000" stroke-width="0.2"/></g>',
+        f'<g id="spline"><path d="{path_d}" fill="none" stroke="#000" stroke-width="0.2"/></g>',
         '<g id="pins" fill="none" stroke="#888" stroke-width="0.1">',
         *(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="0.6"/>' for x, y in map(xy, m.pins_mm)),
         "</g>",
-        '<g id="curve-points" fill="#c00">',
+        '<g id="spline-points" fill="#c00">',
         *(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="0.3"/>' for x, y in map(xy, m.contacts_mm)),
         "</g>",
         "</svg>",

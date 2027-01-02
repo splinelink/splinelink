@@ -24,9 +24,9 @@ def test_synth_then_measure_round_trip(tmp_path, capsys):
     assert doc["schema"] == "splinelink/points@1"
     assert doc["diagnostics"]["focal_estimated"] is False     # read from the JPEG's EXIF
     assert doc["truth_comparison"]["max_error_mm"] < 0.05
-    assert len(doc["curve_points"]) == 12
+    assert len(doc["spline_points"]) == 12
     out = capsys.readouterr().out
-    for suffix in (".json", "-curve.csv", "-curve.svg", "-curve.dxf", "-fusion-cm.csv", "-preview.jpg"):
+    for suffix in (".json", "-spline.csv", "-spline.svg", "-spline.dxf", "-fusion-cm.csv", "-preview.jpg"):
         assert (tmp_path / "res" / f"pipe{suffix}").exists()
         assert f"pipe{suffix}" in out                           # every file written is named
 
@@ -119,7 +119,7 @@ def test_chain_link_command_makes_the_link_and_card(tmp_path, capsys):
     card = tmp_path / "card.svg"
     assert main(["chain-link", "--pitch", "12.987", "--pin-diameter", "8.78", "--qr", str(card)]) == 0
     out = capsys.readouterr().out
-    assert out.splitlines()[0] == "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k"
+    assert out.splitlines()[0] == "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e"
     assert card.read_text().startswith("<?xml") and "pitch 12.987 mm" in card.read_text()
     assert main(["chain-link", "--pitch", "13", "--shade", "dark", "--channel", "b", "--pins", "20",
                  "--page", "https://example.org/phone/"]) == 0

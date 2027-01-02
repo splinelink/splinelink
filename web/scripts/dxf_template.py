@@ -32,8 +32,8 @@ def document() -> str:
     doc = ezdxf.new("R2000", setup=False)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    doc.layers.add("CURVE", color=7)
-    doc.layers.add("CURVE_POINTS", color=1)
+    doc.layers.add("SPLINE", color=7)
+    doc.layers.add("SPLINE_POINTS", color=1)
     text = io.StringIO()
     doc.write(text)
     return text.getvalue()

@@ -10,7 +10,7 @@ const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tes
 const { defaultBrowserType: _, ...pixel } = devices["Pixel 7"];
 test.use(pixel);
 
-const CARD = "#cal=1;base=snap;p=12.94;h=4.44;k=l";
+const CARD = "#cal=1;base=snap;p=12.94;d=8.88;k=5";
 const words = async (page: Page, box: string) =>
   (await page.locator(`${box} .hero > div:first-child > *`).allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
 
@@ -104,6 +104,10 @@ test("a chain card's link goes straight to setup, in a new page or over the open
   await expect(other.locator("#intro")).toBeVisible();
   await other.evaluate(() => { location.hash = "#cal=damaged"; });
   await expect(other.locator("#toast")).toContainText("splinelink couldn't read this chain card.");
+  // A card from before its link gave the pin diameter (h=, half of it): what to do about it.
+  await other.evaluate(() => { location.hash = "#cal=1;base=snap;p=12.94;h=4.44;k=l"; });
+  await expect(other.locator("#toast")).toContainText("This chain card was made for another version of splinelink. Reload the page, then scan the card again. "
+    + "If the card still can't be read, make a new card or calibrate the chain again.");
   await expect(other.locator("#setup")).toBeVisible();
   await expect(other.locator("#intro")).toBeHidden();
 });

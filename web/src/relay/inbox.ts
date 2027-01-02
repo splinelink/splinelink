@@ -88,14 +88,14 @@ export class Inbox {
 
   /** Wire this to the link's message event. */
   onMessage(message: Message): void {
-    if (message.type === "curve") this.receive(message.curve);
-    else if (message.type === "state") this.merge(message.curves, message.deleted);
+    if (message.type === "spline") this.receive(message.spline);
+    else if (message.type === "state") this.merge(message.splines, message.deleted);
   }
 
   /** What this desktop holds of the phones' curves: sent whenever a phone may have appeared. */
   fullState(): Message {
-    const curves = this.list.filter((c) => !this.isLocal(c.id)).slice(0, STATE_LIMITS.curves).map((c) => this.stateOf(c.id));
-    return { type: "state", full: true, curves, deleted: this.deleted.recent() };
+    const curves = this.list.filter((c) => !this.isLocal(c.id)).slice(0, STATE_LIMITS.splines).map((c) => this.stateOf(c.id));
+    return { type: "state", full: true, splines: curves, deleted: this.deleted.recent() };
   }
 
   /** A curve measured on this computer. Stored like one that arrived, but
@@ -182,7 +182,7 @@ export class Inbox {
 
   /** A change to one curve, to the phone at once (the next meeting repeats it if it is lost). */
   private tell(id: string): void {
-    if (!this.isLocal(id)) void this.link.send({ type: "state", full: false, curves: [this.stateOf(id)], deleted: [] });
+    if (!this.isLocal(id)) void this.link.send({ type: "state", full: false, splines: [this.stateOf(id)], deleted: [] });
   }
 
   /** The person deleted a curve here: the phone deletes it too. */
@@ -191,7 +191,7 @@ export class Inbox {
     this.drop([id]);
     if (!local) {
       this.deleted.add([id]);
-      void this.link.send({ type: "state", full: false, curves: [], deleted: [id] });
+      void this.link.send({ type: "state", full: false, splines: [], deleted: [id] });
     }
   }
 
@@ -199,8 +199,7 @@ export class Inbox {
     const { rev } = curve;
     if (this.deleted.has(curve.id)) {
       // Deleted here while the phone was away: it deletes its copy on hearing this.
-      void this.link.send({ type: "state", full: false, curves: [], deleted: [curve.id] });
-      void this.link.send({ type: "ack", ids: [curve.id] });
+      void this.link.send({ type: "state", full: false, splines: [], deleted: [curve.id] });
       return;
     }
     if (rev > (this.revs[curve.id] ?? 0)) {
@@ -238,8 +237,7 @@ export class Inbox {
   }
 
   private reply(id: string): void {
-    void this.link.send({ type: "ack", ids: [id] });
-    void this.link.send({ type: "state", full: false, curves: [this.stateOf(id)], deleted: [] });
+    void this.link.send({ type: "state", full: false, splines: [this.stateOf(id)], deleted: [] });
   }
 
   private merge(curves: readonly CurveState[], deleted: readonly string[]): void {

@@ -120,6 +120,6 @@ describe("swap.ts", () => {
     const f = swappedFiles(curve);
     expect(Object.keys(f).sort()).toEqual(["csv", "dxf", "fusion_csv", "svg"]);
     expect(f.csv!.split("\r\n").length).toBe(curve.points_mm.length + 2);
-    expect(f.svg).toContain(`<g id="curve-points"`);
+    expect(f.svg).toContain(`<g id="spline-points"`);
   });
 });

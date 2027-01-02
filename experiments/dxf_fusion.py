@@ -58,27 +58,27 @@ def ezdxf_doc(version: str, pts: np.ndarray, points: bool) -> ezdxf.document.Dra
     doc = ezdxf.new(version, setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    doc.layers.add("CURVE", color=7)
-    doc.layers.add("CURVE_POINTS", color=1)
+    doc.layers.add("SPLINE", color=7)
+    doc.layers.add("SPLINE_POINTS", color=1)
     msp = doc.modelspace()
     knots, control = cad_spline(pts)
-    spline = msp.add_spline(dxfattribs={"layer": "CURVE"})
+    spline = msp.add_spline(dxfattribs={"layer": "SPLINE"})
     spline.apply_construction_tool(BSpline([(x, y, 0) for x, y in control], order=4, knots=list(knots)))
     if points:
         for x, y in pts:
-            msp.add_point((x, y), dxfattribs={"layer": "CURVE_POINTS"})
+            msp.add_point((x, y), dxfattribs={"layer": "SPLINE_POINTS"})
     return doc
 
 
 def r12(pts: np.ndarray) -> ezdxf.document.Drawing:
     doc = ezdxf.new("R12")
     doc.units = ezdxf.units.MM
-    doc.layers.add("CURVE", color=7)
-    doc.layers.add("CURVE_POINTS", color=1)
+    doc.layers.add("SPLINE", color=7)
+    doc.layers.add("SPLINE_POINTS", color=1)
     msp = doc.modelspace()
-    msp.add_polyline2d([tuple(p) for p in pts], dxfattribs={"layer": "CURVE"})
+    msp.add_polyline2d([tuple(p) for p in pts], dxfattribs={"layer": "SPLINE"})
     for x, y in pts:
-        msp.add_point((x, y), dxfattribs={"layer": "CURVE_POINTS"})
+        msp.add_point((x, y), dxfattribs={"layer": "SPLINE_POINTS"})
     return doc
 
 
@@ -95,7 +95,7 @@ def round_2(out: Path) -> None:
     doc = ezdxf.read(io.StringIO(new))
     msp = doc.modelspace()
     old = next(e for e in msp if e.dxftype() == "SPLINE")
-    msp.add_spline([(x, y, 0) for x, y in pts], degree=3, dxfattribs={"layer": "CURVE"})
+    msp.add_spline([(x, y, 0) for x, y in pts], degree=3, dxfattribs={"layer": "SPLINE"})
     msp.delete_entity(old)
     doc.saveas(out / "9-new-fit-points-only.dxf")
     report(out, "[789]-*.dxf")

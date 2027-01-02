@@ -106,7 +106,7 @@ function acceptPairing(p: Page): void {
 }
 /** A chain measured with the computer's calibration wizard, as its pairing code's `use=` carries it (its check character
  * as linkValue writes it: src/phone/calibration.test.ts), and what the phone calls it. */
-const USE_VALUE = "1;base=snap;p=12.94;h=4.44;k=l";
+const USE_VALUE = "1;base=snap;p=12.94;d=8.88;k=5";
 const USE_LABEL = "Calibrated snap-fit chain · pitch 12.94 mm · pin diameter 8.88 mm";
 let photoId: string;
 /** The engine's files for photoId as last measured (the Copy spline test). */
@@ -435,7 +435,7 @@ test("Copy spline puts the Fusion add-in's table on the clipboard", async () => 
   await expect(page.locator("#downloads button")).toHaveCount(5);
   const download = page.waitForEvent("download");
   await tapButton("Download the DXF file");
-  expect((await download).suggestedFilename()).toBe("pipe-curve.dxf");
+  expect((await download).suggestedFilename()).toBe("pipe-spline.dxf");
   await page.locator("#this-curve").screenshot({ path: path.join(SHOTS, "expanded-this-curve.png") });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.locator("#this-curve").screenshot({ path: path.join(SHOTS, "expanded-this-curve-dark.png") });
@@ -864,7 +864,7 @@ test.describe("paired with a computer", () => {
     await expect(desktop.locator(".view .nm")).toHaveText("Pipe 1.5in, left");
     await expect(desktop.locator(".view")).toHaveAttribute("aria-label", "Pipe 1.5in, left");
     await expect(row).toHaveAttribute("title", /^pipe\.jpg · /);
-    await expect(desktop.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in, left-curve.dxf");
+    await expect(desktop.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in, left-spline.dxf");
     // Renamed on the computer by clicking the name: Enter keeps it.
     await desktop.getByRole("button", { name: "Rename Pipe 1.5in, left" }).click();
     await desktop.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe, left");
@@ -886,7 +886,7 @@ test.describe("paired with a computer", () => {
     // The phone's own files take the name too (This spline, in the expanded view).
     const download = page.waitForEvent("download");
     await page.locator("#downloads button", { hasText: "CSV" }).first().tap();
-    expect((await download).suggestedFilename()).toBe("Pipe bend-curve.csv");
+    expect((await download).suggestedFilename()).toBe("Pipe bend-spline.csv");
     // An empty name: the phone calls it after its time, the computer after its photo.
     await expand();
     await page.locator("#x-nm").tap();                 // … by a tap

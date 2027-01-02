@@ -21,9 +21,8 @@ export interface ChainNow {
   from: "phone" | "wizard" | "card" | "earlier" | "design";
 }
 
-/** What the paired phone said of its lens: its 35 mm focal length (null from an older phone page, which only says
- * that it knows one), or that it knows none. */
-export type Lens = { known: true; focal35: number | null } | { known: false };
+/** What the paired phone said of its lens: its 35 mm focal length, or that it knows none. */
+export type Lens = { known: true; focal35: number } | { known: false };
 
 export interface SetupInput {
   /** null while no chain is known. */
@@ -73,7 +72,7 @@ function phoneCell({ phone, lens, desktopOnly }: SetupInput): Cell {
   const name = phone.device.split(",")[0]!.trim() || "Paired";       // "iPhone, Safari": the column has the browser
   if (!lens) return { ...cell, state: "half", text: name, short: name };
   if (!lens.known) return { ...cell, state: "half", text: `${name} · lens not set`, short: "Lens not set" };
-  return { ...cell, state: "done", text: `${name} · ${lens.focal35 === null ? "lens set" : `${lensText(lens.focal35)} lens`}`, short: name };
+  return { ...cell, state: "done", text: `${name} · ${lensText(lens.focal35)} lens`, short: name };
 }
 
 function cadCell({ cad }: SetupInput): Cell {

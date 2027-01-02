@@ -10,13 +10,13 @@
 // A sealed frame is JSON text: {"v":1,"s":"phone"|"desktop","n":nonce,"c":ciphertext}.
 // The sender's role and the room are bound in as additional data, so a frame
 // cannot be replayed into another room or passed off as the other side's.
-// Replays within a room are harmless by design: curves are deduplicated by id
-// and acks are idempotent (inbox.ts, outbox.ts).
+// Replays within a room are harmless by design: curves are deduplicated by id,
+// and a state says what is held, not what to do (inbox.ts, outbox.ts).
 
 export type Role = "phone" | "desktop";
 
 export const FRAME_VERSION = 1;
-const SALT = "spline-wire/pairing@1";
+const SALT = "splinelink/pairing@1";
 const SECRET_BYTES = 16;
 const NONCE_BYTES = 12;
 const TAG_BYTES = 16;
@@ -71,7 +71,7 @@ export async function deriveKeys(secret: string): Promise<Keys> {
 }
 
 function aad(room: string, sender: Role): Uint8Array<ArrayBuffer> {
-  return enc.encode(`spline-wire/${FRAME_VERSION}|${room}|${sender}`);
+  return enc.encode(`splinelink/${FRAME_VERSION}|${room}|${sender}`);
 }
 
 /** Encrypt `body` (anything JSON) as a frame for the relay. */

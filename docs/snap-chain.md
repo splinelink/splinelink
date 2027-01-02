@@ -61,7 +61,7 @@ The print of `3DP_Link_Ver_MF_deskew.step` (files 2026-11-29), with calipers. Th
 
 - **Pitch: 12.94 mm**, 0.46% under the design's 13.000. Over the same 10 rims (9 pitches): 125.16 mm from outside edge to outside edge, 107.74 mm between the facing edges of the first and last rim. So the pitch is (125.16 + 107.74) / 18 = **12.939 mm**, and the rims are (125.16 − 107.74) / 2 = 8.71 mm across, 0.08 mm under the design. The outside span alone, with the design's 8.79 mm rim, had given (125.25 − 8.79) / 9 = 12.940 mm; each 0.1 mm of error in the rim moves that by 0.011 mm. The outside span repeated to 0.09 mm (125.25, 125.16), which is 0.01 mm of pitch.
 - **Pin diameter: 8.88 mm**, 0.10 mm (1.2%) over the design's 8.78. Eight joints measured across, with the jaws upright and across the chain, so on the widest of the sleeve's ridge, its bottom band and the head's top edge: 8.84–8.95 mm, mean 8.889 mm (sd 0.031). Why it is over is not known, since the rims came out under (elephant's foot on the bottom band, the clip sprung open by its pin, or seams). Uncorrected, every contact point would sit 0.05 mm too close to the pin line.
-- **The card:** `1;base=snap;p=12.94;h=4.44;k=l` (`splinelink chain-link --pitch 12.94 --pin-diameter 8.88`). The preset stays at the design's numbers: a preset is not changed in place (D30), and the fixed-chain plaque's truth is drawn at its pitch.
+- **The card:** `1;base=snap;p=12.94;d=8.88;k=5` (`splinelink chain-link --pitch 12.94 --pin-diameter 8.88`). The preset stays at the design's numbers: a preset is not changed in place (D30), and the fixed-chain plaque's truth is drawn at its pitch.
 
 ## How long it lasts (estimated, 2026-12-28)
 

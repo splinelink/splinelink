@@ -121,8 +121,8 @@ describe("delivery", () => {
     desktop.link.start();
     await settle();
     let dropped = 0;
-    // The desktop's replies (an ack and a state) to the curve, the first frame forwarded.
-    relay.lose = () => relay.forwarded.length >= 1 && dropped++ < 2;
+    // The desktop's reply (a state) to the curve, the first frame forwarded.
+    relay.lose = () => relay.forwarded.length >= 1 && dropped++ < 1;
     const c = curve();
     await phone.outbox.put(c);
     await settle();
@@ -133,6 +133,22 @@ describe("delivery", () => {
     expect(phone.outbox.items).toEqual([]);
     expect(desktop.arrived.length).toBe(1);
     expect(desktop.inbox.curves.length).toBe(1);
+  });
+
+  it("lets go of a curve that was deleted on the desktop while it waited", async () => {
+    const phone = page("phone"), desktop = page("desktop");
+    phone.link.start();
+    desktop.link.start();
+    await settle();
+    const c = curve();
+    await phone.outbox.put(c);
+    await settle();
+    desktop.inbox.remove(c.id);
+    await settle();
+    await phone.outbox.put({ ...c, rev: 2 });                                // changed on the phone, which hasn't heard
+    await settle();
+    expect(phone.outbox.items).toEqual([]);
+    expect(desktop.inbox.curves).toEqual([]);
   });
 
   it("reconnects with backoff while the relay is down, and delivers after", async () => {
@@ -232,7 +248,7 @@ describe("pairing", () => {
   });
 
   // A chain card's link (pipeline/chainlink.ts) shares the fragment: pairing strips only `pair`.
-  const CAL = "cal=1;base=snap;p=12.987;h=4.39;k=k";
+  const CAL = "cal=1;base=snap;p=12.987;d=8.78;k=e";
 
   it("keeps a chain card's link when both are in one address, in either order", () => {
     const secret = desktopSecret(new MemoryStore());
@@ -247,7 +263,7 @@ describe("pairing", () => {
 
   it("carries the phone's chain in the pairing code, stripped with the secret and kept apart from a card's link", () => {
     const secret = desktopSecret(new MemoryStore());
-    const chain = "1;base=snap;p=12.987;h=4.39;k=k";
+    const chain = "1;base=snap;p=12.987;d=8.78;k=e";
     const url = pairingUrl("https://example.org/phone/", secret, chain);
     const hash = new URL(url).hash;
     expect(chainFromHash(hash)).toBe(chain);
@@ -299,23 +315,20 @@ describe("pairing", () => {
 
 describe("messages", () => {
   it("carries the phone's chain as its card link, or null for a preset's numbers", () => {
-    expect(parseMessage({ type: "chain", link: "1;base=snap;p=12.987;k=u" })).toEqual({ type: "chain", link: "1;base=snap;p=12.987;k=u" });
-    expect(parseMessage({ type: "chain", link: null })).toEqual({ type: "chain", link: null });
+    const card = { type: "chain", link: "1;base=snap;p=12.987;k=u", base: "snap" };
+    expect(parseMessage({ ...card, extra: 1 })).toEqual(card);
     expect(parseMessage({ type: "chain", link: null, base: "oring" })).toEqual({ type: "chain", link: null, base: "oring" });
-    for (const base of ["", "Snap", "__proto__", "x".repeat(33), 3, null]) {
-      expect(parseMessage({ type: "chain", link: null, base }), String(base)).toEqual({ type: "chain", link: null });
-    }
-    for (const link of [undefined, "", 3, "x".repeat(301)]) expect(parseMessage({ type: "chain", link }), String(link)).toBeNull();
+    for (const base of [undefined, "", "Snap", "__proto__", "x".repeat(33), 3, null]) expect(parseMessage({ type: "chain", link: null, base }), String(base)).toBeNull();
+    for (const link of [undefined, "", 3, "x".repeat(301)]) expect(parseMessage({ type: "chain", link, base: "snap" }), String(link)).toBeNull();
   });
 
   it("carries what the phone is doing: the camera open or closed", () => {
     expect(parseMessage({ type: "activity", camera: "open" })).toEqual({ type: "activity", camera: "open" });
     expect(parseMessage({ type: "activity", camera: "closed", extra: 1 })).toEqual({ type: "activity", camera: "closed" });
     for (const camera of [undefined, "", "on", true]) expect(parseMessage({ type: "activity", camera }), String(camera)).toBeNull();
-    expect(parseMessage({ type: "focal", known: true })).toEqual({ type: "focal", known: true });
     expect(parseMessage({ type: "focal", known: false, extra: 1 })).toEqual({ type: "focal", known: false });
     expect(parseMessage({ type: "focal", known: true, focal35: 26 })).toEqual({ type: "focal", known: true, focal35: 26 });
-    for (const focal35 of [0, 1, 4.9, 501, "26", null]) expect(parseMessage({ type: "focal", known: true, focal35 }), String(focal35)).toEqual({ type: "focal", known: true });
+    for (const focal35 of [undefined, 0, 1, 4.9, 501, "26", null]) expect(parseMessage({ type: "focal", known: true, focal35 }), String(focal35)).toBeNull();
     expect(parseMessage({ type: "focal", known: false, focal35: 26 })).toEqual({ type: "focal", known: false });
     for (const known of [undefined, "yes", 1, null]) expect(parseMessage({ type: "focal", known }), String(known)).toBeNull();
   });

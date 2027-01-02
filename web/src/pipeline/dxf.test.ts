@@ -29,10 +29,11 @@ describe("the DXF with sharp corners", () => {
     const file = dxfText(pts, [2, 5]);
     const from = file.indexOf("\nENTITIES\n");
     const text = file.slice(from, file.indexOf("  0\nENDSEC\n", from));     // the entities, not the template's objects
-    expect(text.match(/\nSPLINE\n/g)).toHaveLength(3);
+    // Group code 0, the entity: its layer is called SPLINE too.
+    expect(text.match(/ {2}0\nSPLINE\n/g)).toHaveLength(3);
     expect(text.match(/\nPOINT\n/g)).toHaveLength(pts.length);
     // The pieces' control points start and end on the corners.
-    const controls = text.split("\nSPLINE\n").slice(1).map((e) => {
+    const controls = text.split("  0\nSPLINE\n").slice(1).map((e) => {
       const xs = [...e.matchAll(/ 10\n([-\d.]+)\n 20\n([-\d.]+)\n/g)].map((m) => [Number(m[1]), Number(m[2])]);
       return xs.slice(0, xs.length - (e.includes("POINT") ? (e.match(/\nPOINT\n/g)?.length ?? 0) : 0));
     });
@@ -43,6 +44,6 @@ describe("the DXF with sharp corners", () => {
   });
 
   it("takes a piece of two points (a straight wall)", () => {
-    expect(dxfText([[0, 0], [10, 0], [10, 10], [20, 12]], [1, 2]).match(/\nSPLINE\n/g)).toHaveLength(3);
+    expect(dxfText([[0, 0], [10, 0], [10, 10], [20, 12]], [1, 2]).match(/ {2}0\nSPLINE\n/g)).toHaveLength(3);
   });
 });

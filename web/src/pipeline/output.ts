@@ -24,7 +24,7 @@ export function jsonText(m: Measurement, extra: Record<string, unknown> = {}): s
   const doc: Record<string, unknown> = {
     schema: POINTS_SCHEMA,
     units: "mm",
-    curve_points: round4(m.contacts_mm),
+    spline_points: round4(m.contacts_mm),
     pin_points: round4(r.pins_mm),
     object_side: m.object_side,
     diagnostics: {
@@ -60,7 +60,7 @@ export function pointsTsv(points: readonly Vec2[]): string {
   return ["x_mm\ty_mm", ...points.map(([x, y]) => `${fixed(x, 4)}\t${fixed(y, 4)}`)].join("\n") + "\n";
 }
 
-/** output.svg_text: a 1:1 drawing in mm, the curve the only path in its group. */
+/** output.svg_text: a 1:1 drawing in mm, the spline the only path in its group. */
 export function svgText(m: Measurement, marginMm = 5.0): string {
   return svgOf(m.contacts_mm, m.rectification.pins_mm, marginMm);
 }
@@ -77,11 +77,11 @@ export function svgOf(contacts: readonly Vec2[], pinsMm: readonly Vec2[], margin
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${fixed(w, 3)}mm" height="${fixed(h, 3)}mm" `
       + `viewBox="0 0 ${fixed(w, 3)} ${fixed(h, 3)}">`,
-    `<g id="curve"><path d="${d}" fill="none" stroke="#000" stroke-width="0.2"/></g>`,
+    `<g id="spline"><path d="${d}" fill="none" stroke="#000" stroke-width="0.2"/></g>`,
     '<g id="pins" fill="none" stroke="#888" stroke-width="0.1">',
     ...pinsMm.map(xy).map(([x, y]) => `<circle cx="${fixed(x, 4)}" cy="${fixed(y, 4)}" r="0.6"/>`),
     "</g>",
-    '<g id="curve-points" fill="#c00">',
+    '<g id="spline-points" fill="#c00">',
     ...contacts.map(xy).map(([x, y]) => `<circle cx="${fixed(x, 4)}" cy="${fixed(y, 4)}" r="0.3"/>`),
     "</g>",
     "</svg>",

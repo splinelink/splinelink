@@ -70,7 +70,7 @@ it("reports nothing that arrives while it is being stopped", async () => {
   });
   link.start();
   socket.onopen?.({});
-  const frame = await seal(keys, "phone", { type: "ack", ids: ["abcdefgh"] });
+  const frame = await seal(keys, "phone", { type: "activity", camera: "open" });
   socket.onmessage?.({ data: frame });
   await new Promise((r) => setTimeout(r, 20));
   expect(got.length).toBe(1);                      // delivered while open

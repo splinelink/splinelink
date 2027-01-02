@@ -160,9 +160,9 @@ test.describe("the engine", () => {
       return { ...out, ms: t1 - t0, again: performance.now() - t1 };
     });
     expect(Object.keys(files).sort()).toEqual(["csv", "dxf", "fusion_csv", "json", "svg", "tsv"]);
-    expect(names).toEqual({ json: "pipe.json", csv: "pipe-curve.csv", svg: "pipe-curve.svg",
-                            dxf: "pipe-curve.dxf", fusion_csv: "pipe-fusion-cm.csv" });
-    expect(files.dxf).toContain("SPLINE");
+    expect(names).toEqual({ json: "pipe.json", csv: "pipe-spline.csv", svg: "pipe-spline.svg",
+                            dxf: "pipe-spline.dxf", fusion_csv: "pipe-fusion-cm.csv" });
+    expect(files.dxf).toContain("  0\nSPLINE\n");
     // The same table as native Python's, row for row. The browser's OpenCV
     // (4.11) is not the native one, so digits may differ by the pins' < 0.05 px.
     const browser = files.tsv.trimEnd().split("\n");

@@ -1,6 +1,7 @@
 // What paired pages say to each other, inside sealed frames (crypto.ts).
 //
-// The phone sends curves; the desktop stores them. Each side also says what it
+// The phone sends splines; the desktop stores them. On the wire a measured curve is a `spline`, as in the pages' words
+// (D41); in the code it is a Curve. Each side also says what it
 // holds in a `state` message: the revision of each curve, its star, and the
 // curves deleted (sync.ts has the rules). The relay keeps nothing, so both
 // pages send their whole state whenever the other may have appeared, and a
@@ -67,23 +68,22 @@ export interface Curve {
 export type Message =
   /** Sent on connecting and whenever a peer joins: who is there, for the status line. */
   | { type: "hello"; role: Role; device: string; app: string }
-  | { type: "curve"; curve: Curve }
-  /** The desktop has stored these curves. Idempotent. Kept for phones from before `state`. */
-  | { type: "ack"; ids: string[] }
+  | { type: "spline"; spline: Curve }
   /** What the sender holds (sync.ts). `full`: all of it, else only what just changed. */
-  | { type: "state"; full: boolean; curves: CurveState[]; deleted: string[] }
+  | { type: "state"; full: boolean; splines: CurveState[]; deleted: string[] }
   /** The phone's chain for new photos, a calibrated chain as its card link's cal value
    * (pipeline/chainlink.ts, checked by the desktop against its presets), or null for a preset's
-   * nominal numbers; and that design's preset, `base`, which null alone doesn't say (left out by phone pages
-   * from before 2026-12-26). Sent on meeting the computer and when either changes (D30). */
-  | { type: "chain"; link: string | null; base?: string }
-  /** What the phone is doing, for the desktop's coach before the first curve (for UI review/FLOW.md):
+   * nominal numbers; and that design's preset, `base`, which null alone doesn't say. Sent on meeting the
+   * computer and when either changes (D30). */
+  | { type: "chain"; link: string | null; base: string }
+  /** What the phone is doing, for the desktop's line on what is next before the first spline (for UI review/FLOW.md):
    * the camera view open or closed. Sent when it opens or closes and on meeting the computer. */
   | { type: "activity"; camera: "open" | "closed" }
   /** Whether the phone knows its camera's focal length (a lens taught from a photo, or one typed in: phone/lenses.ts
    * savedFocal), and that length, 35 mm equivalent, for the desktop's Phone column (D38). Sent on meeting the
-   * computer and when it changes. Phone pages from before 2026-12-22 leave the length out. */
-  | { type: "focal"; known: boolean; focal35?: number };
+   * computer and when it changes. */
+  | { type: "focal"; known: true; focal35: number }
+  | { type: "focal"; known: false };
 
 /** One curve as a page holds it: the revision it has and the star. */
 export interface CurveState {
@@ -93,18 +93,18 @@ export interface CurveState {
   star: boolean;
   star_at: number;
   /** A person's name for it ("": the photo's file name) and when it was set; the later wins.
-   * Absent from pages before names: no name, never set. */
+   * Absent when none was ever set. */
   name?: string;
   name_at?: number;
   /** The points marked as sharp corners, mm (sync.ts Corners), and when they were set.
-   * Absent from pages before corners, and when none were ever marked. */
+   * Absent when none were ever marked. */
   corners?: [number, number][];
   corners_at?: number;
 }
 
 /** Entries a state message may carry (a full state of a hundred curves and the
  * last deletions is ~15 KB, well inside the relay's 64 K frame). */
-export const STATE_LIMITS = { curves: 500, deleted: 500 };
+export const STATE_LIMITS = { splines: 500, deleted: 500 };
 /** The longest chain link a message may carry (a full one is ~60 characters). */
 const CHAIN_LINK_CHARS = 300;
 /** A camera's focal length, 35 mm equivalent, as the phone's Settings take it (phone/settings.ts FOCAL_RANGE). */
@@ -119,11 +119,11 @@ export type StateMessage = Extract<Message, { type: "state" }>;
  * parts say together what the whole said. An entry too large on its own is left out (it cannot be sent). */
 export function splitState(m: StateMessage, fits: (part: StateMessage) => boolean): StateMessage[] {
   if (fits(m)) return [m];
-  const items: (CurveState | string)[] = [...m.curves, ...m.deleted];
+  const items: (CurveState | string)[] = [...m.splines, ...m.deleted];
   if (items.length <= 1) return [];
   const part = (xs: (CurveState | string)[], full: boolean): StateMessage => ({
     type: "state", full,
-    curves: xs.filter((x): x is CurveState => typeof x !== "string"),
+    splines: xs.filter((x): x is CurveState => typeof x !== "string"),
     deleted: xs.filter((x): x is string => typeof x === "string"),
   });
   const half = Math.ceil(items.length / 2);
@@ -154,17 +154,12 @@ export function parseMessage(body: unknown): Message | null {
         return { type: "hello", role: body.role, device: body.device, app: body.app };
       }
       return null;
-    case "ack":
-      if (Array.isArray(body.ids) && body.ids.length <= 1000 && body.ids.every(isId)) {
-        return { type: "ack", ids: body.ids as string[] };
-      }
-      return null;
     case "state": {
-      const { curves, deleted } = body;
-      if (!Array.isArray(curves) || curves.length > STATE_LIMITS.curves) return null;
+      const { splines, deleted } = body;
+      if (!Array.isArray(splines) || splines.length > STATE_LIMITS.splines) return null;
       if (!Array.isArray(deleted) || deleted.length > STATE_LIMITS.deleted || !deleted.every(isId)) return null;
       const out: CurveState[] = [];
-      for (const c of curves) {
+      for (const c of splines) {
         if (!isObject(c) || !isId(c.id) || !isRev(c.rev) || typeof c.star !== "boolean" || !isTime(c.star_at)) return null;
         const named = c.name !== undefined || c.name_at !== undefined;
         if (named && (typeof c.name !== "string" || c.name.length > NAME_LIMIT || !isTime(c.name_at))) return null;
@@ -176,26 +171,23 @@ export function parseMessage(body: unknown): Message | null {
           ...(cornered ? { corners: cleanCorners(c.corners), corners_at: c.corners_at as number } : {}),
         });
       }
-      return { type: "state", full: body.full === true, curves: out, deleted: deleted as string[] };
+      return { type: "state", full: body.full === true, splines: out, deleted: deleted as string[] };
     }
-    case "curve": {
-      const curve = parseCurve(body.curve);
-      return curve && { type: "curve", curve };
+    case "spline": {
+      const curve = parseCurve(body.spline);
+      return curve && { type: "spline", spline: curve };
     }
     case "chain":
       if (body.link === null || (typeof body.link === "string" && body.link.length > 0 && body.link.length <= CHAIN_LINK_CHARS)) {
-        // A base that isn't a preset's key is left out, as an older phone page leaves it.
-        const base = typeof body.base === "string" && PRESET_KEY.test(body.base) ? { base: body.base } : {};
-        return { type: "chain", link: body.link, ...base };
+        return typeof body.base === "string" && PRESET_KEY.test(body.base) ? { type: "chain", link: body.link, base: body.base } : null;
       }
       return null;
     case "activity":
       return body.camera === "open" || body.camera === "closed" ? { type: "activity", camera: body.camera } : null;
     case "focal":
-      if (typeof body.known !== "boolean") return null;
-      // A length out of range is left out, as an older page leaves it: the phone still knows its lens.
-      return { type: "focal", known: body.known,
-        ...(body.known && isNum(body.focal35) && body.focal35 >= FOCAL_35.min && body.focal35 <= FOCAL_35.max ? { focal35: body.focal35 } : {}) };
+      if (body.known === false) return { type: "focal", known: false };
+      return body.known === true && isNum(body.focal35) && body.focal35 >= FOCAL_35.min && body.focal35 <= FOCAL_35.max
+        ? { type: "focal", known: true, focal35: body.focal35 } : null;
     default:
       return null;
   }

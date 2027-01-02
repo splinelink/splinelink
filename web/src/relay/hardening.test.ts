@@ -73,8 +73,8 @@ describe("ids named like Object.prototype's members (item 10)", () => {
   it("are refused off the network", () => {
     for (const id of ["__proto__", "constructor", "toString", "hasOwnProperty", "valueOf__"]) {
       const known = isPrototypeKey(id);
-      expect(parseMessage({ type: "ack", ids: [id] }) === null, id).toBe(known);
-      expect(parseMessage({ type: "curve", curve: curve(id) }) === null, id).toBe(known);
+      expect(parseMessage({ type: "state", full: false, splines: [], deleted: [id] }) === null, id).toBe(known);
+      expect(parseMessage({ type: "spline", spline: curve(id) }) === null, id).toBe(known);
     }
   });
 
@@ -104,11 +104,11 @@ describe("ids named like Object.prototype's members (item 10)", () => {
 
 describe("what a peer may say (item 11)", () => {
   it("refuses a chain with no length or too many pins, and times that would win every merge", () => {
-    expect(parseMessage({ type: "curve", curve: curve(undefined, { chain: { name: "x", pitch_mm: 0, half_width_mm: 4, n_pins: 13 } }) })).toBeNull();
-    expect(parseMessage({ type: "curve", curve: curve(undefined, { chain: { name: "x", pitch_mm: -13, half_width_mm: 4, n_pins: 13 } }) })).toBeNull();
-    expect(parseMessage({ type: "curve", curve: curve(undefined, { chain: { name: "x", pitch_mm: 13, half_width_mm: 4, n_pins: 1e9 } }) })).toBeNull();
-    expect(parseMessage({ type: "curve", curve: curve(undefined, { chain: { name: "x", pitch_mm: 13, half_width_mm: 4, n_pins: 12.5 } }) })).toBeNull();
-    const state = (at: number) => ({ type: "state", full: false, deleted: [], curves: [{ id: "abcdefgh", rev: 1, star: true, star_at: at }] });
+    expect(parseMessage({ type: "spline", spline: curve(undefined, { chain: { name: "x", pitch_mm: 0, half_width_mm: 4, n_pins: 13 } }) })).toBeNull();
+    expect(parseMessage({ type: "spline", spline: curve(undefined, { chain: { name: "x", pitch_mm: -13, half_width_mm: 4, n_pins: 13 } }) })).toBeNull();
+    expect(parseMessage({ type: "spline", spline: curve(undefined, { chain: { name: "x", pitch_mm: 13, half_width_mm: 4, n_pins: 1e9 } }) })).toBeNull();
+    expect(parseMessage({ type: "spline", spline: curve(undefined, { chain: { name: "x", pitch_mm: 13, half_width_mm: 4, n_pins: 12.5 } }) })).toBeNull();
+    const state = (at: number) => ({ type: "state", full: false, deleted: [], splines: [{ id: "abcdefgh", rev: 1, star: true, star_at: at }] });
     expect(parseMessage(state(Date.now()))).not.toBeNull();
     expect(parseMessage(state(MAX_TIME_MS + 1))).toBeNull();
     expect(parseMessage(state(2 ** 53))).toBeNull();
@@ -123,13 +123,13 @@ describe("full storage on the computer (H6)", () => {
     const inbox = new Inbox(store, { send: async (m) => (sent.push(m), true) });
     const files = { json: "A".repeat(2000), svg: "B".repeat(2000) };
     const old = [curve(newCurveId(1)), curve(newCurveId(2))].map((c) => ({ ...c, files }));
-    for (const c of old) inbox.onMessage({ type: "curve", curve: c });
+    for (const c of old) inbox.onMessage({ type: "spline", spline: c });
     store.chars = store.get("inbox")!.length + store.get("inbox-revs")!.length + 500;
     const next = { ...curve(newCurveId(3)), files };
-    inbox.onMessage({ type: "curve", curve: next });
+    inbox.onMessage({ type: "spline", spline: next });
     expect(inbox.curves.map((c) => c.id)).toContain(next.id);
     expect(inbox.curves.find((c) => c.id === next.id)!.files).toEqual(files);         // the new one whole
-    expect(sent.filter((m) => m.type === "ack").map((m) => (m as { ids: string[] }).ids[0])).toContain(next.id);
+    expect(sent.flatMap((m) => m.type === "state" ? m.splines.map((c) => c.id) : [])).toContain(next.id);
   });
 
   it("does not take, or acknowledge, a curve it cannot keep, and says so", () => {
@@ -138,23 +138,23 @@ describe("full storage on the computer (H6)", () => {
     const unstored: string[] = [];
     const inbox = new Inbox(store, { send: async (m) => (sent.push(m), true) }, { unstored: (c) => unstored.push(c.id) });
     const c = curve();
-    inbox.onMessage({ type: "curve", curve: c });
+    inbox.onMessage({ type: "spline", spline: c });
     expect(inbox.curves).toEqual([]);
     expect(sent).toEqual([]);
     expect(unstored).toEqual([c.id]);
     // Sent again once there is room: taken then.
     store.chars = 1e9;
-    inbox.onMessage({ type: "curve", curve: c });
+    inbox.onMessage({ type: "spline", spline: c });
     expect(inbox.curves.map((x) => x.id)).toEqual([c.id]);
-    expect(sent.map((m) => m.type)).toEqual(["ack", "state"]);
+    expect(sent.map((m) => m.type)).toEqual(["state"]);
   });
 });
 
 describe("frames the relay would refuse (H7)", () => {
   it("knows what fits in one frame", () => {
-    expect(fitsFrame("phone", { type: "curve", curve: curve() })).toBe(true);
+    expect(fitsFrame("phone", { type: "spline", spline: curve() })).toBe(true);
     const huge = curve(undefined, { files: { json: "A".repeat(MAX_FRAME_CHARS) } });
-    expect(fitsFrame("phone", { type: "curve", curve: huge })).toBe(false);
+    expect(fitsFrame("phone", { type: "spline", spline: huge })).toBe(false);
     expect(onWire(huge)).toEqual(curve(huge.id));                           // sent without its files
     const many = curve(undefined, { points_mm: Array.from({ length: 2000 }, (_, i): [number, number] => [i + 0.123456, -i - 0.654321]) });
     expect(onWire({ ...many, pins_mm: many.points_mm })).toBeNull();
@@ -166,13 +166,13 @@ describe("frames the relay would refuse (H7)", () => {
       corners: Array.from({ length: 20 }, (_, k): [number, number] => [-12345.6 + k, -12345.6]), corners_at: 1,
     }));
     const deleted = Array.from({ length: 500 }, (_, i) => newCurveId(1e6 + i));
-    const whole: StateMessage = { type: "state", full: true, curves, deleted };
+    const whole: StateMessage = { type: "state", full: true, splines: curves, deleted };
     expect(sealedLength("desktop", whole)).toBeGreaterThan(MAX_FRAME_CHARS);
     const parts = splitState(whole, (m) => fitsFrame("desktop", m));
     expect(parts.length).toBeGreaterThan(1);
     for (const p of parts) expect(fitsFrame("desktop", p)).toBe(true);
     expect(parts.map((p) => p.full)).toEqual([true, ...parts.slice(1).map(() => false)]);
-    expect(parts.flatMap((p) => p.curves)).toEqual(curves);
+    expect(parts.flatMap((p) => p.splines)).toEqual(curves);
     expect(parts.flatMap((p) => p.deleted)).toEqual(deleted);
   });
 });
@@ -226,10 +226,10 @@ describe("the link's frames (H7, H8)", () => {
 
   it("sends nothing larger than the relay takes, and a large state as several frames", async () => {
     const { link, sockets } = await openLink();
-    expect(await link.send({ type: "curve", curve: curve(undefined, { files: { json: "A".repeat(MAX_FRAME_CHARS) } }) })).toBe(false);
+    expect(await link.send({ type: "spline", spline: curve(undefined, { files: { json: "A".repeat(MAX_FRAME_CHARS) } }) })).toBe(false);
     expect(sockets[0]!.sent).toEqual([]);
     const deleted = Array.from({ length: 3000 }, (_, i) => newCurveId(i));
-    expect(await link.send({ type: "state", full: true, curves: [], deleted })).toBe(true);
+    expect(await link.send({ type: "state", full: true, splines: [], deleted })).toBe(true);
     expect(sockets[0]!.sent.length).toBeGreaterThan(1);
     for (const f of sockets[0]!.sent) expect(f.length).toBeLessThanOrEqual(MAX_FRAME_CHARS);
     link.stop();
@@ -237,7 +237,7 @@ describe("the link's frames (H7, H8)", () => {
 
   it("paces its frames under the relay's rate limit", async () => {
     const { link, sockets } = await openLink();
-    const all = Array.from({ length: PACE.frames + 10 }, () => link.send({ type: "ack", ids: ["abcdefgh"] }));
+    const all = Array.from({ length: PACE.frames + 10 }, () => link.send({ type: "activity", camera: "open" }));
     await advance(200);
     expect(sockets[0]!.sent.length).toBe(PACE.frames);
     expect(PACE.frames).toBeLessThan(RATE_LIMIT.frames);

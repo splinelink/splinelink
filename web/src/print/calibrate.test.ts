@@ -52,8 +52,8 @@ describe("calibrate: the owner's chain (docs/snap-chain.md, 2026-11-30)", () => 
   it("makes the owner's card link", () => {
     const r = calibrate(typed({ outside: "125.16", inside: "107.74", widths: "8.88" }), SNAP);
     if (!r.ok) throw new Error(r.error);
-    expect(cardLink(r, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;h=4.44;k=l" });
-    const link = parseLink("1;base=snap;p=12.94;h=4.44;k=l", PRESETS);
+    expect(cardLink(r, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;d=8.88;k=5" });
+    const link = parseLink("1;base=snap;p=12.94;d=8.88;k=5", PRESETS);
     expect([link.pitch_mm, link.half_width_mm]).toEqual([12.94, 4.44]);
   });
   it("leaves the pin diameter out of the link when no widths were given", () => {
@@ -107,7 +107,7 @@ describe("calibrate: what it refuses and notes", () => {
     expect(both.scale).toBeCloseTo(1.5, 3);
     expect(one.pitch_mm).toBe(19.5);                             // its rims are 150% of the design's too
     expect(one.notes.join(" ")).toMatch(/assumes that the rims are 13\.1[89] mm across/);
-    expect(cardLink(both, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=19.5;h=6.6;k=4" });
+    expect(cardLink(both, SNAP, PRESETS)).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=19.5;d=13.2;k=v" });
     expect(calibrate(typed({ outside: "188.69", widths: "8.8" }), SNAP)).toMatchObject({ ok: false, field: "widths" });
   });
   it("a pitch that no chain has is refused, with its size", () => {

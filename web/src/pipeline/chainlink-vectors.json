@@ -1,5 +1,5 @@
 {
- "about": "Test vectors for a chain card's link (docs/chain-link.md), read by tests/test_chainlink.py and web/src/pipeline/chainlink.test.ts. Written by hand once and checked by eye; both languages must give exactly these results and messages. presets: the numbers the checks use (the real data/chain-snap.yaml and data/chain.yaml, which a printed card's preset never changes). check_characters: Luhn mod N, the first from Wikipedia's Luhn mod N article. good: links and what they say (fields not given are left out). bad: links refused, with the error code and the message. build: fields and the cal value the builder writes; build_bad: fields it refuses.",
+ "about": "Test vectors for a chain card's link (docs/chain-link.md), read by tests/test_chainlink.py and web/src/pipeline/chainlink.test.ts. Written by hand once and checked by eye; both languages must give exactly these results and messages. presets: the numbers the checks use (the real data/chain-snap.yaml and data/chain.yaml, which a printed card's preset never changes). check_characters: Luhn mod N, the first from Wikipedia's Luhn mod N article. good: links and what they say (fields not given are left out; half_width_mm is half the link's d). bad: links refused, with the error code and the message. build: fields and the cal value the builder writes; build_bad: fields it refuses.",
  "presets": {
   "snap": {
    "pitch_mm": 13.0,
@@ -19,8 +19,8 @@
    "k": "e"
   },
   {
-   "text": "1;base=snap;p=12.987;h=4.39",
-   "k": "k"
+   "text": "1;base=snap;p=12.987;d=8.78",
+   "k": "e"
   },
   {
    "text": "1;base=snap;p=13",
@@ -37,7 +37,7 @@
  ],
  "good": [
   {
-   "link": "1;base=snap;p=12.987;h=4.39;k=k",
+   "link": "1;base=snap;p=12.987;d=8.78;k=e",
    "parsed": {
     "base": "snap",
     "pitch_mm": 12.987,
@@ -45,7 +45,7 @@
    }
   },
   {
-   "link": "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k",
+   "link": "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e",
    "parsed": {
     "base": "snap",
     "pitch_mm": 12.987,
@@ -67,7 +67,7 @@
    }
   },
   {
-   "link": "#cal=1;base=snap;p=12.74;h=3.951;shade=dark;ch=b;n=20;k=z",
+   "link": "#cal=1;base=snap;p=12.74;d=7.902;shade=dark;ch=b;n=20;k=4",
    "parsed": {
     "base": "snap",
     "pitch_mm": 12.74,
@@ -93,7 +93,7 @@
    }
   },
   {
-   "link": "1;BASE=SNAP;P=12.987;H=4.39;K=K",
+   "link": "1;BASE=SNAP;P=12.987;D=8.78;K=E",
    "parsed": {
     "base": "snap",
     "pitch_mm": 12.987,
@@ -115,7 +115,7 @@
    }
   },
   {
-   "link": "1;p=12.95;base=snap;shade=light;h=4.5;k=a",
+   "link": "1;p=12.95;base=snap;shade=light;d=9;k=1",
    "parsed": {
     "base": "snap",
     "pitch_mm": 12.95,
@@ -131,27 +131,43 @@
    }
   },
   {
-   "link": "1;base=snap;p=26;h=8.9;k=4",
+   "link": "1;base=snap;p=26;d=17.8;k=s",
    "parsed": {
     "base": "snap",
     "pitch_mm": 26.0,
     "half_width_mm": 8.9
    }
+  },
+  {
+   "link": "1;base=snap;p=13;d=8.881;k=9",
+   "parsed": {
+    "base": "snap",
+    "pitch_mm": 13.0,
+    "half_width_mm": 4.4405
+   }
+  },
+  {
+   "link": "1;base=snap;p=13;d=9.658;k=1",
+   "parsed": {
+    "base": "snap",
+    "pitch_mm": 13.0,
+    "half_width_mm": 4.829
+   }
   }
  ],
  "bad": [
   {
-   "link": "1;base=snap;p=12.987;h=4.39;k=a",
+   "link": "1;base=snap;p=12.987;d=8.78;k=a",
    "error": "check",
    "message": "This chain card's code is damaged (check character): scan it again or type the pitch in Settings."
   },
   {
-   "link": "1;base=snap;p=12.978;h=4.39;k=k",
+   "link": "1;base=snap;p=12.978;d=8.78;k=e",
    "error": "check",
    "message": "This chain card's code is damaged (check character): scan it again or type the pitch in Settings."
   },
   {
-   "link": "1;base=snap;p=12.986;h=4.39;k=k",
+   "link": "1;base=snap;p=12.986;d=8.78;k=e",
    "error": "check",
    "message": "This chain card's code is damaged (check character): scan it again or type the pitch in Settings."
   },
@@ -166,13 +182,18 @@
    "message": "The pitch, 1.3 mm, is out of range for the snap chain, designed at 13 mm: it must be between 3.25 and 52 mm. Check the number, or measure the chain again."
   },
   {
-   "link": "1;base=snap;p=13;h=5;k=a",
-   "error": "half_width",
+   "link": "1;base=snap;p=13;d=10;k=6",
+   "error": "pin_diameter",
    "message": "The pin diameter, 10 mm, is more than 10% from the snap chain's 8.78 mm: it must be between 7.902 and 9.658 mm. Check the number, or measure the chain again."
   },
   {
-   "link": "1;base=snap;p=26;h=4.39;k=k",
-   "error": "half_width",
+   "link": "1;base=snap;p=13;d=4.39;k=v",
+   "error": "pin_diameter",
+   "message": "The pin diameter, 4.39 mm, is more than 10% from the snap chain's 8.78 mm: it must be between 7.902 and 9.658 mm. Check the number, or measure the chain again."
+  },
+  {
+   "link": "1;base=snap;p=26;d=8.78;k=e",
+   "error": "pin_diameter",
    "message": "The pin diameter, 8.78 mm, is more than 10% from the snap chain's 17.56 mm at this pitch: it must be between 15.804 and 19.316 mm. Check the number, or measure the chain again."
   },
   {
@@ -201,12 +222,12 @@
    "message": "This chain card's link is cut short (it does not end in a check character, ;k=): scan it again or copy the whole link."
   },
   {
-   "link": "1;base=snap;p=12.987;h=4.3",
+   "link": "1;base=snap;p=12.987;d=8.7",
    "error": "cut_short",
    "message": "This chain card's link is cut short (it does not end in a check character, ;k=): scan it again or copy the whole link."
   },
   {
-   "link": "1;base=snap;p=12.987;h=4.39",
+   "link": "1;base=snap;p=12.987;d=8.78",
    "error": "cut_short",
    "message": "This chain card's link is cut short (it does not end in a check character, ;k=): scan it again or copy the whole link."
   },
@@ -221,14 +242,19 @@
    "message": "This chain card's link is cut short (it does not end in a check character, ;k=): scan it again or copy the whole link."
   },
   {
+   "link": "1;base=snap;p=12.987;h=4.39;k=k",
+   "error": "unknown_field",
+   "message": "This chain card's link has a field this version of splinelink does not know (h=4.39), so the card was made by an earlier or a newer version: reload the page to update splinelink, and if the card is still refused, make a new card or calibrate the chain again."
+  },
+  {
    "link": "1;base=snap;p=13;zz=1;k=x",
    "error": "unknown_field",
-   "message": "This chain card's link has a field this version of splinelink does not know (zz=1): reload the page to update it, or type the pitch in Settings."
+   "message": "This chain card's link has a field this version of splinelink does not know (zz=1), so the card was made by an earlier or a newer version: reload the page to update splinelink, and if the card is still refused, make a new card or calibrate the chain again."
   },
   {
    "link": "1;base=snap;p=13;serial=42;k=0",
    "error": "unknown_field",
-   "message": "This chain card's link has a field this version of splinelink does not know (serial=42): reload the page to update it, or type the pitch in Settings."
+   "message": "This chain card's link has a field this version of splinelink does not know (serial=42), so the card was made by an earlier or a newer version: reload the page to update splinelink, and if the card is still refused, make a new card or calibrate the chain again."
   },
   {
    "link": "1;base=snap;k=r",
@@ -261,6 +287,11 @@
    "message": "The pitch (p=013) is not a number of millimetres with up to 3 decimals, such as 12.987."
   },
   {
+   "link": "1;base=snap;p=13;d=8.7801;k=j",
+   "error": "number",
+   "message": "The pin diameter (d=8.7801) is not a number of millimetres with up to 3 decimals, such as 12.987."
+  },
+  {
    "link": "1;base=snap;p=13;shade=grey;k=w",
    "error": "value",
    "message": "The colours (shade=grey) must be light or dark."
@@ -291,7 +322,7 @@
    "message": "This chain card's link is damaged (p is given twice): scan it again or type the pitch in Settings."
   },
   {
-   "link": "1;base=snap;p=13;;h=4;k=c",
+   "link": "1;base=snap;p=13;;d=8;k=8",
    "error": "damaged",
    "message": "This chain card's link is damaged (an empty field): scan it again or type the pitch in Settings."
   },
@@ -326,14 +357,14 @@
    "message": "This chain card's link is damaged (a bad % escape): scan it again or type the pitch in Settings."
   },
   {
-   "link": "1;base=snap;p=13;h4.39;k=r",
+   "link": "1;base=snap;p=13;d8.78;k=l",
    "error": "damaged",
-   "message": "This chain card's link is damaged (a field \"h4.39\"): scan it again or type the pitch in Settings."
+   "message": "This chain card's link is damaged (a field \"d8.78\"): scan it again or type the pitch in Settings."
   },
   {
-   "link": "1;base=snap;p=13;H-W=4;k=v",
+   "link": "1;base=snap;p=13;P-D=8;k=p",
    "error": "damaged",
-   "message": "This chain card's link is damaged (a field \"h-w=4\"): scan it again or type the pitch in Settings."
+   "message": "This chain card's link is damaged (a field \"p-d=8\"): scan it again or type the pitch in Settings."
   }
  ],
  "build": [
@@ -343,7 +374,7 @@
     "pitch_mm": 12.987,
     "half_width_mm": 4.39
    },
-   "value": "1;base=snap;p=12.987;h=4.39;k=k"
+   "value": "1;base=snap;p=12.987;d=8.78;k=e"
   },
   {
    "fields": {
@@ -375,7 +406,7 @@
     "gray_channel": "b",
     "n_pins": 40
    },
-   "value": "1;base=snap;p=13.2;h=4.4;shade=dark;ch=b;n=40;k=g"
+   "value": "1;base=snap;p=13.2;d=8.8;shade=dark;ch=b;n=40;k=8"
   },
   {
    "fields": {
@@ -383,7 +414,7 @@
     "pitch_mm": 9.95,
     "half_width_mm": 4.0
    },
-   "value": "1;base=oring;p=9.95;h=4;k=1"
+   "value": "1;base=oring;p=9.95;d=8;k=x"
   },
   {
    "fields": {
@@ -391,7 +422,31 @@
     "pitch_mm": 19.5,
     "half_width_mm": 6.6
    },
-   "value": "1;base=snap;p=19.5;h=6.6;k=4"
+   "value": "1;base=snap;p=19.5;d=13.2;k=v"
+  },
+  {
+   "fields": {
+    "base": "snap",
+    "pitch_mm": 12.94,
+    "half_width_mm": 4.445
+   },
+   "value": "1;base=snap;p=12.94;d=8.89;k=3"
+  },
+  {
+   "fields": {
+    "base": "snap",
+    "pitch_mm": 13.0,
+    "half_width_mm": 4.4405
+   },
+   "value": "1;base=snap;p=13;d=8.881;k=9"
+  },
+  {
+   "fields": {
+    "base": "snap",
+    "pitch_mm": 13.0,
+    "half_width_mm": 4.44026
+   },
+   "value": "1;base=snap;p=13;d=8.881;k=9"
   }
  ],
  "build_bad": [
@@ -409,7 +464,7 @@
     "pitch_mm": 13.0,
     "half_width_mm": 3.9
    },
-   "error": "half_width",
+   "error": "pin_diameter",
    "message": "The pin diameter, 7.8 mm, is more than 10% from the snap chain's 8.78 mm: it must be between 7.902 and 9.658 mm. Check the number, or measure the chain again."
   },
   {

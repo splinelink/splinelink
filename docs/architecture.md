@@ -85,7 +85,7 @@ The curve is a cubic spline through the contact points (chord-length parameter, 
   {
     "schema": "splinelink/points@1",
     "units": "mm",
-    "curve_points": [[x, y], ...],
+    "spline_points": [[x, y], ...],
     "pin_points": [[x, y], ...],
     "object_side": "inside",
     "diagnostics": {"pins_found": 13, "missing_pins": 0, "rejected_detections": 0,
@@ -96,11 +96,11 @@ The curve is a cubic spline through the contact points (chord-length parameter, 
   }
   ```
   `warnings` are things that may make the measurement wrong (missing pins, link lengths off the pitch, no focal length); the app shows a photo with any in orange. `notes` are for information only (look-alikes left out, a truth file not compared). Each has a code in `splinelink/remarks.py`, with the sentence written here; the website's own documents and relay messages carry the code and its numbers instead, and its pages have their own words for each. With `--truth`, `truth_comparison` holds the error against the test part.
-- `PHOTO-curve.csv` — the curve points.
-- `PHOTO-curve.svg` — 1:1 drawing in mm (fitted curve, pins, curve points) for SVG import.
+- `PHOTO-spline.csv` — the measured points.
+- `PHOTO-spline.svg` — 1:1 drawing in mm (the spline, pins and measured points, each in its own group: `spline`, `pins`, `spline-points`) for SVG import.
 - `PHOTO-preview.jpg` — the photo with detections and chain order drawn on, for checking.
 
-- `PHOTO-curve.dxf` — the curve as a spline plus its points, in mm (`$INSUNITS`), for Insert > Insert DXF: R2000, our entities in ezdxf's document frozen as a template (`splinelink/dxf.py`, `web/scripts/dxf_template.py`; Fusion refused our own minimal file), the same every time for the same curve.
+- `PHOTO-spline.dxf` — the spline (layer `SPLINE`) and its points (`SPLINE_POINTS`), in mm (`$INSUNITS`), for Insert > Insert DXF: R2000, our entities in ezdxf's document frozen as a template (`splinelink/dxf.py`, `web/scripts/dxf_template.py`; Fusion refused our own minimal file), the same every time for the same spline.
 - `PHOTO-fusion-cm.csv` — headerless `x,y,z` in cm for Fusion's built-in ImportSplineCSV script.
 
 Into Fusion, the main path is the `fusion/splinelink` add-in: Copy spline on the desktop page, then Insert → Paste from splinelink in a sketch, or the splinelink palette paired with the phone. See `docs/fusion-import.md` for the options compared and the test protocol.

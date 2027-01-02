@@ -92,7 +92,7 @@ function onMessage(m: Message): void {
   }
   page.inbox.onMessage(m);
   if (m.type === "chain") void phoneChainArrived(m.link, m.base).then(refresh);
-  if (m.type === "focal") phoneFocalArrived(m.known, m.focal35);
+  if (m.type === "focal") phoneFocalArrived(m.known ? m.focal35 : null);
   if (m.type === "activity") {
     page.phoneCamera = m.camera === "open";
     refresh();
@@ -195,10 +195,10 @@ async function readCard(hash: string): Promise<void> {
  * when it changes, so a chain chosen here stays until the phone's changes again. Once it is the chain measured here
  * with the wizard (USE_CHAIN_KEY), the pairing code no longer carries that one (`use=`) but the phone's (`chain=`):
  * checked even when the phone's chain is unchanged (it may have had that chain before the wizard's was stored). */
-async function phoneChainArrived(link: string | null, base?: string): Promise<void> {
+async function phoneChainArrived(link: string | null, base: string): Promise<void> {
   if (link === null && store.get(PHONE_CHAIN_KEY) === null) store.set(PHONE_CHAIN_KEY, "");   // it has said: the design's numbers
-  // The design whose numbers they are, when the phone says (an older phone page doesn't).
-  const design = link === null ? base ?? null : null;
+  // The design whose numbers they are.
+  const design = link === null ? base : null;
   const sameDesign = design === null || store.get(PHONE_DESIGN_KEY) === design;
   const unchanged = sameDesign && (store.get(PHONE_CHAIN_KEY) ?? "") === (link ?? "");
   if (unchanged && !store.get(USE_CHAIN_KEY)) return;
@@ -224,8 +224,8 @@ async function phoneChainArrived(link: string | null, base?: string): Promise<vo
 }
 
 /** The phone's lens, or that it knows none: kept for the Phone column (state.ts phoneLens). */
-function phoneFocalArrived(known: boolean, focal35?: number): void {
-  const value = known ? String(focal35 ?? 1) : "0";
+function phoneFocalArrived(focal35: number | null): void {
+  const value = String(focal35 ?? 0);
   if (store.get(PHONE_FOCAL_KEY) === value) return;
   store.set(PHONE_FOCAL_KEY, value);
   refresh();

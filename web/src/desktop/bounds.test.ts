@@ -18,7 +18,7 @@ describe("a curve metres across", () => {
 
   it("copies as OpenSCAD with a bounded number of samples", () => {
     const scad = curveScad(far);
-    const samples = scad.split("\n").find((l) => l.startsWith("splinelink_curve = "))!.split("], [").length;
+    const samples = scad.split("\n").find((l) => l.startsWith("splinelink_spline = "))!.split("], [").length;
     expect(samples).toBeLessThanOrEqual(MAX_SCAD_SAMPLES + 10);
   });
 });
@@ -34,6 +34,6 @@ describe("fewer than two points", () => {
 
 describe("file names", () => {
   it("take a person's name as written, $ patterns included", () => {
-    expect(downloadName("dxf", "IMG_1.jpg", "a $& b $$")).toBe("a $& b $$-curve.dxf");
+    expect(downloadName("dxf", "IMG_1.jpg", "a $& b $$")).toBe("a $& b $$-spline.dxf");
   });
 });

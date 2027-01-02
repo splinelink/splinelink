@@ -52,6 +52,8 @@ The launch chain is frozen: `models/3DP_Link_Ver_MF_deskew.step` with its start 
 
 What only the owner can check, on real hardware. In Safari on the iPhone 16 Pro, the phone page, the camera view, pairing and chain cards passed on 2026-12-01 to 2026-12-03 ([log](web-build-log.md)). Most of what was built since then has run only in Chromium on a computer.
 
+- [ ] **Make the owner's chain card again** (2027-01-02: a card's link gives the pin diameter, `d=`, and no longer half of it, `h=`; [chain-link.md](chain-link.md)). Once this is published, the site refuses the card printed before. `uv run splinelink chain-link --pitch 12.94 --pin-diameter 8.88 --qr out/card.svg` draws the new one, and its link is `1;base=snap;p=12.94;d=8.88;k=5`. Chains already on the phone stay. The iPhone and Android apps read and write the same link, in cards, in the pairing code and in the relay's `chain` message, so they need the same change at the same time.
+
 `?debug` after the address turns on debug mode. The camera view then shows its readings under the picture (*the info line*), and Settings has a Debug group.
 
 ### Android, in one sitting
@@ -200,6 +202,7 @@ Add-in 0.4 and 0.5 were confirmed on Windows on 2026-12-03: installing, the pale
 - [ ] **Cases from the code audit that need a real Fusion** (2026-12-11): the logo pressed while the Sketch plane dialog is open, another command started while that dialog is open (`isExecutedWhenPreEmpted` in `palette.py`: does the curve still go in?), the palette reloaded in the middle of an insert, a Paste that failed halfway and was undone, text with accents or symbols on the clipboard, and the palette refusing to leave the site's address.
 - [ ] **`frame-ancestors` in the site's security policy,** so that no other site can frame the pages. Check it in Fusion's palette before it goes live, because the palette shows the page (`web/vite.config.ts`).
 - [ ] **The Autodesk App Store** ([fusion-app-store.md](fusion-app-store.md) has the steps and the checklist; `uv run python fusion/app_store.py` builds the bundle). To decide first: Autodesk's guidelines say not to make a new toolbar panel, and the add-in makes one. Keep it and see whether the reviewer refuses, or move the logo to an existing panel (`toolbar.py` only). The owner also makes the publisher account, the screenshots and the listing's texts, measures the load time in Fusion, and tries Autodesk's installers. Someone with both the store's copy and the AddIns copy would have every button act twice.
+- [ ] **Insert DXF once more** (2027-01-02): the file's layers are now `SPLINE` and `SPLINE_POINTS`, which only ezdxf has read. Does Fusion, or another CAD program, open it as before?
 - [ ] **After launch: Insert DXF gives a fixed curve** in Fusion, not one that can be edited by its points (2026-12-03). The add-in's two ways give an editable one.
 
 ### The other programs

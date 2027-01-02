@@ -24,7 +24,7 @@ import { PREVIEW_QUALITY, THUMB_QUALITY, previewSizeOf, thumbSizeOf } from "../p
 
 // session.OUTPUT_NAMES: a download's name after the photo's stem.
 const OUTPUT_NAMES: Record<Exclude<OutputKind, "tsv">, string> = {
-  json: "{stem}.json", csv: "{stem}-curve.csv", svg: "{stem}-curve.svg", dxf: "{stem}-curve.dxf",
+  json: "{stem}.json", csv: "{stem}-spline.csv", svg: "{stem}-spline.svg", dxf: "{stem}-spline.dxf",
   fusion_csv: "{stem}-fusion-cm.csv",
 };
 

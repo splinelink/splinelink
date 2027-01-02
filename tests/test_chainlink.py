@@ -96,7 +96,7 @@ def test_build_refuses(case):
 
 
 def test_check_catches_one_changed_character_and_swaps_but_0_z():
-    body = "1;base=snap;p=12.987;h=4.39"
+    body = "1;base=snap;p=12.987;d=8.78"
     k = check_character(body)
     changed = [body[:i] + r + body[i + 1:] for i, c in enumerate(body) if c in ALPHABET for r in ALPHABET if r != c]
     assert len(changed) == 19 * 35 and not any(check_ok(t, k) for t in changed)
@@ -111,9 +111,21 @@ def test_numbers_are_written_as_the_port_writes_them():
     assert [fmt_mm(x) for x in (13, 12.987, 12.9875, 4.39, 0.0004, 3.951)] == ["13", "12.987", "12.988", "4.39", "0", "3.951"]
 
 
+def test_every_pin_diameter_comes_back_as_it_was_written():
+    """The link gives the whole pin diameter and the code keeps half of it: halving and doubling change no link."""
+    wide = {"any": SimpleNamespace(pitch_mm=13.0, half_width_mm=0.0)}
+    for thousandths in range(0, 40_001):                # past the widest a card can give (38.632, a snap chain at 400%)
+        d = thousandths / 1000
+        wide["any"].half_width_mm = d / 2               # a preset that allows it
+        value = link_value(ChainLink("any", 13.0, d / 2), wide)
+        assert f";d={fmt_mm(d)};" in value
+        link = parse_link(value, wide)
+        assert 2 * link.half_width_mm == d and link_value(link, wide) == value
+
+
 def test_url_and_apply():
     url = link_url(ChainLink("snap", 12.987, 4.39), PRESETS)
-    assert url == "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k"
+    assert url == "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e"
     assert parse_link(url, PRESETS) == ChainLink("snap", 12.987, 4.39)
     assert link_url(ChainLink("snap", 13.0), PRESETS, "https://example.org/phone/#pair=x") == \
         "https://example.org/phone/#cal=1;base=snap;p=13;k=1"
@@ -155,4 +167,4 @@ def test_card_qr_code_decodes_to_the_link():
     svg = card_svg(parse_link(url, PRESETS), url, PRESETS)
     assert svg.count("<rect") == 1 + int(m.sum())       # the card's outline and every dark module
     assert 'width="85.6mm"' in svg and "pitch 12.987 mm" in svg and "pin diameter 8.78 mm" in svg
-    assert "cal=1;base=snap;p=12.987;h=4.39;shade=dark;ch=b;k=" in svg
+    assert "cal=1;base=snap;p=12.987;d=8.78;shade=dark;ch=b;k=" in svg

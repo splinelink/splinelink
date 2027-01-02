@@ -1,6 +1,6 @@
 // splinelink/dxf.py: the curve as a DXF, byte for byte as Python writes it
-// (dxf.test.ts, session.test.ts): one cubic spline through the curve points on
-// layer CURVE, the points on CURVE_POINTS, in mm. DXF R2000: everything but the
+// (dxf.test.ts, session.test.ts): one cubic spline through the measured points on
+// layer SPLINE, the points on SPLINE_POINTS, in mm. DXF R2000: everything but the
 // entities is ezdxf's R2000 document, made once with fixed metadata
 // (dxf-template.ts, web/scripts/dxf_template.py), which Fusion's Insert DXF takes;
 // our own minimal file before it was refused (the Fusion run, 2026-12-03). Nothing
@@ -32,7 +32,7 @@ export function dxfText(points: readonly Vec2[], corners: readonly number[] = []
   let handle = FIRST_HANDLE;
   for (const piece of splines) {
     const { knots, control } = cadSpline(piece);
-    many([[0, "SPLINE"], [5, hex(handle)], [330, MODEL_RECORD], [100, "AcDbEntity"], [8, "CURVE"], [100, "AcDbSpline"],
+    many([[0, "SPLINE"], [5, hex(handle)], [330, MODEL_RECORD], [100, "AcDbEntity"], [8, "SPLINE"], [100, "AcDbSpline"],
       [210, "0.0"], [220, "0.0"], [230, "1.0"], [70, "8"], [71, "3"], [72, String(knots.length)],
       [73, String(control.length)], [74, "0"]]);
     for (const k of knots) add(40, num(k, 9));
@@ -40,7 +40,7 @@ export function dxfText(points: readonly Vec2[], corners: readonly number[] = []
     handle++;
   }
   for (const [x, y] of points) {
-    many([[0, "POINT"], [5, hex(handle)], [330, MODEL_RECORD], [100, "AcDbEntity"], [8, "CURVE_POINTS"],
+    many([[0, "POINT"], [5, hex(handle)], [330, MODEL_RECORD], [100, "AcDbEntity"], [8, "SPLINE_POINTS"],
       [100, "AcDbPoint"], [10, num(x, 6)], [20, num(y, 6)], [30, "0.0"]]);
     handle++;
   }

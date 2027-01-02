@@ -30,7 +30,7 @@ def test_reads_back_clean(name):
     msp = doc.modelspace()
     assert len(msp.query("SPLINE")) == 1
     points = msp.query("POINT")
-    assert {e.dxf.layer for e in points} == {"CURVE_POINTS"}
+    assert {e.dxf.layer for e in points} == {"SPLINE_POINTS"}
     np.testing.assert_allclose([(p.dxf.location.x, p.dxf.location.y) for p in points], curve, atol=1e-6)
 
 

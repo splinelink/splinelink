@@ -327,8 +327,8 @@ test("Add to the list: marked as measured here, Python's table on the clipboard,
   const download = page.waitForEvent("download");
   await page.locator('.main-exp a[data-kind="dxf"]').click();
   const dxf = await download;
-  expect(dxf.suggestedFilename()).toBe("pipe-curve.dxf");
-  expect(fs.readFileSync((await dxf.path())!, "utf8")).toContain("SPLINE");
+  expect(dxf.suggestedFilename()).toBe("pipe-spline.dxf");
+  expect(fs.readFileSync((await dxf.path())!, "utf8")).toContain("  0\nSPLINE\n");
   await page.screenshot({ path: path.join(SHOTS, "measured-here-light.png") });
   log(`clipboard table ${rows.length - 1} rows, worst ${worst.toFixed(4)} mm from native Python`);
 });
@@ -413,7 +413,7 @@ test("Swap side, Undo and Reset on a curve in the list; the star names it", asyn
   await page.keyboard.press("Enter");
   await expect(page.locator(".view .nm")).toHaveText("Pipe 1.5in");
   await expect(page.locator(".tile[data-id] .tl").first()).toHaveText("Pipe 1.5in");
-  await expect(page.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in-curve.dxf");
+  await expect(page.locator('#exp a[data-kind="dxf"]')).toHaveAttribute("download", "Pipe 1.5in-spline.dxf");
   await page.locator(".view .nm").click();
   await page.getByRole("textbox", { name: "Name of the spline" }).fill("Pipe");
   await page.keyboard.press("Enter");
@@ -471,7 +471,7 @@ test("Copy as SVG and Copy as OpenSCAD: the curve for Inkscape and OpenSCAD", as
   await expect(page.locator("#toast")).toContainText("as SVG");
   const svg = await page.evaluate(() => navigator.clipboard.readText());
   expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="[\d.]+mm" height="[\d.]+mm" viewBox="0 0 [\d. ]+">/);
-  expect(svg).toMatch(/<path id="splinelink-curve" d="M [\d.]+ [\d.]+ C /);
+  expect(svg).toMatch(/<path id="splinelink-spline" d="M [\d.]+ [\d.]+ C /);
   // Chromium offers image/svg+xml on the async clipboard: Inkscape reads that type.
   const types = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => [...i.types]));
   log(`Copy as SVG: clipboard types ${types.join(", ")}`);
@@ -480,7 +480,7 @@ test("Copy as SVG and Copy as OpenSCAD: the curve for Inkscape and OpenSCAD", as
   await expect(page.locator("#toast")).toContainText("OpenSCAD");
   const scad = await page.evaluate(() => navigator.clipboard.readText());
   expect(scad).toMatch(/^splinelink_points = \[\[/m);
-  expect(scad).toMatch(/^splinelink_curve = \[\[/m);
+  expect(scad).toMatch(/^splinelink_spline = \[\[/m);
   expect(scad).toMatch(/^splinelink_line\(\);$/m);
   await page.locator(".more-exp summary").click();         // closed again for the tests after
 });

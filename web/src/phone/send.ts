@@ -169,7 +169,7 @@ export function phoneState(records: Iterable<PhotoRecord>, deleted: string[], ro
       ...(r.corners ? { corners: r.corners.marks, corners_at: r.corners.at } : {}),
     });
   }
-  return { type: "state", full, curves, deleted };
+  return { type: "state", full, splines: curves, deleted };
 }
 
 /** A state from the computer, applied to the photos: the revisions it holds,
@@ -189,7 +189,7 @@ export function applyState(records: Iterable<PhotoRecord>, m: Extract<Message, {
     const r = byId.get(id);
     if (r) deleted.push(r);
   }
-  for (const c of m.curves) {
+  for (const c of m.splines) {
     const r = byId.get(c.id);
     if (!r || deleted.includes(r)) continue;
     const s = syncOf(r, room)!;

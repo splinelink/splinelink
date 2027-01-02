@@ -14,7 +14,7 @@ describe("Email the card", () => {
     expect([mail.protocol, mail.pathname]).toEqual(["mailto:", ""]);
     expect(mail.searchParams.get("subject")).toBe("splinelink chain card, 20 pins, pitch 12.94 mm");
     const lines = mail.searchParams.get("body")!.split("\r\n");
-    expect(lines[1]).toMatch(/^https:\/\/splinelink\.com\/phone\/#cal=1;base=snap;p=12\.94;h=4\.445;n=20;k=.$/);
+    expect(lines[1]).toMatch(/^https:\/\/splinelink\.com\/phone\/#cal=1;base=snap;p=12\.94;d=8\.89;n=20;k=.$/);
     expect(parseLink(lines[1]!, chains)).toMatchObject({ base: "snap", pitch_mm: 12.94, half_width_mm: 4.445, n_pins: 20 });
     expect(lines).toContain("Pitch: 12.94 mm");
     expect(lines).toContain("Pin diameter: 8.89 mm");

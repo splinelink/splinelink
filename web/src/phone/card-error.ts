@@ -5,13 +5,16 @@
 import { fmtMm, type ChainLinkError, type ChainLinkErrorCode } from "../pipeline/chainlink";
 
 /** A card made by a newer splinelink: this page is the old one, so reading the card again would not help. */
-const NEWER: readonly ChainLinkErrorCode[] = ["version", "unknown_field", "unknown_preset"];
+const NEWER: readonly ChainLinkErrorCode[] = ["version", "unknown_preset"];
 
 /** A chain card's link that can't be used. `debug`: with the technical reason after it. */
 export function cardErrorText(e: ChainLinkError, debug = false): string {
   const text = NEWER.includes(e.code)
     ? "This chain card was made for a newer version of splinelink. Reload the page to update splinelink, then scan the card again."
-    : "splinelink couldn't read this chain card. Scan the card again, or enter the pitch in Settings.";
+    : e.code === "unknown_field"            // either way: before launch a card's pin diameter was given as half of it (h=)
+      ? "This chain card was made for another version of splinelink. Reload the page, then scan the card again. "
+        + "If the card still can't be read, make a new card or calibrate the chain again."
+      : "splinelink couldn't read this chain card. Scan the card again, or enter the pitch in Settings.";
   return debug ? `${text} (${e.message})` : text;
 }
 

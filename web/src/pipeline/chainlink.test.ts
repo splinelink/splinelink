@@ -74,7 +74,7 @@ describe("chain card link", () => {
   });
 
   it("catches every one changed character, and every swap of neighbours but 0 and z", () => {
-    const body = "1;base=snap;p=12.987;h=4.39", k = checkCharacter(body);
+    const body = "1;base=snap;p=12.987;d=8.78", k = checkCharacter(body);
     let subs = 0;
     for (let i = 0; i < body.length; i++) {
       const c = body[i]!;
@@ -88,9 +88,17 @@ describe("chain card link", () => {
     expect(missed).toEqual(["0z"]);
   });
 
+  it("writes every pin diameter back as it was read, though the code keeps half of it", () => {
+    for (let t = 0; t <= 40_000; t++) {                 // past the widest a card can give (38.632, a snap chain at 400%)
+      const d = t / 1000, any = { any: { pitch_mm: 13, half_width_mm: d / 2 } };     // a preset that allows it
+      const value = linkValue({ base: "any", pitch_mm: 13, half_width_mm: d / 2 }, any), link = parseLink(value, any);
+      if (!value.includes(`;d=${fmtMm(d)};`) || 2 * link.half_width_mm! !== d || linkValue(link, any) !== value) expect.fail(value);
+    }
+  });
+
   it("makes the card's address, and reads it back", () => {
     const url = linkUrl({ base: "snap", pitch_mm: 12.987, half_width_mm: 4.39 }, P);
-    expect(url).toBe("https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k");
+    expect(url).toBe("https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e");
     expect(linkUrl({ base: "snap", pitch_mm: 13 }, P, "https://example.org/phone/#pair=x")).toBe("https://example.org/phone/#cal=1;base=snap;p=13;k=1");
     expect(parseLink(new URL(url).hash, P)).toEqual({ base: "snap", pitch_mm: 12.987, half_width_mm: 4.39 });
     expect(hasLink(new URL(url).hash)).toBe(true);

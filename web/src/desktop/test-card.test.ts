@@ -18,10 +18,10 @@ const card = (pitch: string, pinDiameter: string, debugUrl: string, typed = () =
 describe("the test chain card (debug mode)", () => {
   it("starts at the owner's chain, the link splinelink chain-link makes", () => {
     const r = testCardLink(TEST_CARD.base, TEST_CARD.pitch, TEST_CARD.pinDiameter, P);
-    expect(r).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;h=4.44;k=l" });
+    expect(r).toEqual({ url: "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;d=8.88;k=5" });
     const box = card(TEST_CARD.pitch, TEST_CARD.pinDiameter, phoneDebugUrl("https://splinelink.com/"));
     expect(box.querySelector("[data-card-code] svg.qr")).not.toBeNull();
-    expect(box.querySelector("[data-card-link]")!.textContent).toContain("k=l");
+    expect(box.querySelector("[data-card-link]")!.textContent).toContain("k=5");
   });
 
   it("shows the phone page's debug link as a second code, for the Scan key", () => {
@@ -42,7 +42,7 @@ describe("the test chain card (debug mode)", () => {
   it("reads back as the numbers typed, a comma allowed, the pin diameter optional", () => {
     const r = testCardLink("snap", "12,98", "", P);
     expect("url" in r && parseLink(r.url, P)).toMatchObject({ base: "snap", pitch_mm: 12.98 });
-    expect("url" in r && r.url).not.toContain(";h=");
+    expect("url" in r && r.url).not.toContain(";d=");
   });
 
   it("says why there is no card for numbers a card would refuse", () => {
@@ -65,6 +65,6 @@ describe("the test chain card (debug mode)", () => {
     pitch.dispatchEvent(new Event("input", { bubbles: true }));
     expect(got).toEqual([["12.98", "8.88"]]);
     expect(box.querySelector("#card-pitch")).toBe(pitch);
-    expect(box.querySelector("[data-card-link]")!.textContent).toContain(";p=12.98;h=4.44;");
+    expect(box.querySelector("[data-card-link]")!.textContent).toContain(";p=12.98;d=8.88;");
   });
 });

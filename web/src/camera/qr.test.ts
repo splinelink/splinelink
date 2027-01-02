@@ -13,7 +13,7 @@ describe("codeMeaning", () => {
   });
 
   it("takes the paired phone's chain the computer put in its code", () => {
-    const chain = "1;base=snap;p=12.987;h=4.39;k=k";
+    const chain = "1;base=snap;p=12.987;d=8.78;k=e";
     expect(pairingUrl(HERE, SECRET, chain)).toBe(`${HERE}#pair=${SECRET}&chain=${chain}`);
     expect(codeMeaning(pairingUrl(HERE, SECRET, chain), HERE)).toEqual({ kind: "pair", secret: SECRET, chain, use: null });
     // The calibration wizard's chain (D37): use=, in place of chain=.
@@ -27,8 +27,8 @@ describe("codeMeaning", () => {
   });
 
   it("knows a chain card's code, wherever the card was made for (it carries only numbers)", () => {
-    const card = "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k";
-    expect(codeMeaning(card, HERE)).toEqual({ kind: "card", hash: "#cal=1;base=snap;p=12.987;h=4.39;k=k" });
+    const card = "https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e";
+    expect(codeMeaning(card, HERE)).toEqual({ kind: "card", hash: "#cal=1;base=snap;p=12.987;d=8.78;k=e" });
     expect(codeMeaning(`${HERE}#cal=1;base=snap;p=13;k=0`, HERE).kind).toBe("card");      // read, and refused, by the page
   });
 
@@ -55,11 +55,11 @@ describe("debugMeaning", () => {
   });
 
   it("reads a debug link that pairs or carries a card as well; codeMeaning reads that part", () => {
-    const pair = `${SITE}?debug#pair=${SECRET}`, card = `${SITE}?debug#cal=1;base=snap;p=12.94;h=4.44;k=l`;
+    const pair = `${SITE}?debug#pair=${SECRET}`, card = `${SITE}?debug#cal=1;base=snap;p=12.94;d=8.88;k=5`;
     expect(debugMeaning(pair, SITE)).toBe(true);
     expect(codeMeaning(pair, SITE)).toEqual({ kind: "pair", secret: SECRET, chain: null, use: null });
     expect(debugMeaning(card, SITE)).toBe(true);
-    expect(codeMeaning(card, SITE)).toEqual({ kind: "card", hash: "#cal=1;base=snap;p=12.94;h=4.44;k=l" });
+    expect(codeMeaning(card, SITE)).toEqual({ kind: "card", hash: "#cal=1;base=snap;p=12.94;d=8.88;k=5" });
     expect(codeMeaning(`${SITE}?debug`, SITE)).toEqual({ kind: "other" });     // debug alone: nothing else to do
   });
 

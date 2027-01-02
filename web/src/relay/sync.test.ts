@@ -177,7 +177,7 @@ describe("a photo's curve", () => {
     expect(desktop.inbox.curves.map((c) => c.rev)).toEqual([3]);
     expect(desktop.events).toEqual([`new ${syncOf(r, keys.room)!.id} rev 3 inside`]);
     // A stale copy of revision 1 (another tab, a slow network) changes nothing.
-    desktop.inbox.onMessage({ type: "curve", curve: curveOf({ ...r, doc: doc(line, "outside") }, syncOf(r, keys.room)!.id, 1) });
+    desktop.inbox.onMessage({ type: "spline", spline: curveOf({ ...r, doc: doc(line, "outside") }, syncOf(r, keys.room)!.id, 1) });
     expect(desktop.inbox.curves.map((c) => [c.rev, c.object_side])).toEqual([[3, "inside"]]);
   });
 
@@ -297,7 +297,7 @@ describe("names", () => {
 
   it("are checked on arrival: a state from a page before names, and one too long", () => {
     const state = (c: Record<string, unknown>) => ({ type: "state", full: false, deleted: [],
-      curves: [{ id: "c-000000001", rev: 1, star: false, star_at: 0, ...c }] });
+      splines: [{ id: "c-000000001", rev: 1, star: false, star_at: 0, ...c }] });
     expect(parseMessage(state({}))).toEqual(state({}));
     expect(parseMessage(state({ name: "Knob", name_at: 5 }))).toEqual(state({ name: "Knob", name_at: 5 }));
     expect(parseMessage(state({ name: "x".repeat(201), name_at: 5 }))).toBeNull();
@@ -344,7 +344,7 @@ describe("corners", () => {
 
   it("are checked on arrival: a state from a page before corners, bad marks, too many", () => {
     const state = (c: Record<string, unknown>) => ({ type: "state", full: false, deleted: [],
-      curves: [{ id: "c-000000001", rev: 1, star: false, star_at: 0, ...c }] });
+      splines: [{ id: "c-000000001", rev: 1, star: false, star_at: 0, ...c }] });
     expect(parseMessage(state({}))).toEqual(state({}));
     expect(parseMessage(state({ corners: [[1, 2]], corners_at: 5 }))).toEqual(state({ corners: [[1, 2]], corners_at: 5 }));
     expect(parseMessage(state({ corners: [[1, 2], ["x", 3], [1e9, 0]], corners_at: 5 }))).toEqual(state({ corners: [[1, 2]], corners_at: 5 }));
@@ -429,7 +429,7 @@ describe("deleting", () => {
     box.setStar(here.id, true);
     box.remove(here.id);
     expect(sent).toEqual([]);
-    expect(desktop.inbox.fullState()).toEqual({ type: "state", full: true, curves: [], deleted: [] });
+    expect(desktop.inbox.fullState()).toEqual({ type: "state", full: true, splines: [], deleted: [] });
   });
 });
 
@@ -438,7 +438,7 @@ describe("a computer behind the phone", () => {
     const r = { id: "p1", name: "a.jpg", doc: doc(line, "inside"), syncs: [{ room: keys.room, id: "c-000000001", rev: 1, remoteRev: 1 }],
       star: { on: true, at: 5 }, corners: { marks: [[13, 0]], at: 7 } } as unknown as PhotoRecord;
     const state = (c: Record<string, unknown>) => ({ type: "state" as const, full: false, deleted: [],
-      curves: [{ id: "c-000000001", rev: 1, star: true, star_at: 5, ...c }] });
+      splines: [{ id: "c-000000001", rev: 1, star: true, star_at: 5, ...c }] });
     expect(applyState([r], state({ corners: [[13, 0]], corners_at: 7 }), keys.room).behind).toEqual([]);
     expect(applyState([r], state({}), keys.room).behind).toEqual(["c-000000001"]);
     expect(applyState([r], state({ corners: [[13, 0]], corners_at: 7, star: false, star_at: 1 }), keys.room).behind).toEqual(["c-000000001"]);

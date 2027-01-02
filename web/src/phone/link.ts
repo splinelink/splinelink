@@ -146,7 +146,6 @@ async function connect(secret: string): Promise<void> {
       },
       message: (m) => {
         // What the computer holds goes into the records before the outbox lets the curve go: a curve in neither is lost.
-        if (m.type === "ack") onAck(m.ids, p);
         if (m.type === "state") onState(m, p);
         p.outbox.onMessage(m);
         if (m.type === "state" && m.full) void resendLost(p);
@@ -224,16 +223,6 @@ function onState(m: Extract<Message, { type: "state" }>, p: Pairing): void {
     toast(`${displayName(r)} was deleted on ${computers.length > 1 && nameOfPairing(p) ? nameOfPairing(p) : "the computer"}.`);
   }
   if (changed.length || deleted.length) refresh("photos");
-}
-
-/** Curves the computer has stored: it holds the revision this phone sent last. (A build older than `state` says only this.) */
-function onAck(ids: readonly string[], p: Pairing): void {
-  for (const id of ids) {
-    const item = p.outbox.items.find((i) => i.curve.id === id), r = item && recordOfCurve(id), s = r && syncOf(r, p.room);
-    if (!s || s.remoteRev >= item.curve.rev) continue;
-    s.remoteRev = item.curve.rev;
-    persist(r);
-  }
 }
 
 /** A photo's sync under way, and the measurement it sends: a second call for the same measurement

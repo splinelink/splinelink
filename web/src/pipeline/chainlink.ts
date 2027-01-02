@@ -1,6 +1,6 @@
 // A chain card's link: one chain's calibrated numbers in the phone page's address,
 //
-//   https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=k
+//   https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e
 //
 // The port of splinelink/chainlink.py, which is the reference: the grammar, the
 // check character and worked examples are in docs/chain-link.md (D30), and both
@@ -8,8 +8,9 @@
 // and all. A change here is made there too.
 //
 // A link names its preset (`base`) and carries what differs from chain to chain
-// within a run: the pitch, and optionally the half width (half the pin diameter, which is what people read and type), the fiducials' shade,
+// within a run: the pitch, and optionally the pin diameter, the fiducials' shade,
 // the colour channel and the pin count. Everything else comes from the preset.
+// The code keeps half the pin diameter (half_width_mm), so linkValue doubles it and parseLink halves it.
 
 import { atPitch, GRAY_CHANNELS, makeSpec, scaleOf } from "./chain";
 import { PipelineError } from "./errors";
@@ -20,8 +21,8 @@ export const VERSION = 1;
 export const PARAM = "cal";
 /** A link's pitch against its preset's: a chain can be printed at another scale. */
 export const SCALES = [0.25, 4] as const;
-/** Its half width is within 10% of the preset's at that scale. */
-const HALF_WIDTH_BAND = 0.1;
+/** Its pin diameter is within 10% of the preset's at that scale. */
+const PIN_DIAMETER_BAND = 0.1;
 export const MIN_PINS = 3;
 export const MAX_PINS = 200;
 const SHADES = ["light", "dark"] as const;
@@ -33,7 +34,7 @@ export const ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
 export const PHONE_PAGE = "https://splinelink.com/phone/";
 
 /** Field names in the order the builder writes them, between the version and k. */
-const FIELDS = ["base", "p", "h", "shade", "ch", "n"];
+const FIELDS = ["base", "p", "d", "shade", "ch", "n"];
 const NUMBER = /^(0|[1-9][0-9]*)(\.[0-9]{1,3})?$/;
 const NAME = /^[a-z]+$/;
 const DIGITS = /^[0-9]+$/;
@@ -41,7 +42,7 @@ const RETRY = "scan it again or type the pitch in Settings";
 
 export type ChainLinkErrorCode =
   | "not_a_link" | "damaged" | "version" | "cut_short" | "check" | "unknown_field"
-  | "missing" | "unknown_preset" | "number" | "pitch" | "half_width" | "value";
+  | "missing" | "unknown_preset" | "number" | "pitch" | "pin_diameter" | "value";
 
 /** A link that cannot be used, with a message for a person (Python's ChainLinkError, a ValueError).
  * `code` says which check failed; the test vectors name it. */
@@ -132,13 +133,13 @@ function checkPitch(pitch: number, base: string, design: number): void {
   }
 }
 
-function checkHalfWidth(half: number, link: ChainLink, presets: PresetNumbers): void {
-  const design = designHalfWidth(link, presets), lo = design * (1 - HALF_WIDTH_BAND), hi = design * (1 + HALF_WIDTH_BAND);
-  if (!(Math.abs(half - design) <= HALF_WIDTH_BAND * design + 1e-9)) {
+function checkPinDiameter(pin: number, link: ChainLink, presets: PresetNumbers): void {
+  const design = 2 * designHalfWidth(link, presets), lo = design * (1 - PIN_DIAMETER_BAND), hi = design * (1 + PIN_DIAMETER_BAND);
+  if (!(Math.abs(pin - design) <= PIN_DIAMETER_BAND * design + 1e-9)) {
     const at = chainScale(link, presets) === 1 ? "" : " at this pitch";
-    throw new ChainLinkError("half_width",
-      `The pin diameter, ${fmtMm(2 * half)} mm, is more than ${Math.round(HALF_WIDTH_BAND * 100)}% from the ${link.base} chain's ${fmtMm(2 * design)} mm${at}: `
-      + `it must be between ${fmtMm(2 * lo)} and ${fmtMm(2 * hi)} mm. Check the number, or measure the chain again.`, { lo: 2 * lo, hi: 2 * hi, design: 2 * design });
+    throw new ChainLinkError("pin_diameter",
+      `The pin diameter, ${fmtMm(pin)} mm, is more than ${Math.round(PIN_DIAMETER_BAND * 100)}% from the ${link.base} chain's ${fmtMm(design)} mm${at}: `
+      + `it must be between ${fmtMm(lo)} and ${fmtMm(hi)} mm. Check the number, or measure the chain again.`, { lo, hi, design });
   }
 }
 
@@ -157,7 +158,7 @@ export function designHalfWidth(link: Pick<ChainLink, "base" | "pitch_mm">, pres
 export function checkLink(link: ChainLink, presets: PresetNumbers): ChainLink {
   const nom = nominal(presets, link.base);
   checkPitch(link.pitch_mm, link.base, nom.pitch_mm);
-  if (link.half_width_mm !== undefined) checkHalfWidth(link.half_width_mm, link, presets);
+  if (link.half_width_mm !== undefined) checkPinDiameter(2 * link.half_width_mm, link, presets);
   if (link.fiducial_shade !== undefined && !(SHADES as readonly string[]).includes(link.fiducial_shade)) {
     throw new ChainLinkError("value", `The colours (shade=${link.fiducial_shade}) must be light or dark.`);
   }
@@ -172,7 +173,7 @@ export function checkLink(link: ChainLink, presets: PresetNumbers): ChainLink {
 
 // --- building -----------------------------------------------------------------
 
-/** The `cal` parameter's value, "1;base=snap;p=12.987;h=4.39;k=k". Numbers are rounded to
+/** The `cal` parameter's value, "1;base=snap;p=12.987;d=8.78;k=e". The pitch and the pin diameter are rounded to
  * 3 decimals (half up) first, then checked. */
 export function linkValue(link: ChainLink, presets: PresetNumbers): string {
   for (const [what, x] of [["pitch", link.pitch_mm], ["pin diameter", link.half_width_mm]] as const) {
@@ -181,10 +182,10 @@ export function linkValue(link: ChainLink, presets: PresetNumbers): string {
     }
   }
   const l: ChainLink = { ...link, pitch_mm: thousandths(link.pitch_mm) / 1000 };
-  if (l.half_width_mm !== undefined) l.half_width_mm = thousandths(l.half_width_mm) / 1000;
+  if (l.half_width_mm !== undefined) l.half_width_mm = thousandths(2 * l.half_width_mm) / 1000 / 2;
   checkLink(l, presets);
   const fields = [String(VERSION), `base=${l.base}`, `p=${fmtMm(l.pitch_mm)}`];
-  if (l.half_width_mm !== undefined) fields.push(`h=${fmtMm(l.half_width_mm)}`);
+  if (l.half_width_mm !== undefined) fields.push(`d=${fmtMm(2 * l.half_width_mm)}`);
   if (l.fiducial_shade !== undefined) fields.push(`shade=${l.fiducial_shade}`);
   if (l.gray_channel !== undefined) fields.push(`ch=${l.gray_channel}`);
   if (l.n_pins !== undefined) fields.push(`n=${l.n_pins}`);
@@ -268,7 +269,8 @@ export function parseLink(text: string, presets: PresetNumbers): ChainLink {
   const unknown = [...given.keys()].filter((n) => !FIELDS.includes(n));
   if (unknown.length) {
     throw new ChainLinkError("unknown_field", "This chain card's link has a field this version of splinelink "
-      + `does not know (${unknown[0]}=${given.get(unknown[0]!)}): reload the page to update it, or type the pitch in Settings.`);
+      + `does not know (${unknown[0]}=${given.get(unknown[0]!)}), so the card was made by an earlier or a newer version: `
+      + "reload the page to update splinelink, and if the card is still refused, make a new card or calibrate the chain again.");
   }
   const base = given.get("base"), p = given.get("p");
   if (base === undefined) throw new ChainLinkError("missing", `This chain card's link has no chain preset (base=): ${RETRY}.`);
@@ -279,8 +281,8 @@ export function parseLink(text: string, presets: PresetNumbers): ChainLink {
     throw new ChainLinkError("value", `The number of pins (n=${n}) must be a whole number from ${MIN_PINS} to ${MAX_PINS}.`);
   }
   const link: ChainLink = { base, pitch_mm: number("p", "pitch", p) };
-  const h = given.get("h"), shade = given.get("shade"), ch = given.get("ch");
-  if (h !== undefined) link.half_width_mm = number("h", "pin radius", h);
+  const d = given.get("d"), shade = given.get("shade"), ch = given.get("ch");
+  if (d !== undefined) link.half_width_mm = number("d", "pin diameter", d) / 2;
   if (shade !== undefined) link.fiducial_shade = shade as ChainLink["fiducial_shade"];
   if (ch !== undefined) link.gray_channel = ch as GrayChannel;
   if (n !== undefined) link.n_pins = Number(n);

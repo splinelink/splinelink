@@ -57,25 +57,25 @@ const calls = (page: Page) => page.evaluate(() =>
 const setSketch = (page: Page, name: string | null) =>
   page.evaluate((n) => { (window as unknown as { __fusion: { sketch: string | null } }).__fusion.sketch = n; }, name);
 
-/** A phone paired by the page's link, sending curves and waiting for each ack. */
+/** A phone paired by the page's link, sending curves and waiting until the page says it holds each. */
 async function phoneFrom(link: string) {
   const secret = secretFromHash(new URL(link).hash)!;
   expect(secret).toBeTruthy();
-  const acked = new Set<string>();
+  const held = new Map<string, number>();
   let status: LinkStatus = { state: "off", peers: 0 };
   const phone = new RelayLink({
     relayUrl: relay.url, keys: await deriveKeys(secret), role: "phone",
     events: {
       status: (s) => { status = s; },
-      message: (m: Message) => { if (m.type === "ack") m.ids.forEach((id) => acked.add(id)); },
+      message: (m: Message) => { if (m.type === "state") for (const s of m.splines) held.set(s.id, s.rev); },
     },
   });
   phone.start();
   await expect.poll(() => status.state === "open" && status.peers > 0, { timeout: 10_000 }).toBe(true);
   return {
     async send(c: Curve) {
-      await phone.send({ type: "curve", curve: c });
-      await expect.poll(() => acked.has(c.id), { timeout: 10_000 }).toBe(true);
+      await phone.send({ type: "spline", spline: c });
+      await expect.poll(() => (held.get(c.id) ?? 0) >= c.rev, { timeout: 10_000 }).toBe(true);
     },
     stop: () => phone.stop(),
   };

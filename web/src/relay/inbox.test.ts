@@ -28,14 +28,14 @@ describe("a curve measured on this computer", () => {
   it("joins the list at the top, marked as made here, with nothing acknowledged and no arrival", () => {
     const { box, sent, arrived, store } = inbox();
     const phone = curve();
-    box.onMessage({ type: "curve", curve: phone });
+    box.onMessage({ type: "spline", spline: phone });
     const here = curve();
     box.addLocal(here);
     expect(box.curves.map((c) => c.id)).toEqual([here.id, phone.id]);
     expect(box.isLocal(here.id)).toBe(true);
     expect(box.isLocal(phone.id)).toBe(false);
-    expect(sent).toEqual([{ type: "ack", ids: [phone.id] },
-      { type: "state", full: false, curves: [{ id: phone.id, rev: 1, star: false, star_at: 0, name: "", name_at: 0 }], deleted: [] }]);
+    expect(sent).toEqual([
+      { type: "state", full: false, splines: [{ id: phone.id, rev: 1, star: false, star_at: 0, name: "", name_at: 0 }], deleted: [] }]);
     expect(arrived).toEqual([phone]);
     // A new page reads the same list and marks.
     const again = new Inbox(store, { send: async () => true });
@@ -69,9 +69,9 @@ describe("a full list", () => {
     const box2 = new Inbox(new MemoryStore(), { send: async () => true }, { arrived: (c, _updated, gone) => names.set(c.id, gone) });
     const first = Array.from({ length: 4 }, (_, i) => ({ ...curve(), photo: `old${i}.jpg` }));
     const [starred, named, here, plain] = first as [Curve, Curve, Curve, Curve];
-    for (const c of [starred, named]) box.onMessage({ type: "curve", curve: c });
+    for (const c of [starred, named]) box.onMessage({ type: "spline", spline: c });
     box.addLocal(here);
-    box.onMessage({ type: "curve", curve: plain });
+    box.onMessage({ type: "spline", spline: plain });
     box.setStar(starred.id, true);
     box.setName(named.id, "Bracket");
     const add = () => dropped.push(...box.addLocal({ ...curve(), photo: "new.jpg" }).dropped);
@@ -82,9 +82,9 @@ describe("a full list", () => {
     expect(box.curves).toHaveLength(INBOX_CAP);
     expect(box.curves.at(-1)!.id).toBe(starred.id);
     // One that arrives says so too.
-    for (let i = 0; i < INBOX_CAP; i++) box2.onMessage({ type: "curve", curve: { ...curve(), photo: `p${i}.jpg` } });
+    for (let i = 0; i < INBOX_CAP; i++) box2.onMessage({ type: "spline", spline: { ...curve(), photo: `p${i}.jpg` } });
     const last = curve();
-    box2.onMessage({ type: "curve", curve: last });
+    box2.onMessage({ type: "spline", spline: last });
     expect(names.get(last.id)).toEqual(["p0.jpg"]);
     expect([...names.values()].filter((n) => n.length)).toHaveLength(1);
   });
@@ -93,7 +93,7 @@ describe("a full list", () => {
     const store = new MemoryStore();
     const { box } = inbox(store);
     const kept = curve();
-    box.onMessage({ type: "curve", curve: kept });
+    box.onMessage({ type: "spline", spline: kept });
     const before = store.get("inbox");
     const set = store.set.bind(store);
     store.set = (k, v) => k !== "inbox" && set(k, v);
@@ -111,7 +111,7 @@ describe("Swap side on this computer", () => {
   it("is kept for the revision it was made on, not sent, and goes with the curve", () => {
     const { box, sent, store } = inbox();
     const c = curve();
-    box.onMessage({ type: "curve", curve: c });
+    box.onMessage({ type: "spline", spline: c });
     const said = sent.length;
     box.setSwapped(c.id, true);
     expect(box.isSwapped(c.id)).toBe(true);
@@ -121,7 +121,7 @@ describe("Swap side on this computer", () => {
     expect(box.isSwapped(c.id)).toBe(false);
     box.setSwapped(c.id, true);
     // A newer revision from the phone (a pin edit, its own swap) is shown as measured there.
-    box.onMessage({ type: "curve", curve: { ...c, rev: 2 } });
+    box.onMessage({ type: "spline", spline: { ...c, rev: 2 } });
     expect(box.isSwapped(c.id)).toBe(false);
     box.setSwapped(c.id, true);
     box.remove(c.id);
@@ -139,8 +139,8 @@ describe("curves stored by a build with another version of them", () => {
     store.set("inbox-revs", JSON.stringify({ [old.id]: 1, [kept.id]: 1 }));
     const { box, arrived } = inbox(store);
     expect(box.curves).toEqual([kept]);
-    expect((box.fullState() as { curves: { id: string }[] }).curves.map((c) => c.id)).toEqual([kept.id]);
-    box.onMessage({ type: "curve", curve: old });
+    expect((box.fullState() as { splines: { id: string }[] }).splines.map((c) => c.id)).toEqual([kept.id]);
+    box.onMessage({ type: "spline", spline: old });
     expect(arrived).toEqual([old]);
     expect(box.curves).toEqual([old, kept]);
   });

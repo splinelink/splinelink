@@ -17,7 +17,7 @@ const chains: Record<string, ChainSpec> = {
   oring: { pitch_mm: 10, half_width_mm: 4, fiducial_mm: 5, n_pins: 13 },
 };
 const card = (text: string, at = 1): Calibration => ({ ...parseLink(text, chains), via: "card", at });
-const A = card("1;base=snap;p=12.987;h=4.39;k=k");
+const A = card("1;base=snap;p=12.987;d=8.78;k=e");
 
 describe("the phone's calibrated chains", () => {
   it("are their numbers: a link with the preset's half width written out is the same chain", () => {
@@ -52,6 +52,15 @@ describe("the phone's calibrated chains", () => {
     expect(refused("13 mm")).toBe("The pitch (13 mm) isn't a number of millimeters, such as 12.987.");
   });
 
+  it("keep a typed pin diameter to 3 decimals, as a card does: no other than the card's, and not its neighbor's", () => {
+    const typed = typedChain("snap", "13", "8.881", chains, 5);
+    expect(linkText(typed, chains)).toBe("1;base=snap;p=13;d=8.881;k=9");
+    expect(calKey(typed, chains)).toBe(calKey(card("1;base=snap;p=13;d=8.881;k=9"), chains));
+    expect(calKey(typed, chains)).not.toBe(calKey(typedChain("snap", "13", "8.882", chains, 5), chains));
+    expect(calLabel(typed, chains)).toBe("Calibrated snap-fit chain · pitch 13 mm · pin diameter 8.881 mm");
+    expect(calLabel(typedChain("snap", "13", "8.779", chains, 5), chains)).toContain("pin diameter 8.779 mm");
+  });
+
   it("are read back from storage only if whole", () => {
     expect(storedCalibration(A, chains)).toEqual(A);
     expect(storedCalibration({ ...A, via: "qr" }, null)).toBeNull();
@@ -74,7 +83,7 @@ describe("the phone's calibrated chains", () => {
 
 describe("settings with a calibrated chain", () => {
   it("use it: preset, colours, channel and pins from the card; its numbers over the preset's", () => {
-    const s = useChain({ ...DEFAULT_SETTINGS, pins: 9 }, card("1;base=snap;p=13.2;h=4.4;shade=dark;ch=b;n=40;k=g"), chains, 7);
+    const s = useChain({ ...DEFAULT_SETTINGS, pins: 9 }, card("1;base=snap;p=13.2;d=8.8;shade=dark;ch=b;n=40;k=8"), chains, 7);
     expect([s.chain, s.shade, s.channel, s.pins, s.chains.length, s.chains[0]!.at]).toEqual(["snap", "dark", "b", 40, 1, 7]);
     expect(activeChain(s, chains)?.pitch_mm).toBe(13.2);
     const photo = newPhotoChain(s, chains);
@@ -109,7 +118,7 @@ describe("settings with a calibrated chain", () => {
 
 describe("a chain from the computer's calibration (a pairing code's use=, D37)", () => {
   // The value the e2e tests put in a pairing code, its check character as the builder writes it.
-  const value = "1;base=snap;p=12.94;h=4.44;k=l";
+  const value = "1;base=snap;p=12.94;d=8.88;k=5";
   const measured = parseLink(value, chains);
 
   it("is the e2e tests' link value, check character and all", () => {
@@ -164,7 +173,7 @@ describe("a chain's pins, which the calibration wizard's codes always give", () 
 describe("the phone's chain on the desktop page", () => {
   it("goes as its card link, and is used there, marked as the phone's", () => {
     const sent = linkText(A, chains);
-    expect(sent).toBe("1;base=snap;p=12.987;h=4.39;k=k");
+    expect(sent).toBe("1;base=snap;p=12.987;d=8.78;k=e");
     const desk = withPhoneChain(DEFAULT_SETTINGS, parseLink(sent, chains), chains, 9);
     expect(activeChain(desk, chains)).toMatchObject({ pitch_mm: 12.987, via: "phone", at: 9 });
     expect(settingsChainLabel(desk, chains)).toBe("Calibrated snap-fit chain · pitch 12.987 mm · from the phone");

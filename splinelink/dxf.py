@@ -1,5 +1,5 @@
-"""The curve as a DXF: one cubic spline through the curve points (layer CURVE) and the
-points themselves (layer CURVE_POINTS), in mm.
+"""The curve as a DXF: one cubic spline through the measured points (layer SPLINE) and the
+points themselves (layer SPLINE_POINTS), in mm.
 
 DXF R2000 (AC1015). Everything but the entities is ezdxf's R2000 document, made once with
 fixed metadata (splinelink/dxf_template.py, web/scripts/dxf_template.py): $INSUNITS = mm so
@@ -32,7 +32,7 @@ def dxf_text(curve_points_mm) -> str:
     if len(distinct_points(pts)) >= 2:
         knots, control = cad_spline(pts)
         for code, value in ((0, "SPLINE"), (5, f"{handle:X}"), (330, T.MODEL_RECORD), (100, "AcDbEntity"),
-                            (8, "CURVE"), (100, "AcDbSpline"), (210, "0.0"), (220, "0.0"), (230, "1.0"),
+                            (8, "SPLINE"), (100, "AcDbSpline"), (210, "0.0"), (220, "0.0"), (230, "1.0"),
                             (70, "8"), (71, "3"), (72, str(len(knots))), (73, str(len(control))), (74, "0")):
             add((code, value))
         for k in knots:
@@ -44,7 +44,7 @@ def dxf_text(curve_points_mm) -> str:
         handle += 1
     for x, y in pts:
         for code, value in ((0, "POINT"), (5, f"{handle:X}"), (330, T.MODEL_RECORD), (100, "AcDbEntity"),
-                            (8, "CURVE_POINTS"), (100, "AcDbPoint"), (10, _num(x, 6)), (20, _num(y, 6)), (30, "0.0")):
+                            (8, "SPLINE_POINTS"), (100, "AcDbPoint"), (10, _num(x, 6)), (20, _num(y, 6)), (30, "0.0")):
             add((code, value))
         handle += 1
     entities = "".join(f"{code:>3}\n{value}\n" for code, value in tags)

@@ -1,6 +1,6 @@
 """Command-line interface.
 
-    splinelink measure PHOTO           photo of the chain -> curve points + SVG
+    splinelink measure PHOTO           photo of the chain -> spline points + SVG
     splinelink synth [--env PRESET]    synthetic chain photo with known shape
     splinelink test-part               printable chain drawing with known shape
     splinelink test-plaque             3D-printable chain plaque (STL) with known shape

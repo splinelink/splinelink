@@ -153,7 +153,7 @@ test("a small code, a seventh of the frame wide: pairs", async () => {
 });
 
 test("a pairing code with the computer's calibration (use=): pairs, and its chain is the one in use", async () => {
-  const page = await phoneSeeing("pair-use", `${BASE}phone/#pair=${SECRET}&use=1;base=snap;p=12.94;h=4.44;k=l`, 1 / 4);
+  const page = await phoneSeeing("pair-use", `${BASE}phone/#pair=${SECRET}&use=1;base=snap;p=12.94;d=8.88;k=5`, 1 / 4);
   await page.locator("#take-camera").click();
   // Both said, each its own line (a toast showed only the last).
   await expect(note(page)).toContainText("Pitch 12.94 mm. The chain came from your computer.", { timeout: 20_000 });
@@ -165,7 +165,7 @@ test("a pairing code with the computer's calibration (use=): pairs, and its chai
 });
 
 test("a small chain card, a seventh of the frame wide: sets up the chain", async () => {
-  const card = "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;h=4.44;k=l";
+  const card = "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;d=8.88;k=5";
   const page = await phoneSeeing("small-card", card, 1 / 7);
   await page.locator("#take-camera").click();
   await expect(note(page)).toContainText("Pitch 12.94 mm", { timeout: 20_000 });

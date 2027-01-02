@@ -1,6 +1,6 @@
 """A chain card's link: one chain's calibrated numbers in the phone page's address.
 
-    https://splinelink.com/phone/#cal=1;base=snap;p=12.987;h=4.39;k=7
+    https://splinelink.com/phone/#cal=1;base=snap;p=12.987;d=8.78;k=e
 
 The grammar, the check character and worked examples are in docs/chain-link.md
 (decision D30 in docs/web-build.md); this module and its TypeScript port,
@@ -9,9 +9,10 @@ test vectors (web/src/pipeline/chainlink-vectors.json). A change here is made
 there too, with the same messages.
 
 A link names its preset (`base`) and carries what differs from chain to chain
-within a run: the pitch, and optionally the half width (half the pin
-diameter, which is what people read and type), the fiducials' shade,
+within a run: the pitch, and optionally the pin diameter, the fiducials' shade,
 the colour channel and the pin count. Everything else comes from the preset.
+The code keeps half the pin diameter (half_width_mm), so link_value doubles it
+and parse_link halves it.
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ from splinelink.chain import GRAY_CHANNELS, SHADES, ChainSpec, at_pitch, scale_o
 VERSION = 1
 PARAM = "cal"                 # the fragment parameter: #cal=... (beside #pair=...)
 SCALES = (0.25, 4.0)          # a link's pitch against its preset's: a chain can be printed at another scale
-HALF_WIDTH_BAND = 0.10        # its half width is within 10% of the preset's at that scale
+PIN_DIAMETER_BAND = 0.10      # its pin diameter is within 10% of the preset's at that scale
 MIN_PINS, MAX_PINS = 3, 200
 # The colour channel the photo's gray image is made from: the spec's
 # gray_channel (experiments/colour_channel/), the same names.
@@ -36,7 +37,7 @@ ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 PHONE_PAGE = "https://splinelink.com/phone/"
 
 # Field names in the order the builder writes them, between the version and k.
-FIELDS = ("base", "p", "h", "shade", "ch", "n")
+FIELDS = ("base", "p", "d", "shade", "ch", "n")
 _NUMBER = re.compile(r"(0|[1-9][0-9]*)(\.[0-9]{1,3})?")
 _NAME = re.compile(r"[a-z]+")
 _DIGITS = re.compile(r"[0-9]+")
@@ -48,7 +49,7 @@ class ChainLinkError(ValueError):
     """A link that cannot be used, with a message for a person. `code` says
     which check failed (the test vectors name it): not_a_link, damaged,
     version, cut_short, check, unknown_field, missing, unknown_preset,
-    number, pitch, half_width, value."""
+    number, pitch, pin_diameter, value."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -134,15 +135,15 @@ def _check_pitch(pitch: float, base: str, nominal: float) -> None:
                                       f"it must be between {fmt_mm(lo)} and {fmt_mm(hi)} mm. Check the number, or measure the chain again.")
 
 
-def _check_half_width(half: float, pitch: float, base: str, nominal: ChainSpec) -> None:
+def _check_pin_diameter(pin: float, pitch: float, base: str, nominal: ChainSpec) -> None:
     scale = scale_of(pitch, nominal.pitch_mm)
-    design = nominal.half_width_mm * scale
-    lo, hi = design * (1 - HALF_WIDTH_BAND), design * (1 + HALF_WIDTH_BAND)
-    if not abs(half - design) <= HALF_WIDTH_BAND * design + 1e-9:
+    design = 2 * nominal.half_width_mm * scale
+    lo, hi = design * (1 - PIN_DIAMETER_BAND), design * (1 + PIN_DIAMETER_BAND)
+    if not abs(pin - design) <= PIN_DIAMETER_BAND * design + 1e-9:
         at = "" if scale == 1.0 else " at this pitch"
         raise ChainLinkError(
-            "half_width", f"The pin diameter, {fmt_mm(2 * half)} mm, is more than {round(HALF_WIDTH_BAND * 100)}% from the {base} chain's "
-            f"{fmt_mm(2 * design)} mm{at}: it must be between {fmt_mm(2 * lo)} and {fmt_mm(2 * hi)} mm. Check the number, or measure the chain again.")
+            "pin_diameter", f"The pin diameter, {fmt_mm(pin)} mm, is more than {round(PIN_DIAMETER_BAND * 100)}% from the {base} chain's "
+            f"{fmt_mm(design)} mm{at}: it must be between {fmt_mm(lo)} and {fmt_mm(hi)} mm. Check the number, or measure the chain again.")
 
 
 def check_link(link: ChainLink, presets: Mapping[str, ChainSpec]) -> ChainLink:
@@ -150,7 +151,7 @@ def check_link(link: ChainLink, presets: Mapping[str, ChainSpec]) -> ChainLink:
     nominal = _nominal(presets, link.base)
     _check_pitch(link.pitch_mm, link.base, nominal.pitch_mm)
     if link.half_width_mm is not None:
-        _check_half_width(link.half_width_mm, link.pitch_mm, link.base, nominal)
+        _check_pin_diameter(2 * link.half_width_mm, link.pitch_mm, link.base, nominal)
     if link.fiducial_shade is not None and link.fiducial_shade not in SHADES:
         raise ChainLinkError("value", f"The colours (shade={link.fiducial_shade}) must be light or dark.")
     if link.gray_channel is not None and link.gray_channel not in CHANNELS:
@@ -164,18 +165,18 @@ def check_link(link: ChainLink, presets: Mapping[str, ChainSpec]) -> ChainLink:
 # --- building ----------------------------------------------------------------
 
 def link_value(link: ChainLink, presets: Mapping[str, ChainSpec]) -> str:
-    """The `cal` parameter's value: "1;base=snap;p=12.987;h=4.39;k=7".
-    Numbers are rounded to 3 decimals (half up) first, then checked."""
+    """The `cal` parameter's value: "1;base=snap;p=12.987;d=8.78;k=e".
+    The pitch and the pin diameter are rounded to 3 decimals (half up) first, then checked."""
     for what, x in (("pitch", link.pitch_mm), ("pin diameter", link.half_width_mm)):
         if x is not None and not math.isfinite(x):
             raise ChainLinkError("number", f"The {what} must be a number of millimetres, such as 12.987.")
     link = replace(link, pitch_mm=_thousandths(link.pitch_mm) / 1000)
     if link.half_width_mm is not None:
-        link = replace(link, half_width_mm=_thousandths(link.half_width_mm) / 1000)
+        link = replace(link, half_width_mm=_thousandths(2 * link.half_width_mm) / 1000 / 2)
     check_link(link, presets)
     fields = [str(VERSION), f"base={link.base}", f"p={fmt_mm(link.pitch_mm)}"]
     if link.half_width_mm is not None:
-        fields.append(f"h={fmt_mm(link.half_width_mm)}")
+        fields.append(f"d={fmt_mm(2 * link.half_width_mm)}")
     if link.fiducial_shade is not None:
         fields.append(f"shade={link.fiducial_shade}")
     if link.gray_channel is not None:
@@ -255,8 +256,9 @@ def parse_link(text: str, presets: Mapping[str, ChainSpec]) -> ChainLink:
     unknown = [n for n in given if n not in FIELDS]
     if unknown:
         raise ChainLinkError("unknown_field", "This chain card's link has a field this version of splinelink "
-                                              f"does not know ({unknown[0]}={given[unknown[0]]}): reload the page "
-                                              "to update it, or type the pitch in Settings.")
+                                              f"does not know ({unknown[0]}={given[unknown[0]]}), so the card was made by an "
+                                              "earlier or a newer version: reload the page to update splinelink, and if the "
+                                              "card is still refused, make a new card or calibrate the chain again.")
     if "base" not in given:
         raise ChainLinkError("missing", f"This chain card's link has no chain preset (base=): {_RETRY}.")
     if "p" not in given:
@@ -269,7 +271,7 @@ def parse_link(text: str, presets: Mapping[str, ChainSpec]) -> ChainLink:
     link = ChainLink(
         base=given["base"],
         pitch_mm=_number("p", "pitch", given["p"]),
-        half_width_mm=_number("h", "pin radius", given["h"]) if "h" in given else None,
+        half_width_mm=_number("d", "pin diameter", given["d"]) / 2 if "d" in given else None,
         fiducial_shade=given.get("shade"),
         gray_channel=given.get("ch"),
         n_pins=int(n) if n is not None else None,

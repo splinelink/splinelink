@@ -18,7 +18,7 @@ describe("pairing crypto", () => {
   });
 
   it("is stable: a known secret gives a known room (a change here breaks existing pairings)", async () => {
-    expect((await deriveKeys("AAAAAAAAAAAAAAAAAAAAAA")).room).toBe("sqwKiXBRZAWPHjtU2lraHA");
+    expect((await deriveKeys("AAAAAAAAAAAAAAAAAAAAAA")).room).toBe("egBjm5VQfL0beWN-vBmu0g");
   });
 
   it("refuses frames from another pairing, tampered frames and a forged sender", async () => {

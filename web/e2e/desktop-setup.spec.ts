@@ -336,9 +336,25 @@ test("I've ordered one, with a phone paired on the design's numbers: on its way 
   // The card scanned with the phone, as another tab hears it first.
   const other = await context.newPage();
   await other.goto("./print/");
-  await other.evaluate(() => localStorage.setItem("splinelink-desktop:phone-chain", "1;base=snap;p=12.987;h=4.39;k=k"));
+  await other.evaluate(() => localStorage.setItem("splinelink-desktop:phone-chain", "1;base=snap;p=12.987;d=8.78;k=e"));
   await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: 12.987 mm");
   await expect.poll(() => stored(page, "chain-ordered")).toBeNull();
   await other.evaluate(() => localStorage.setItem("splinelink-desktop:phone-chain", ""));
   await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: 13 mm · not calibrated");
+});
+
+test("chains stored before a card's link gave the pin diameter (h=, half of it) are dropped, and not in the pairing code", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./print/");
+  await page.evaluate(() => {
+    localStorage.setItem("splinelink-desktop:phone-chain", "1;base=snap;p=12.987;h=4.39;k=k");
+    localStorage.setItem("splinelink-desktop:use-chain", "1;base=snap;p=12.94;h=4.44;k=l");
+  });
+  await page.goto("./");
+  await expect.poll(() => stored(page, "phone-chain")).toBeNull();
+  await expect.poll(() => stored(page, "use-chain")).toBeNull();
+  await expect(cell(page, "chain")).toHaveAttribute("aria-label", "Chain: Not set");
+  await expect(page.locator("[data-pair-link]").first()).toHaveText(/#pair=[A-Za-z0-9_-]{22}$/);
+  expect(errors).toEqual([]);
 });

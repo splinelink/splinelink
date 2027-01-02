@@ -249,7 +249,7 @@ function setDesktopOnly(on: boolean): void {
 function phoneColumn(i: SetupInput): TemplateResult {
   const { phone, lens } = i, to = phoneStep(i);
   const pair = (title: string) => fold("phone-pair", title, html`<div class="code">${pairCode()}</div>`);
-  const its = !lens ? "not known until the phone's page is open" : !lens.known ? "not set" : lens.focal35 === null ? "set" : `${lensText(lens.focal35)} (35 mm equiv.)`;
+  const its = !lens ? "not known until the phone's page is open" : !lens.known ? "not set" : `${lensText(lens.focal35)} (35 mm equiv.)`;
   return html`
     ${to === "pair" ? step("pair", 2, "Pair your phone", pairCode()) : nothing}
     ${to === "lens" ? step("lens", 2, "Set your phone's lens", html`

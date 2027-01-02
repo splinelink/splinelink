@@ -7,9 +7,9 @@
 //     curve replaces the older one here: only the latest is worth sending;
 //   - everything unsettled is sent again whenever a desktop might have
 //     appeared: the link opened, the room's peer count rose, a hello arrived;
-//   - a state from the desktop settles each curve whose revision it holds
-//     (an ack from an older desktop settles the curve as it is). Nothing else
-//     removes a curve, except the cap below and the person (forget).
+//   - a state from the desktop settles each curve whose revision it holds,
+//     and ends one deleted there. Nothing else removes a curve, except the cap
+//     below and the person (forget).
 //
 // The page shows `items` so the person knows what has and has not arrived
 // ("queued: the computer's page is not open").
@@ -103,14 +103,9 @@ export class Outbox {
 
   onMessage(message: Message): void {
     if (message.type === "hello" && message.role === "desktop") void this.flush(true);
-    else if (message.type === "state") for (const c of message.curves) this.settle(c.id, c.rev);
-    else if (message.type === "ack") {
-      // A desktop from before `state`: it stored the curve (and, keeping one copy
-      // an id, may not take a later revision). Settled as it is.
-      for (const id of message.ids) {
-        const item = this.list.find((i) => i.curve.id === id);
-        if (item) this.settle(id, item.curve.rev);
-      }
+    else if (message.type === "state") {
+      for (const c of message.splines) this.settle(c.id, c.rev);
+      for (const id of message.deleted) this.forget(id);
     }
   }
 
@@ -146,7 +141,7 @@ export class Outbox {
       if (item.state === "sent" && !again) continue;
       if (!this.list.includes(item)) continue;              // settled or forgotten meanwhile
       const curve = onWire(item.curve);
-      if (curve && (await this.link.send({ type: "curve", curve }))) item.state = "sent";
+      if (curve && (await this.link.send({ type: "spline", spline: curve }))) item.state = "sent";
     }
     this.changed();
   }
@@ -160,10 +155,10 @@ export class Outbox {
 /** The curve as it can go in one of the relay's frames: whole, else without its files (the computer then makes
  * what it can from the points); null if not even that fits (more points than a frame holds). */
 export function onWire(curve: Curve): Curve | null {
-  if (fitsFrame("phone", { type: "curve", curve })) return curve;
+  if (fitsFrame("phone", { type: "spline", spline: curve })) return curve;
   if (curve.files) {
     const { files: _files, ...bare } = curve;
-    if (fitsFrame("phone", { type: "curve", curve: bare })) return bare;
+    if (fitsFrame("phone", { type: "spline", spline: bare })) return bare;
   }
   return null;
 }

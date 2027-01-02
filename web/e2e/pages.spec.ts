@@ -138,10 +138,10 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   // The code pairs with this computer's tool page and carries the chain as use=, not chain=; its address isn't shown.
   await expect(result.locator("[data-pair-link]")).toBeHidden();
   const pair = await result.locator("[data-pair-link]").textContent();
-  expect(pair).toMatch(/\/phone\/#pair=[A-Za-z0-9_-]{22}&use=1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
+  expect(pair).toMatch(/\/phone\/#pair=[A-Za-z0-9_-]{22}&use=1;base=snap;p=12\.94;d=8\.89;n=13;k=.$/);
   const stored = await page.evaluate(() => [localStorage.getItem("splinelink-desktop:use-chain"),
     localStorage.getItem("splinelink-desktop:pairing")]);
-  expect(stored[0]).toMatch(/^1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
+  expect(stored[0]).toMatch(/^1;base=snap;p=12\.94;d=8\.89;n=13;k=.$/);
   expect(pair).toContain(`#pair=${stored[1]}&`);
   // The way on, to the tool page.
   await expect(result.locator('a[data-act="done"]')).toHaveText("Open Splines");
@@ -151,7 +151,7 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   await expect(page.locator("#print-card")).toContainText("Snap-fit chain, 13 pins");
   await page.locator("#pins").fill("20");
   await expect(pins).toHaveValue("20");
-  await expect(result.locator("[data-pair-link]")).toHaveText(/&use=1;base=snap;p=12\.94;h=4\.445;n=20;k=.$/);
+  await expect(result.locator("[data-pair-link]")).toHaveText(/&use=1;base=snap;p=12\.94;d=8\.89;n=20;k=.$/);
   await expect(page.locator("#print-card")).toContainText("Snap-fit chain, 20 pins");
   // Or in the wizard, whose count is the page's: it stays where it is on the screen as the parts above it change.
   const top = async () => Math.round((await pins.boundingBox())!.y);
@@ -193,7 +193,7 @@ test("the wizard on /print/: one reading a step, the pitch as it is typed, a mis
   const mail = new URL((await result.locator('[data-act="email"]').getAttribute("href"))!);
   const cardLink = mail.searchParams.get("body")!.split("\r\n")[1]!;
   expect(mail.pathname).toBe("");
-  expect(cardLink).toMatch(/^https:\/\/splinelink\.com\/phone\/#cal=1;base=snap;p=12\.94;h=4\.445;n=13;k=.$/);
+  expect(cardLink).toMatch(/^https:\/\/splinelink\.com\/phone\/#cal=1;base=snap;p=12\.94;d=8\.89;n=13;k=.$/);
   expect(mail.href).not.toContain("pair");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await result.locator('[data-act="copy-card"]').click();

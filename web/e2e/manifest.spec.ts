@@ -27,7 +27,7 @@ for (const { at, file } of [{ at: "phone/", file: "phone/manifest.webmanifest" }
     const violations = await withHeaders(page);
     const home = new URL(at, baseURL);
     // Opened as a pairing code or a chain card would open it, in debug mode: the app still starts at the page.
-    await page.goto(`${at}?debug#cal=1;base=snap;p=12.94;h=4.44;k=l`);
+    await page.goto(`${at}?debug#cal=1;base=snap;p=12.94;d=8.88;k=5`);
     const hrefs = await page.locator('link[rel="manifest"]').evaluateAll((ls) => ls.map((l) => (l as HTMLLinkElement).href));
     expect(hrefs).toEqual([new URL(file, baseURL).href]);
     const res = await page.request.get(hrefs[0]!);

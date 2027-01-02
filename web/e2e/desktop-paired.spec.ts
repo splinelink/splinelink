@@ -30,7 +30,7 @@ const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("../src/test-data/
 };
 const ctx = { chainName: "O-ring chain", pitch_mm: fixture.chain.pitch_mm, half_width_mm: fixture.chain.half_width_mm, n_pins: fixture.chain.n_pins };
 const NAMES: Record<string, string> = {
-  dxf: "IMG_0001-curve.dxf", svg: "IMG_0001-curve.svg", csv: "IMG_0001-curve.csv", json: "IMG_0001.json",
+  dxf: "IMG_0001-spline.dxf", svg: "IMG_0001-spline.svg", csv: "IMG_0001-spline.csv", json: "IMG_0001.json",
   fusion_csv: "IMG_0001-fusion-cm.csv", tsv: "IMG_0001-points.tsv",
 };
 const PHONE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Test phone</title></head>
@@ -145,7 +145,7 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await expect(row("Phone")).toHaveText("Test phone");
       await expect(row("Phone's page")).toHaveText("open now");
       // The design's numbers, and no lens known: a step for each.
-      await phone.evaluate(`say(${JSON.stringify({ type: "chain", link: null })})`);
+      await phone.evaluate(`say(${JSON.stringify({ type: "chain", link: null, base: "snap" })})`);
       await phone.evaluate(`say(${JSON.stringify({ type: "focal", known: false })})`);
       await expect(cell("chain")).toHaveAttribute("aria-label", "Chain: 13 mm · not calibrated");
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · lens not set");
@@ -153,9 +153,9 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       await expect(next).toContainText("Scan the code on the chain's card with the phone.");
       await expect(desktop.locator('[data-step="lens"]')).toBeVisible();
       // The phone's calibrated chain, then its lens.
-      await phone.evaluate(`say(${JSON.stringify({ type: "chain", link: "1;base=snap;p=12.987;h=4.39;k=k" })})`);
+      await phone.evaluate(`say(${JSON.stringify({ type: "chain", link: "1;base=snap;p=12.987;d=8.78;k=e", base: "snap" })})`);
       await expect(cell("chain")).toHaveAttribute("aria-label", "Chain: 12.987 mm");
-      await expect(pairLink).toHaveText(/&chain=1;base=snap;p=12\.987;h=4\.39;k=k$/);   // the pairing code carries the phone's chain
+      await expect(pairLink).toHaveText(/&chain=1;base=snap;p=12\.987;d=8\.78;k=e$/);   // the pairing code carries the phone's chain
       pairing = (await pairLink.textContent())!;
       await phone.evaluate(`say(${JSON.stringify({ type: "focal", known: true, focal35: 26 })})`);
       await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · 26 mm lens");
@@ -178,9 +178,6 @@ test("the desktop page paired with a test phone: a Python measurement received, 
       expect(select.x + select.width, "its long name stays in the column").toBeLessThanOrEqual(column.x + column.width);
       await desktop.getByRole("checkbox", { name: "Desktop-only mode" }).uncheck();
       await expect(desktop.locator("[data-set]")).toHaveCount(0);
-      // An older phone page only says that it knows one.
-      await phone.evaluate(`say(${JSON.stringify({ type: "focal", known: true })})`);
-      await expect(cell("phone")).toHaveAttribute("aria-label", "Phone: Test phone · lens set");
     });
 
     await test.step("a curve from Python's measurement arrives, is acknowledged, selected and drawn; the code is under \"Pair another phone\"", async () => {
@@ -350,7 +347,7 @@ test("the chain calibrated on /print/ in another tab: the pairing code carries i
     }
     const pairLink = desktop.locator("[data-pair-link]").first();
     const stored = (key: string) => desktop.evaluate((k) => localStorage.getItem(`splinelink-desktop:${k}`), key);
-    const say = (link: string | null) => phone.evaluate(`say(${JSON.stringify({ type: "chain", link })})`);
+    const say = (link: string | null) => phone.evaluate(`say(${JSON.stringify({ type: "chain", link, base: "snap" })})`);
     const esc = (v: string) => v.replace(/[.;]/g, (c) => `\\${c}`);
     const carries = (param: "chain" | "use", v: string) => new RegExp(`#pair=[A-Za-z0-9_-]{22}&${param}=${esc(v)}$`);
 

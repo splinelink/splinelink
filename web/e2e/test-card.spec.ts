@@ -14,7 +14,7 @@ import { BASE } from "./base";
 import { withSpline } from "./with-spline";
 
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-results/test-card");
-const OWNER = "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;h=4.44;k=l";
+const OWNER = "https://splinelink.com/phone/#cal=1;base=snap;p=12.94;d=8.88;k=5";
 
 test("with ?debug: the owner's chain card, redrawn as the numbers change", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -31,7 +31,7 @@ test("with ?debug: the owner's chain card, redrawn as the numbers change", async
   await page.screenshot({ path: path.join(SHOTS, "card.png") });
 
   await card.locator("#card-pitch").fill("12.98");
-  await expect(card.locator("[data-card-link]")).toContainText(";p=12.98;h=4.44;");
+  await expect(card.locator("[data-card-link]")).toContainText(";p=12.98;d=8.88;");
   await card.locator("#card-pin").fill("88.8");
   await expect(card.locator('[role="alert"]')).toBeVisible();
   await expect(card.locator("[data-card-code] svg.qr")).toHaveCount(0);

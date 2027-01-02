@@ -7,9 +7,9 @@ import type { FileKind } from "../relay/files";
 export type DownloadKind = FileKind | "tsv";
 
 export const DOWNLOADS: { kind: DownloadKind; label: string; name: string; type: string }[] = [
-  { kind: "dxf", label: "DXF", name: "{stem}-curve.dxf", type: "application/dxf" },
-  { kind: "svg", label: "SVG 1:1", name: "{stem}-curve.svg", type: "image/svg+xml" },
-  { kind: "csv", label: "CSV", name: "{stem}-curve.csv", type: "text/csv" },
+  { kind: "dxf", label: "DXF", name: "{stem}-spline.dxf", type: "application/dxf" },
+  { kind: "svg", label: "SVG 1:1", name: "{stem}-spline.svg", type: "image/svg+xml" },
+  { kind: "csv", label: "CSV", name: "{stem}-spline.csv", type: "text/csv" },
   { kind: "json", label: "JSON", name: "{stem}.json", type: "application/json" },
   { kind: "fusion_csv", label: "Fusion CSV", name: "{stem}-fusion-cm.csv", type: "text/csv" },
   // Python names no file for the clipboard table (bridge.outputs); this one is ours.
@@ -38,7 +38,7 @@ export function downloadName(kind: DownloadKind, photo: string, title = ""): str
  * replaced, whole otherwise (a name's dot is not an extension: "Pipe 1.5in"). */
 export function fileStem(title: string): string {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it replaces
-  return title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/[. ]+$/, "").trim().slice(0, 100) || "curve";
+  return title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/[. ]+$/, "").trim().slice(0, 100) || "spline";
 }
 
 /** A file named after `photo` (the phone's names, from the core) renamed after `title`. */

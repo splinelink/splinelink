@@ -23,7 +23,6 @@ describe("the strip under the tool", () => {
   it("Phone: its name and its lens; half done until the lens is known", () => {
     expect(cell({ phone, lens: { known: true, focal35: 26 } }, "phone")).toMatchObject({ state: "done", text: "iPhone · 26 mm lens", short: "iPhone" });
     expect(cell({ phone, lens: { known: true, focal35: 24.25 } }, "phone").text).toBe("iPhone · 24.3 mm lens");
-    expect(cell({ phone, lens: { known: true, focal35: null } }, "phone")).toMatchObject({ state: "done", text: "iPhone · lens set" });
     expect(cell({ phone, lens: { known: false } }, "phone")).toMatchObject({ state: "half", text: "iPhone · lens not set", short: "Lens not set" });
     expect(cell({ phone }, "phone")).toMatchObject({ state: "half", text: "iPhone" });
     expect(cell({ phone: { device: "" }, lens: { known: true, focal35: 26 } }, "phone").text).toBe("Paired · 26 mm lens");
@@ -66,7 +65,7 @@ describe("the step at the top of each column", () => {
     expect(phoneStep({ ...base, desktopOnly: true, phone, lens: { known: false } })).toBe("lens");
     expect(phoneStep({ ...base, phone })).toBeNull();
     expect(phoneStep({ ...base, phone, lens: { known: false } })).toBe("lens");
-    expect(phoneStep({ ...base, phone, lens: { known: true, focal35: null } })).toBeNull();
+    expect(phoneStep({ ...base, phone, lens: { known: true, focal35: 26 } })).toBeNull();
   });
 
   it("a narrow window opens the first column with something left to do", () => {

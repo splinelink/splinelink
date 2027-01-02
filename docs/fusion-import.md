@@ -17,9 +17,9 @@ Goal: the measured spline in the active Fusion sketch, correctly scaled in mm, w
 | Route | One-time setup | Clicks per spline | Lands in active sketch? | Scale risk |
 |---|---|---|---|---|
 | **Add-in "Paste from splinelink"** (recommended) | Download the add-in zip from the desktop page, drag its folder into Fusion's AddIns folder | Copy spline → Insert → Paste from splinelink (2–3) | Yes (else new XY sketch) | None: mm → cm in code |
-| Insert DXF (`-curve.dxf`) | None | ~6: Insert > Insert DXF, pick plane, browse to file, OK | Its own sketch on a chosen plane | Low: file says mm |
+| Insert DXF (`-spline.dxf`) | None | ~6: Insert > Insert DXF, pick plane, browse to file, OK | Its own sketch on a chosen plane | Low: file says mm |
 | ImportSplineCSV (`-fusion-cm.csv`) | None | ~5: Scripts and Add-Ins, pick script, Run, browse to file | No: always a new XY sketch | Low: file already in cm |
-| Insert SVG (`-curve.svg`) | None | ~6 | Its own sketch | High: known scale issues |
+| Insert SVG (`-spline.svg`) | None | ~6 | Its own sketch | High: known scale issues |
 | Paste text into a sketch | — | Not possible | — | — |
 
 The clipboard idea only works with the add-in; the "table" idea is covered by the same copied text, which is a tab-separated `x_mm / y_mm` table that also pastes cleanly into a spreadsheet.
@@ -29,7 +29,7 @@ The clipboard idea only works with the add-in; the "table" idea is covered by th
 - The desktop page (website):
   - **Copy spline** (or Ctrl+C; called Copy points until 2027-01-02) puts the selected spline's points on the clipboard as that table.
   - **Fusion Add-in** offers `splinelink-fusion-addin.zip` (built from `fusion/splinelink` by `npm run assets`) and the steps to add it in Fusion.
-  - Every spline also comes with `-curve.dxf` (mm, spline + points on separate layers) and `-fusion-cm.csv` (for ImportSplineCSV) as no-install fallbacks.
+  - Every spline also comes with `-spline.dxf` (mm, spline + points on separate layers) and `-fusion-cm.csv` (for ImportSplineCSV) as no-install fallbacks.
   - Until 2026-11-18 the Windows app (`SplineWire.exe`, now retired) did the same, with an **Install Fusion add-in…** button; that is how the 2026-10-19 test below installed it.
 - `fusion/splinelink/` add-in, since 0.2.0 (2026-11-19): **Add from phone** (since 0.4.0 the splinelink logo on the Solid and Sketch toolbars) shows a palette with the desktop page in its `?fusion` mode; pair the phone there once and each spline goes into the sketch being edited, with no desktop page and no clipboard ([fusion-palette.md](fusion-palette.md)).
 - `fusion/splinelink/` add-in: **Paste from splinelink** (called Paste points before 0.4.0) in the Insert menu and in the splinelink panel's dropdown on the Solid and Sketch tabs (`toolbar.py`). It reads the clipboard (tab/comma/space separated, optional header, mm by default, `cm`/`in` headers honored), adds a fitted spline through the measured points, whose fit points are the only sketch points (drag them to edit it), in the sketch being edited or a new "splinelink" sketch on XY. One undo step.
@@ -53,5 +53,5 @@ Tested outside Fusion only: the add-in runs in the test suite against a stand-in
    - timing from Copy to visible points (target < 5 s).
 4. Paste with no sketch open → a new "splinelink" sketch on the XY plane.
 5. Paste with junk on the clipboard → a friendly message, nothing created.
-6. Fallbacks: Insert > Insert DXF with `-curve.dxf` (check the units field says mm and the size matches), and ImportSplineCSV with `-fusion-cm.csv`.
+6. Fallbacks: Insert > Insert DXF with `-spline.dxf` (check the units field says mm and the size matches), and ImportSplineCSV with `-fusion-cm.csv`.
 7. Optional: see whether Fusion lets you assign a keyboard shortcut to Paste from splinelink (toolbar commands have a ⋮ menu with a shortcut option; unconfirmed for add-in commands). That would make pasting a single keystroke.

@@ -21,7 +21,7 @@ Research of 2026-12-03, done from documentation only; the claims that still need
 |---|---|---|
 | **Phone-direct** | The splinelink logo opens a palette that loads the hosted page (`?fusion`). Once it is paired with the phone, each spline goes into the sketch being edited as one command, undone with one Ctrl+Z. | An embedded browser that loads an https URL (so the relay accepts its Origin, and the relay client, pairing and crypto are reused unchanged), a JS → Python bridge, and an API that adds a fitted spline to the *open* sketch |
 | **Paste** | Copy spline on the desktop page, then Insert → Paste from splinelink. The spline lands in the open sketch. | A scripting language with clipboard access and the same sketch API |
-| **No install** | Insert DXF (`-curve.dxf`, mm) or the ImportSplineCSV script | DXF import that honours units |
+| **No install** | Insert DXF (`-spline.dxf`, mm) or the ImportSplineCSV script | DXF import that honours units |
 
 Fusion is also the easiest market fit: a free personal-use licence, Windows and macOS, and the default recommendation in most "CAD for 3D printing" guides.
 

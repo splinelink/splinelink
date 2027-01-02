@@ -12,7 +12,7 @@
 //   - A chain printed at another scale has rims of that scale too, so for one
 //     more than 2% off the design, the outside span alone gives pitch =
 //     design pitch x outside / (design pitch x (N - 1) + design rim).
-//   - Pin diameter: the chain measured across at several pins, the mean. The link carries half of it (half_width_mm).
+//   - Pin diameter: the chain measured across at several pins, the mean. The result keeps half of it (half_width_mm).
 //
 // Pure functions, for /print/ (src/print/main.ts) and later the phone page.
 // Errors for people are returned, not thrown: the form shows them beside the

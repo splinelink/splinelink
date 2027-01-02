@@ -16,10 +16,18 @@ const READ_AGAIN = "splinelink couldn't read this chain card. Scan the card agai
 
 describe("a chain card that can't be used", () => {
   it("says one thing for every kind of damage, with the reason in debug mode only", () => {
-    for (const bad of ["#cal=%zz", "#cal=x", "#cal=1;base=snap", "#cal=1;base=snap;p=12.987;h=4.39;k=q", "#nothing"]) {
+    for (const bad of ["#cal=%zz", "#cal=x", "#cal=1;base=snap", "#cal=1;base=snap;p=12.987;d=8.78;k=q", "#nothing"]) {
       const e = refusal(() => parseLink(bad, PRESETS));
       expect(cardErrorText(e), bad).toBe(READ_AGAIN);
       expect(cardErrorText(e, true)).toBe(`${READ_AGAIN} (${e.message})`);
+    }
+  });
+
+  it("says what to do with a card of another version: one from before launch gave half the pin diameter (h=)", () => {
+    const words = "This chain card was made for another version of splinelink. Reload the page, then scan the card again. "
+      + "If the card still can't be read, make a new card or calibrate the chain again.";
+    for (const other of ["#cal=1;base=snap;p=12.987;h=4.39;k=k", "#cal=1;base=snap;p=13;zz=1;k=x"]) {
+      expect(cardErrorText(refusal(() => parseLink(other, PRESETS))), other).toBe(words);
     }
   });
 

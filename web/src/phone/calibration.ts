@@ -50,11 +50,14 @@ export function scaleText(c: Pick<ChainLink, "base" | "pitch_mm">, presets: Pres
 const otherPins = (c: Pick<ChainLink, "base" | "n_pins">, presets: PresetNumbers): number | undefined =>
   c.n_pins === presets[c.base]?.n_pins ? undefined : c.n_pins;
 
+/** Half the pin diameter a card says: 3 decimals of the diameter, so a fourth on its half (8.881 is 4.4405). */
+const cardHalf = (half: number): number => Number(fmtMm(2 * half)) / 2;
+
 /** The entry's identity: its preset and numbers (the half width resolved to the preset's when not given), the colours
  * and channel it sets, and its pins (the preset's own count is the same as none given: a card without it is that chain). */
 export function calKey(c: ChainLink, presets: PresetNumbers): string {
   const h = c.half_width_mm ?? designHalf(c, presets);
-  return [c.base, fmtMm(c.pitch_mm), h === undefined ? "" : fmtMm(h), c.fiducial_shade ?? "", c.gray_channel ?? "", otherPins(c, presets) ?? ""].join("|");
+  return [c.base, fmtMm(c.pitch_mm), h === undefined ? "" : cardHalf(h), c.fiducial_shade ?? "", c.gray_channel ?? "", otherPins(c, presets) ?? ""].join("|");
 }
 
 /** The list with `c` first, made the newest; an entry with the same numbers is replaced. */
@@ -78,7 +81,7 @@ export function calLabel(c: { base: string; pitch_mm: number; half_width_mm?: nu
   const parts = [`Calibrated ${name.charAt(0).toLowerCase()}${name.slice(1)}`, `pitch ${fmtMm(c.pitch_mm)} mm`];
   const nominal = designHalf(c, presets), scale = scaleText(c, presets);
   if (scale) parts.push(scale);
-  if (c.half_width_mm !== undefined && (nominal === undefined || fmtMm(c.half_width_mm) !== fmtMm(nominal))) {
+  if (c.half_width_mm !== undefined && (nominal === undefined || cardHalf(c.half_width_mm) !== cardHalf(nominal))) {
     parts.push(`pin diameter ${fmtMm(2 * c.half_width_mm)} mm`);
   }
   const pins = otherPins(c, presets);
@@ -123,7 +126,7 @@ export function typedChain(base: string, pitchText: string, pinDiameterText: str
   const pitch = typedNumber(pitchText, "pitch");
   if (pitch === null) throw new ChainLinkError("missing", "Enter the chain's pitch in millimeters, measured over several links.");
   const pin = typedNumber(pinDiameterText, "pin diameter");
-  const link: ChainLink = { base, pitch_mm: pitch, ...(pin !== null ? { half_width_mm: Math.floor(pin * 500 + 0.5) / 1000 } : {}) };
+  const link: ChainLink = { base, pitch_mm: pitch, ...(pin !== null ? { half_width_mm: pin / 2 } : {}) };
   checkLink(link, presets);
   return { ...link, via: "typed", at: now };
 }

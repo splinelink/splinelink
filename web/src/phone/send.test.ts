@@ -111,8 +111,8 @@ describe("the state a phone keeps in step", () => {
     setStar(a, true, 1000);
     setName(a, "Door knob", 2000);
     expect(phoneState([a, b, c], ["c9"], ROOM, true)).toEqual({ type: "state", full: true, deleted: ["c9"],
-      curves: [{ id: "c1", rev: 3, star: true, star_at: 1000, name: "Door knob", name_at: 2000 }] });
-    expect(phoneState([a], [], ROOM, false, []).curves).toEqual([]);
+      splines: [{ id: "c1", rev: 3, star: true, star_at: 1000, name: "Door knob", name_at: 2000 }] });
+    expect(phoneState([a], [], ROOM, false, []).splines).toEqual([]);
   });
 
   it("takes the desktop's revisions, its later stars and its deletions", () => {
@@ -120,7 +120,7 @@ describe("the state a phone keeps in step", () => {
     setStar(b, true, 5000);
     const { changed, deleted } = applyState([a, b, c], {
       type: "state", full: true, deleted: ["c3", "c-unknown"],
-      curves: [{ id: "c1", rev: 2, star: true, star_at: 10 }, { id: "c2", rev: 1, star: false, star_at: 4000 },
+      splines: [{ id: "c1", rev: 2, star: true, star_at: 10 }, { id: "c2", rev: 1, star: false, star_at: 4000 },
         { id: "c-other-phone", rev: 1, star: true, star_at: 1 }],
     }, ROOM);
     expect(changed).toEqual([a, b]);
@@ -136,7 +136,7 @@ describe("the state a phone keeps in step", () => {
     setName(b, "Mine", 5000);
     const { changed } = applyState([a, b, c], {
       type: "state", full: true, deleted: [],
-      curves: [{ id: "c1", rev: 1, star: false, star_at: 0, name: "  Pipe\n1.5in ", name_at: 10 },
+      splines: [{ id: "c1", rev: 1, star: false, star_at: 0, name: "  Pipe\n1.5in ", name_at: 10 },
         { id: "c2", rev: 1, star: false, star_at: 0, name: "Theirs", name_at: 4000 },
         { id: "c3", rev: 1, star: false, star_at: 0 }],                // a desktop from before names
     }, ROOM);
@@ -193,8 +193,8 @@ describe("two pairings (the website and the Fusion palette)", () => {
     expect(syncOf(r, ROOM_B)).toBeNull();
     expect(sendOffer(ROOM_B, r, [item("c1", "queued")])).toEqual({ kind: "send" });     // sent before the second pairing: the button
     setSync(r, ROOM_B, { id: "c1", room: ROOM_B, rev: 1, key: "k", remoteRev: 0 });
-    expect(phoneState([r], [], ROOM_B, true).curves.map((c) => c.rev)).toEqual([1]);
-    applyState([r], { type: "state", full: true, deleted: [], curves: [{ id: "c1", rev: 1, star: false, star_at: 0 }] }, ROOM_B);
+    expect(phoneState([r], [], ROOM_B, true).splines.map((c) => c.rev)).toEqual([1]);
+    applyState([r], { type: "state", full: true, deleted: [], splines: [{ id: "c1", rev: 1, star: false, star_at: 0 }] }, ROOM_B);
     expect(syncOf(r, ROOM_B)!.remoteRev).toBe(1);
     expect(syncOf(r, ROOM)!.remoteRev).toBe(2);
     setSync(r, ROOM_B, null);
